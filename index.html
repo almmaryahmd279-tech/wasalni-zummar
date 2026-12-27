@@ -173,12 +173,14 @@
 
   <script>
     const SUPABASE_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
-    const SUPABASE_KEY = 'Sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const SUPABASE_KEY = 'sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
     const ADMIN_WALLET = '6359362693';
     const COMMISSION = 1000;
 
     const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        })
       : null;
 
     const DEFAULT_SEATS = [
