@@ -13,12 +13,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#374151;
+      --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#1F2937;
       --text:#F9FAFB; --muted:#9CA3AF; --ok:#10B981; --err:#EF4444; --bd:#334155;
     }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Tajawal',sans-serif; }
     body { background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; }
-    header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; position:sticky; top:0; z-index:500; }
     .hdr-btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .hdr-btn { background:rgba(0,0,0,.15); color:#000; border:none; padding:6px 10px; border-radius:9px; font-weight:800; font-size:.82rem; cursor:pointer; }
     .tabs { display:none; background:#090D16; padding:6px; gap:6px; border-bottom:1px solid var(--bd); flex-wrap:wrap; }
@@ -34,8 +34,12 @@
     #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; margin-bottom:10px; font-size:.86rem; white-space:pre-wrap; }
     #diag-bar { background:#0F172A; border-bottom:1px solid var(--bd); padding:6px 12px; font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     #customer { display:none; flex:1; flex-direction:column; }
-    #map { height:34dvh; min-height:200px; width:100%; }
-    .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; overflow:auto; }
+    .map-wrap { position:relative; }
+    #map { height:38dvh; min-height:230px; width:100%; }
+    .map-tools { position:absolute; top:10px; left:10px; z-index:450; display:flex; flex-direction:column; gap:6px; }
+    .map-chip { background:rgba(11,17,32,.92); color:#fff; border:1px solid var(--bd); border-radius:9px; padding:6px 9px; font-size:.76rem; font-weight:800; cursor:pointer; }
+    .map-chip.active { border-color:var(--primary); color:var(--primary); }
+    .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 18px; flex:1; overflow:auto; }
     .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
     .seg button { padding:9px; border-radius:10px; border:1px solid var(--bd); background:#1F2937; color:#fff; font-weight:800; cursor:pointer; }
     .seg button.active { background:var(--primary); color:#000; border-color:var(--primary); }
@@ -43,13 +47,18 @@
     .seat { background:#1F2937; border:1px solid var(--bd); color:#fff; border-radius:9px; padding:8px 5px; text-align:center; font-size:.82rem; font-weight:700; cursor:pointer; }
     .seat.active { background:rgba(250,204,21,.18); border-color:var(--primary); color:var(--primary); }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .kpi { background:#0F172A; border:1px solid var(--bd); border-radius:11px; padding:8px; text-align:center; }
+    .kpi .v { color:var(--primary); font-weight:800; font-size:.95rem; }
+    .kpi .l { color:var(--muted); font-size:.73rem; }
     .panel { display:none; flex:1; padding:14px; overflow:auto; }
     .box { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:12px; }
     .pay-box { background:#0F172A; border:1px solid rgba(250,204,21,.55); border-radius:12px; padding:12px; margin-bottom:10px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .sm { border:none; border-radius:8px; padding:7px 11px; font-weight:800; font-size:.8rem; cursor:pointer; }
+    .sm { border:none; border-radius:8px; padding:7px 11px; font-weight:800; font-size:.8rem; cursor:pointer; text-decoration:none; display:inline-block; }
     .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.45); border-radius:12px; padding:12px; margin-bottom:10px; }
     .muted { color:var(--muted); font-size:.84rem; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:.73rem; font-weight:800; background:#1F2937; color:var(--primary); }
     #toast { position:fixed; top:72px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:10px 16px; border-radius:11px; font-weight:800; display:none; z-index:9999; max-width:94vw; text-align:center; white-space:pre-wrap; }
   </style>
 </head>
@@ -91,21 +100,43 @@
   </div>
 
   <div id="customer">
-    <div id="map"></div>
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-tools">
+        <button type="button" class="map-chip active" id="mode-pickup">📍 تحديد الانطلاق</button>
+        <button type="button" class="map-chip" id="mode-drop">🏁 تحديد الوجهة</button>
+        <button type="button" class="map-chip" id="btn-my-gps">🛰️ موقعي الحالي</button>
+        <button type="button" class="map-chip" id="btn-clear-route">🗑️ مسح المسار</button>
+      </div>
+    </div>
     <div class="sheet">
       <div class="seg">
         <button type="button" class="active" id="kind-taxi">🚖 تكسي</button>
         <button type="button" id="kind-delivery">📦 دليفري</button>
       </div>
       <div class="seats" id="seats"></div>
+
       <div class="grid2">
-        <input class="inp" id="pickup" placeholder="نقطة الانطلاق" />
-        <input class="inp" id="drop" placeholder="الوجهة" />
+        <input class="inp" id="pickup" placeholder="نقطة الانطلاق أو رابط Google Maps" />
+        <input class="inp" id="drop" placeholder="الوجهة أو رابط Google Maps" />
       </div>
+
+      <div class="grid3">
+        <div class="kpi"><div class="v" id="route-km">-- كم</div><div class="l">المسافة</div></div>
+        <div class="kpi"><div class="v" id="route-eta">-- د</div><div class="l">الوقت المتوقع</div></div>
+        <div class="kpi"><div class="v" id="route-fare">--</div><div class="l">تقدير الأجرة</div></div>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <a class="sm" style="background:#1D4ED8;color:#fff;" id="gmaps-route-link" href="#" target="_blank" rel="noopener">🗺️ فتح المسار في Google Maps</a>
+        <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-calc-route">حساب المسافة</button>
+      </div>
+
       <input class="inp" id="price" type="number" placeholder="الأجرة بالدينار (مثال 20000)" />
       <button type="button" class="btn" id="btn-order">نشر الطلب للكباتن</button>
+
       <div class="box" style="margin-top:12px;">
-        <div class="row"><strong>طلباتي</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-refresh-orders">تحديث</button></div>
+        <div class="row"><strong>طلباتي والتتبع الحي</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-refresh-orders">تحديث</button></div>
         <div id="my-orders" class="muted">لا توجد طلبات بعد.</div>
       </div>
     </div>
@@ -138,6 +169,10 @@
         <strong>رصيد المحفظة:</strong>
         <strong id="cap-bal" style="color:var(--primary);font-size:1.15rem;">0 د.ع</strong>
       </div>
+      <div class="row" style="margin-bottom:10px;">
+        <span class="badge" id="gps-badge">📡 التتبع متوقف</span>
+        <button type="button" class="sm" style="background:var(--ok);color:#fff;" id="btn-toggle-gps">تشغيل التتبع الحي</button>
+      </div>
       <div class="pay-box">
         <div class="muted" style="margin-bottom:6px;">حوّل مبلغ الشحن إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
         <div class="row" style="margin-bottom:0;">
@@ -150,6 +185,12 @@
       <input class="inp" id="top-amt" type="number" value="10000" placeholder="المبلغ بالدينار" />
       <button type="button" class="btn" id="btn-topup">إرسال طلب شحن</button>
     </div>
+
+    <div class="box">
+      <div class="row"><strong>رحلتي النشطة</strong></div>
+      <div id="cap-active-order" class="muted">لا توجد رحلة نشطة حالياً.</div>
+    </div>
+
     <div class="box">
       <div class="row"><strong>الطلبات المتاحة</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-cap-refresh">تحديث</button></div>
       <div id="cap-orders"></div>
@@ -200,10 +241,17 @@
       ads: [],
       topups: [],
       users: [],
-      sound: true
+      locations: {},
+      sound: true,
+      pickMode: 'pickup',
+      pickupCoords: null,
+      dropCoords: null,
+      activeOrderId: null,
+      watchId: null,
+      tracking: false
     };
 
-    let map, pickMarker, dropMarker, rtChannel;
+    let map, pickMarker, dropMarker, driverMarker, routeLine, rtChannel;
 
     const $ = id => document.getElementById(id);
     const fmt = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
@@ -244,6 +292,111 @@
       } catch (_) {}
     }
 
+    function parseCoords(text) {
+      if (!text) return null;
+      const m = String(text).match(/(-?\d{1,2}\.\d+)\s*[,/\s@]+\s*(-?\d{1,3}\.\d+)/);
+      if (!m) return null;
+      const lat = Number(m[1]), lng = Number(m[2]);
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      return { lat, lng };
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s = Math.sin(dLat / 2) ** 2 +
+        Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+    }
+
+    function buildGmapsUrl(origin, dest, waypoint) {
+      const o = origin ? `${origin.lat},${origin.lng}` : '';
+      const d = dest ? `${dest.lat},${dest.lng}` : '';
+      const params = new URLSearchParams({ api: '1', travelmode: 'driving' });
+      if (o) params.set('origin', o);
+      if (d) params.set('destination', d);
+      if (waypoint) params.set('waypoints', `${waypoint.lat},${waypoint.lng}`);
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    async function computeRouteMetrics() {
+      const p = state.pickupCoords || parseCoords($('pickup').value);
+      const d = state.dropCoords || parseCoords($('drop').value);
+      $('gmaps-route-link').href = buildGmapsUrl(p, d, null);
+
+      if (!p || !d) {
+        $('route-km').textContent = '-- كم';
+        $('route-eta').textContent = '-- د';
+        $('route-fare').textContent = '--';
+        return;
+      }
+
+      let km = haversineKm(p, d) * 1.25;
+      let mins = Math.max(2, Math.round((km / 45) * 60));
+      let coordsList = [[p.lat, p.lng], [d.lat, d.lng]];
+
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const j = await res.json();
+          const rt = j.routes && j.routes[0];
+          if (rt) {
+            km = rt.distance / 1000;
+            mins = Math.max(1, Math.round(rt.duration / 60));
+            coordsList = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          }
+        }
+      } catch (_) {}
+
+      const suggested = Math.max(5000, Math.round((3000 + km * 1200) / 500) * 500);
+      $('route-km').textContent = `${km.toFixed(1)} كم`;
+      $('route-eta').textContent = `${mins} د`;
+      $('route-fare').textContent = fmt(suggested);
+      if (!$('price').value) $('price').value = suggested;
+
+      if (map) {
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline(coordsList, { color: '#FACC15', weight: 4 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [24, 24] });
+      }
+    }
+
+    function setPoint(type, latlng, labelText) {
+      initMap();
+      if (type === 'pickup') {
+        state.pickupCoords = latlng;
+        $('pickup').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        if (pickMarker) pickMarker.setLatLng([latlng.lat, latlng.lng]);
+        else pickMarker = L.marker([latlng.lat, latlng.lng]).addTo(map).bindPopup('الانطلاق');
+      } else {
+        state.dropCoords = latlng;
+        $('drop').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        if (dropMarker) dropMarker.setLatLng([latlng.lat, latlng.lng]);
+        else dropMarker = L.marker([latlng.lat, latlng.lng]).addTo(map).bindPopup('الوجهة');
+      }
+      computeRouteMetrics();
+    }
+
+    function updateDriverMarker(loc) {
+      if (!map || !loc) return;
+      const pos = [loc.lat, loc.lng];
+      if (!driverMarker) {
+        driverMarker = L.circleMarker(pos, {
+          radius: 10, color: '#000', weight: 2, fillColor: '#10B981', fillOpacity: 1
+        }).addTo(map).bindPopup('موقع الكابتن المباشر');
+      } else {
+        driverMarker.setLatLng(pos);
+      }
+    }
+
+    function clearDriverMarker() {
+      if (map && driverMarker) {
+        map.removeLayer(driverMarker);
+        driverMarker = null;
+      }
+    }
+
     async function checkConnection() {
       const el = $('conn-status');
       if (!sb) {
@@ -268,17 +421,7 @@
       map = L.map('map').setView([36.6565, 42.6072], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
       map.on('click', e => {
-        const latlng = `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
-        if (!pickMarker) {
-          pickMarker = L.marker(e.latlng).addTo(map);
-          $('pickup').value = latlng;
-        } else if (!dropMarker) {
-          dropMarker = L.marker(e.latlng).addTo(map);
-          $('drop').value = latlng;
-        } else {
-          dropMarker.setLatLng(e.latlng);
-          $('drop').value = latlng;
-        }
+        setPoint(state.pickMode, { lat: e.latlng.lat, lng: e.latlng.lng });
       });
     }
 
@@ -307,9 +450,22 @@
       $('admin').style.display = t === 'admin' ? 'block' : 'none';
       if (t === 'customer') {
         initMap();
-        setTimeout(() => map && map.invalidateSize(), 120);
+        setTimeout(() => {
+          map && map.invalidateSize();
+          const active = state.orders.find(o => o.status === 'accepted' && o.captain && state.locations[o.captain]);
+          if (active) updateDriverMarker(state.locations[active.captain]);
+        }, 120);
       }
       renderAll();
+    }
+
+    async function loadLocations() {
+      if (!sb) return;
+      const { data, error } = await sb.from('wz_driver_locations').select('*');
+      if (error) return;
+      const mapLoc = {};
+      (data || []).forEach(r => { mapLoc[r.captain_phone] = r; });
+      state.locations = mapLoc;
     }
 
     async function loadCloud() {
@@ -322,12 +478,6 @@
         sb.from('wz_topups').select('*').order('created_at', { ascending: false })
       ]);
 
-      if (uRes.error) console.error('wz_users select:', uRes.error);
-      if (sRes.error) console.error('wz_seats select:', sRes.error);
-      if (oRes.error) console.error('wz_orders select:', oRes.error);
-      if (aRes.error) console.error('wz_ads select:', aRes.error);
-      if (tRes.error) console.error('wz_topups select:', tRes.error);
-
       if (uRes.data) state.users = uRes.data;
       if (sRes.data && sRes.data.length) {
         state.seats = sRes.data;
@@ -338,6 +488,8 @@
       if (oRes.data) state.orders = oRes.data;
       if (aRes.data) state.ads = aRes.data;
       if (tRes.data) state.topups = tRes.data;
+
+      await loadLocations();
 
       if (state.me) {
         const fresh = state.users.find(x => x.phone === state.me.phone);
@@ -356,10 +508,99 @@
           if (payload.eventType === 'INSERT' && payload.new && payload.new.status === 'pending') playBeep();
           loadCloud();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_driver_locations' }, payload => {
+          if (payload.eventType === 'DELETE' && payload.old && payload.old.captain_phone) {
+            delete state.locations[payload.old.captain_phone];
+            if (state.me && payload.old.captain_phone === state.me.phone) clearDriverMarker();
+          } else if (payload.new && payload.new.captain_phone) {
+            state.locations[payload.new.captain_phone] = payload.new;
+            updateDriverMarker(payload.new);
+          }
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_users' }, () => loadCloud())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_ads' }, () => loadCloud())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_topups' }, () => loadCloud())
         .subscribe();
+    }
+
+    function startDriverTracking(orderId = null) {
+      if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', true);
+      state.activeOrderId = orderId || state.activeOrderId;
+      if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
+
+      state.watchId = navigator.geolocation.watchPosition(async pos => {
+        const loc = {
+          captain_phone: state.me.phone,
+          order_id: state.activeOrderId,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          heading: pos.coords.heading || 0,
+          speed: pos.coords.speed || 0,
+          updated_at: new Date().toISOString()
+        };
+        state.locations[state.me.phone] = loc;
+        updateDriverMarker(loc);
+        if (sb && state.me) {
+          await sb.from('wz_driver_locations').upsert(loc, { onConflict: 'captain_phone' });
+        }
+      }, err => {
+        toast('تعذر قراءة GPS: ' + err.message, true);
+      }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
+
+      state.tracking = true;
+      $('gps-badge').textContent = '🟢 التتبع مباشر';
+      $('btn-toggle-gps').textContent = 'إيقاف التتبع';
+    }
+
+    async function stopDriverTracking(removeRemote = false) {
+      if (state.watchId !== null) {
+        navigator.geolocation.clearWatch(state.watchId);
+        state.watchId = null;
+      }
+      state.tracking = false;
+      $('gps-badge').textContent = '📡 التتبع متوقف';
+      $('btn-toggle-gps').textContent = 'تشغيل التتبع الحي';
+
+      if (removeRemote && sb && state.me) {
+        delete state.locations[state.me.phone];
+        clearDriverMarker();
+        try {
+          await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone);
+        } catch (_) {}
+      }
+    }
+
+    async function completeOrder(orderId) {
+      if (!sb || !state.me) return toast('سجّل الدخول أولاً', true);
+      const { error } = await sb.from('wz_orders')
+        .update({ status: 'completed' })
+        .eq('id', orderId)
+        .eq('captain', state.me.phone);
+      if (error) return toast('تعذر إتمام الرحلة: ' + formatErr(error), true);
+
+      if (state.activeOrderId === orderId) state.activeOrderId = null;
+      await stopDriverTracking(true);
+      toast('تم إتمام الرحلة وإيقاف البث المباشر');
+      await loadCloud();
+    }
+
+    function trackOrderOnMap(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      switchTab('customer');
+      const p = parseCoords(o.pickup);
+      const d = parseCoords(o.drop_loc);
+      if (p) setPoint('pickup', p, o.pickup);
+      if (d) setPoint('drop', d, o.drop_loc);
+      const loc = o.status === 'accepted' && o.captain && state.locations[o.captain];
+      if (loc) {
+        updateDriverMarker(loc);
+        map && map.setView([loc.lat, loc.lng], 15);
+        toast('تم إظهار موقع الكابتن المباشر على الخريطة');
+      } else {
+        clearDriverMarker();
+        toast('لا يوجد بث مباشر للكابتن حالياً، تم عرض المسار');
+      }
     }
 
     function renderAll() {
@@ -373,21 +614,59 @@
       $('cap-bal').textContent = fmt(state.me.balance);
 
       const mine = state.orders.filter(o => o.phone === state.me.phone);
-      $('my-orders').innerHTML = mine.length ? mine.map(o => `
-        <div class="ad-card">
-          <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.status}</span></div>
-          <div class="muted">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
-        </div>
-      `).join('') : 'لا توجد طلبات بعد.';
+      $('my-orders').innerHTML = mine.length ? mine.map(o => {
+        const p = parseCoords(o.pickup);
+        const d = parseCoords(o.drop_loc);
+        const gUrl = buildGmapsUrl(p, d, o.status === 'accepted' && o.captain && state.locations[o.captain] ? state.locations[o.captain] : null);
+        return `
+          <div class="ad-card">
+            <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span class="badge">${o.status}</span></div>
+            <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${o.id}')">تتبع على الخريطة</button>
+              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${gUrl}" target="_blank" rel="noopener">Google Maps</a>
+            </div>
+          </div>
+        `;
+      }).join('') : 'لا توجد طلبات بعد.';
+
+      const myActive = state.orders.find(o => o.captain === state.me.phone && o.status === 'accepted');
+      if (myActive) {
+        state.activeOrderId = myActive.id;
+        const p = parseCoords(myActive.pickup);
+        const d = parseCoords(myActive.drop_loc);
+        const navUrl = buildGmapsUrl(state.locations[state.me.phone] || p, d, p);
+        $('cap-active-order').innerHTML = `
+          <div class="ad-card" style="margin-bottom:0;">
+            <div class="row"><strong>${myActive.name || myActive.phone} – ${fmt(myActive.price)}</strong><span class="badge">نشطة</span></div>
+            <div class="muted" style="margin-bottom:8px;">${myActive.pickup || ''} ← ${myActive.drop_loc || ''}</div>
+            <div class="row" style="margin-bottom:0;">
+              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">🧭 توجيه عبر Google Maps</a>
+              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${myActive.id}')">عرض على الخريطة</button>
+              <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="completeOrder('${myActive.id}')">✅ إتمام الرحلة</button>
+            </div>
+          </div>
+        `;
+      } else {
+        $('cap-active-order').innerHTML = '<div class="muted">لا توجد رحلة نشطة حالياً.</div>';
+      }
 
       const pending = state.orders.filter(o => o.status === 'pending');
-      $('cap-orders').innerHTML = pending.length ? pending.map(o => `
-        <div class="ad-card">
-          <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div>
-          <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
-          <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة وإخفاء الطلب (خصم ${COMMISSION})</button>
-        </div>
-      `).join('') : '<div class="muted">لا توجد طلبات بانتظار الكباتن.</div>';
+      $('cap-orders').innerHTML = pending.length ? pending.map(o => {
+        const p = parseCoords(o.pickup);
+        const d = parseCoords(o.drop_loc);
+        const navUrl = buildGmapsUrl(null, d, p);
+        return `
+          <div class="ad-card">
+            <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div>
+            <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
+            <div class="row" style="margin-bottom:0;">
+              <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة وإخفاء الطلب (خصم ${COMMISSION})</button>
+              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">Google Maps</a>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="muted">لا توجد طلبات بانتظار الكباتن.</div>';
 
       const activeAds = state.ads.filter(a => a.status === 'approved');
       $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `
@@ -436,16 +715,15 @@
         p_order_id: id,
         p_captain_phone: state.me.phone
       });
-      if (error) {
-        console.error('accept_order rpc error:', error);
-        return toast('تعذر تأكيد الطلب: ' + formatErr(error), true);
-      }
+      if (error) return toast('تعذر تأكيد الطلب: ' + formatErr(error), true);
       if (data === 'NO_BALANCE') return toast('رصيد المحفظة غير كافٍ (المطلوب 1,000 د.ع)', true);
       if (data === 'ALREADY_TAKEN') {
         toast('تم قبول هذا الطلب مسبقاً من كابتن آخر', true);
         return loadCloud();
       }
-      toast('تم قبول الطلب وخصم 1,000 د.ع');
+      state.activeOrderId = id;
+      startDriverTracking(id);
+      toast('تم قبول الطلب وخصم 1,000 د.ع — التتبع الحي يعمل');
       await loadCloud();
     }
 
@@ -498,10 +776,7 @@
       if (!sb) return showAuthErr('تعذر الاتصال بـ Supabase');
 
       const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
-      if (error) {
-        console.error('login error:', error);
-        return showAuthErr('خطأ في تسجيل الدخول: ' + formatErr(error));
-      }
+      if (error) return showAuthErr('خطأ في تسجيل الدخول: ' + formatErr(error));
       if (!data) return showAuthErr('الحساب غير موجود، اضغط إنشاء حساب جديد');
       if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
       if (data.active === false) return showAuthErr('الحساب موقوف');
@@ -526,10 +801,7 @@
       const role = phone === '07878690236' ? 'admin' : 'customer';
       const payload = { phone, name, pass, role, balance: role === 'admin' ? 10000 : 0, active: true };
       const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
-      if (error) {
-        console.error('register error:', error);
-        return showAuthErr('فشل إنشاء الحساب: ' + formatErr(error));
-      }
+      if (error) return showAuthErr('فشل إنشاء الحساب: ' + formatErr(error));
       state.me = payload;
       localStorage.setItem('wz_me', JSON.stringify(payload));
       $('auth').style.display = 'none';
@@ -540,7 +812,8 @@
       switchTab(role === 'admin' ? 'admin' : 'customer');
     };
 
-    $('btn-logout').onclick = () => {
+    $('btn-logout').onclick = async () => {
+      await stopDriverTracking(false);
       localStorage.removeItem('wz_me');
       state.me = null;
       $('tabs').style.display = 'none';
@@ -558,6 +831,43 @@
     };
 
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+
+    $('mode-pickup').onclick = () => {
+      state.pickMode = 'pickup';
+      $('mode-pickup').classList.add('active');
+      $('mode-drop').classList.remove('active');
+    };
+    $('mode-drop').onclick = () => {
+      state.pickMode = 'drop';
+      $('mode-drop').classList.add('active');
+      $('mode-pickup').classList.remove('active');
+    };
+    $('btn-my-gps').onclick = () => {
+      if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', true);
+      navigator.geolocation.getCurrentPosition(pos => {
+        const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setPoint(state.pickMode, pt);
+        map && map.setView([pt.lat, pt.lng], 15);
+      }, err => toast('تعذر تحديد الموقع: ' + err.message, true));
+    };
+    $('btn-clear-route').onclick = () => {
+      state.pickupCoords = null;
+      state.dropCoords = null;
+      $('pickup').value = '';
+      $('drop').value = '';
+      if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
+      if (dropMarker) { map.removeLayer(dropMarker); dropMarker = null; }
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+      computeRouteMetrics();
+    };
+    $('pickup').onchange = () => { state.pickupCoords = parseCoords($('pickup').value); computeRouteMetrics(); };
+    $('drop').onchange = () => { state.dropCoords = parseCoords($('drop').value); computeRouteMetrics(); };
+    $('btn-calc-route').onclick = computeRouteMetrics;
+
+    $('btn-toggle-gps').onclick = () => {
+      if (state.tracking) stopDriverTracking(false);
+      else startDriverTracking(state.activeOrderId);
+    };
 
     $('kind-taxi').onclick = () => {
       state.kind = 'taxi';
@@ -591,12 +901,7 @@
       };
 
       const { error } = await sb.from('wz_orders').insert(order);
-      if (error) {
-        console.error('wz_orders insert error:', error);
-        return toast('فشل حفظ الطلب: ' + formatErr(error), true);
-      }
-      $('pickup').value = '';
-      $('drop').value = '';
+      if (error) return toast('فشل حفظ الطلب: ' + formatErr(error), true);
       toast('تم نشر الطلب في قاعدة البيانات');
       await loadCloud();
     };
@@ -616,10 +921,7 @@
         amount,
         status: 'pending'
       });
-      if (error) {
-        console.error('wz_topups insert error:', error);
-        return toast('فشل إرسال طلب الشحن: ' + formatErr(error), true);
-      }
+      if (error) return toast('فشل إرسال طلب الشحن: ' + formatErr(error), true);
       $('top-card').value = '';
       $('top-ref').value = '';
       toast('تم إرسال طلب الشحن للإدارة');
@@ -651,10 +953,7 @@
         fee,
         status: 'pending'
       });
-      if (error) {
-        console.error('wz_ads insert error:', error);
-        return toast('فشل حفظ الإعلان: ' + formatErr(error), true);
-      }
+      if (error) return toast('فشل حفظ الإعلان: ' + formatErr(error), true);
       $('ad-title').value = '';
       $('ad-body').value = '';
       toast('تم إرسال الإعلان للمراجعة');
