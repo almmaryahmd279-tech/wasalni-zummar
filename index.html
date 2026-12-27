@@ -1,58 +1,62 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>وصلني زمار</title>
-  <meta name="theme-color" content="#FACC15">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="./icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <meta name="theme-color" content="#FACC15" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#374151; --text:#F9FAFB; --muted:#9CA3AF; --ok:#10B981; --err:#EF4444; --bd:#334155; }
+    :root {
+      --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#374151;
+      --text:#F9FAFB; --muted:#9CA3AF; --ok:#10B981; --err:#EF4444; --bd:#334155;
+    }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Tajawal',sans-serif; }
     body { background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; }
-    header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:4px dashed #000; }
-    .hdr-btns { display:none; gap:6px; align-items:center; }
-    .hdr-btn { background:rgba(0,0,0,.15); color:#000; border:none; padding:5px 10px; border-radius:9px; font-weight:800; font-size:.78rem; cursor:pointer; }
+    header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .hdr-btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .hdr-btn { background:rgba(0,0,0,.15); color:#000; border:none; padding:6px 10px; border-radius:9px; font-weight:800; font-size:.82rem; cursor:pointer; }
     .tabs { display:none; background:#090D16; padding:6px; gap:6px; border-bottom:1px solid var(--bd); flex-wrap:wrap; }
-    .tab { flex:1; min-width:74px; background:#1F2937; color:var(--muted); border:1px solid var(--bd); padding:7px; border-radius:9px; font-weight:800; font-size:.78rem; cursor:pointer; }
+    .tab { flex:1; min-width:74px; background:#1F2937; color:var(--muted); border:1px solid var(--bd); padding:8px; border-radius:9px; font-weight:800; cursor:pointer; }
     .tab.active { background:var(--primary); color:#000; border-color:var(--primary); }
     #auth { flex:1; display:flex; align-items:center; justify-content:center; padding:18px; }
-    .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--bd); border-radius:18px; padding:18px; }
-    h1 { color:var(--primary); font-size:1.3rem; text-align:center; margin-bottom:6px; }
-    .sub { color:var(--muted); font-size:.85rem; text-align:center; margin-bottom:14px; }
-    .inp, .sel, .txt { width:100%; background:var(--input); border:1px solid #4B5563; color:#fff; padding:10px 12px; border-radius:11px; margin-bottom:9px; font-size:.9rem; outline:none; }
-    .btn { width:100%; background:var(--primary); color:#000; border:none; padding:11px; border-radius:11px; font-weight:800; font-size:.93rem; cursor:pointer; margin-bottom:8px; }
-    .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #4B5563; padding:10px; border-radius:11px; font-weight:700; cursor:pointer; }
-    #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; font-size:.82rem; margin-bottom:10px; text-align:center; }
+    .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--bd); border-radius:18px; padding:18px; }
+    h1 { color:var(--primary); font-size:1.35rem; text-align:center; margin-bottom:6px; }
+    .sub { color:var(--muted); font-size:.86rem; text-align:center; margin-bottom:14px; }
+    .inp, .sel, .txt { width:100%; background:var(--input); border:1px solid #4B5563; color:#fff; padding:10px 12px; border-radius:11px; margin-bottom:10px; font-size:.95rem; }
+    .btn { width:100%; background:var(--primary); color:#000; border:none; padding:11px; border-radius:11px; font-weight:800; font-size:.98rem; cursor:pointer; }
+    .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #4B5563; padding:10px; border-radius:11px; font-weight:700; cursor:pointer; margin-top:8px; }
+    #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; margin-bottom:10px; font-size:.86rem; }
     #customer { display:none; flex:1; flex-direction:column; }
-    #map { height:35dvh; min-height:200px; width:100%; }
-    .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; }
-    .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+    #map { height:34dvh; min-height:200px; width:100%; }
+    .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; overflow:auto; }
+    .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
     .seg button { padding:9px; border-radius:10px; border:1px solid var(--bd); background:#1F2937; color:#fff; font-weight:800; cursor:pointer; }
     .seg button.active { background:var(--primary); color:#000; border-color:var(--primary); }
-    .seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:6px; margin-bottom:8px; }
-    .seat { background:#1F2937; border:1px solid var(--bd); color:#fff; border-radius:9px; padding:7px 4px; text-align:center; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(86px,1fr)); gap:6px; margin-bottom:10px; }
+    .seat { background:#1F2937; border:1px solid var(--bd); color:#fff; border-radius:9px; padding:8px 5px; text-align:center; font-size:.82rem; font-weight:700; cursor:pointer; }
     .seat.active { background:rgba(250,204,21,.18); border-color:var(--primary); color:var(--primary); }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .panel { display:none; flex:1; padding:14px; overflow:auto; }
-    .box { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:10px; }
-    .pay-box { background:#0F172A; border:1px solid rgba(250,204,21,.55); border-radius:12px; padding:10px; margin-bottom:9px; }
+    .box { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:12px; }
+    .pay-box { background:#0F172A; border:1px solid rgba(250,204,21,.55); border-radius:12px; padding:12px; margin-bottom:10px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .sm { border:none; border-radius:8px; padding:6px 10px; font-weight:800; font-size:.78rem; cursor:pointer; }
-    .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.45); border-radius:12px; padding:10px; margin-bottom:8px; }
-    #toast { position:fixed; top:66px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; display:none; z-index:9999; }
+    .sm { border:none; border-radius:8px; padding:7px 11px; font-weight:800; font-size:.8rem; cursor:pointer; }
+    .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.45); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .muted { color:var(--muted); font-size:.84rem; }
+    #toast { position:fixed; top:66px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:10px 16px; border-radius:11px; font-weight:800; display:none; z-index:9999; max-width:92vw; text-align:center; }
   </style>
 </head>
 <body>
   <header>
     <strong>🚕 وصلني زمار</strong>
     <div class="hdr-btns" id="hdr-btns">
-      <span id="who" style="font-size:.75rem;font-weight:800;"></span>
+      <span id="who" style="font-size:.78rem;font-weight:800;"></span>
       <button type="button" class="hdr-btn" id="btn-sound">🔔 صوت</button>
       <button type="button" class="hdr-btn" id="btn-logout">خروج</button>
     </div>
@@ -72,11 +76,11 @@
       <h1>أهلاً بك في وصلني زمار</h1>
       <div class="sub">سجّل دخولك أو أنشئ حساباً جديداً</div>
       <div id="err-box"></div>
-      <input id="inp-name" class="inp" placeholder="الاسم الكامل" value="احمد المعماري">
-      <input id="inp-phone" class="inp" type="tel" placeholder="رقم الهاتف (07XXXXXXXXX)" value="07878690236" dir="ltr" style="text-align:right;">
-      <input id="inp-pass" class="inp" type="password" placeholder="كلمة المرور">
+      <input class="inp" id="auth-name" placeholder="الاسم الكامل (مطلوب عند إنشاء حساب)" />
+      <input class="inp" id="auth-phone" placeholder="رقم الهاتف (مثال 07878690236)" />
+      <input class="inp" id="auth-pass" type="password" placeholder="كلمة المرور" />
       <button type="button" class="btn" id="btn-login">دخول</button>
-      <button type="button" class="btn2" id="btn-signup">إنشاء حساب جديد</button>
+      <button type="button" class="btn2" id="btn-reg">إنشاء حساب جديد</button>
     </div>
   </div>
 
@@ -84,542 +88,575 @@
     <div id="map"></div>
     <div class="sheet">
       <div class="seg">
-        <button type="button" class="active" data-kind="ride">🚕 طلب كروة</button>
-        <button type="button" style="background:#1F2937;color:#fff;border-color:var(--bd);" data-kind="mail">📦 توصيل بريد</button>
+        <button type="button" class="active" id="kind-taxi">🚖 تكسي</button>
+        <button type="button" id="kind-delivery">📦 دليفري</button>
       </div>
-      <div id="seat-wrap">
-        <div style="font-size:.8rem;color:var(--muted);margin-bottom:5px;">اختر نوع الكروة / عدد الأنفار:</div>
-        <div class="seats" id="seats-grid"></div>
-      </div>
+      <div class="seats" id="seats"></div>
       <div class="grid2">
-        <button type="button" class="btn2" id="btn-gps" style="margin-bottom:9px;">📍 موقعي GPS</button>
-        <button type="button" class="btn2" id="btn-pick-mode" style="margin-bottom:9px;">🎯 تحديد الوصول</button>
+        <input class="inp" id="pickup" placeholder="نقطة الانطلاق" />
+        <input class="inp" id="drop" placeholder="الوجهة" />
       </div>
-      <input id="inp-pickup" class="inp" placeholder="موقع الانطلاق (أو انقر على الخريطة)">
-      <input id="inp-drop" class="inp" placeholder="موقع الوصول / الوجهة أو تفاصيل البريد">
-      <input id="inp-price" class="inp" type="number" placeholder="السعر المقترح بالدينار (مثلاً 5000)">
-      <div class="row"><span>المسافة التقديرية:</span><strong id="dist-lbl" style="color:var(--primary)">—</strong></div>
-      <button type="button" class="btn" id="btn-order" style="margin-bottom:0;">نشر الطلب للكباتن</button>
-      <div id="my-order" class="box" style="display:none;margin-top:10px;"></div>
+      <input class="inp" id="price" type="number" placeholder="الأجرة بالدينار (مثال 20000)" />
+      <button type="button" class="btn" id="btn-order">نشر الطلب للكباتن</button>
+      <div class="box" style="margin-top:12px;">
+        <div class="row"><strong>طلباتي</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-refresh-orders">تحديث</button></div>
+        <div id="my-orders" class="muted">لا توجد طلبات بعد.</div>
+      </div>
     </div>
   </div>
 
-  <div id="ads" class="panel">
+  <div class="panel" id="ads">
     <div class="box">
-      <div class="row"><strong>أضف إعلانك</strong><span style="color:var(--primary);font-size:.8rem;">يُراجع من الإدارة عبر الماستر</span></div>
+      <h3 style="color:var(--primary);margin-bottom:8px;">نشر إعلان جديد</h3>
+      <input class="inp" id="ad-owner" placeholder="اسم المحل أو النشاط" />
+      <input class="inp" id="ad-phone" placeholder="رقم للتواصل" />
+      <input class="inp" id="ad-title" placeholder="عنوان الإعلان" />
+      <textarea class="txt" id="ad-body" rows="3" placeholder="تفاصيل العرض أو الإعلان"></textarea>
+      <div class="grid2">
+        <select class="sel" id="ad-days">
+          <option value="1">يوم واحد (2,000 د.ع)</option>
+          <option value="3">3 أيام (5,000 د.ع)</option>
+          <option value="7">7 أيام (10,000 د.ع)</option>
+        </select>
+        <input class="inp" id="ad-card" placeholder="آخر 4 أرقام من البطاقة" />
+      </div>
+      <input class="inp" id="ad-ref" placeholder="رقم الإيصال / التحويل" />
+      <button type="button" class="btn" id="btn-ad">إرسال طلب الإعلان</button>
+    </div>
+    <div id="ads-list"></div>
+  </div>
+
+  <div class="panel" id="captain">
+    <div class="box">
+      <div class="row">
+        <strong>رصيد المحفظة:</strong>
+        <strong id="cap-bal" style="color:var(--primary);font-size:1.15rem;">0 د.ع</strong>
+      </div>
       <div class="pay-box">
-        <div style="font-size:.8rem;color:var(--muted);">حوّل أجرة الإعلان إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
-        <div class="row" style="margin-top:4px;margin-bottom:0;">
-          <strong dir="ltr" style="color:var(--primary);font-size:1rem;">6359362693</strong>
-          <button type="button" class="sm copy-dest" style="background:var(--primary);color:#000;">نسخ الرقم</button>
+        <div class="muted" style="margin-bottom:6px;">حوّل مبلغ الشحن إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
+        <div class="row" style="margin-bottom:0;">
+          <strong style="font-size:1.1rem;letter-spacing:1px;">6359362693</strong>
+          <button type="button" class="sm" style="background:var(--primary);color:#000;" id="btn-copy">نسخ الرقم</button>
         </div>
       </div>
-      <input id="ad-title" class="inp" placeholder="عنوان الإعلان">
-      <textarea id="ad-body" class="txt" rows="2" placeholder="تفاصيل الإعلان ورقم التواصل"></textarea>
-      <select id="ad-days" class="sel">
-        <option value="1">مدة العرض: يوم واحد</option>
-        <option value="3">مدة العرض: 3 أيام</option>
-        <option value="7" selected>مدة العرض: 7 أيام</option>
-        <option value="14">مدة العرض: 14 يوم</option>
-        <option value="30">مدة العرض: 30 يوم</option>
-      </select>
-      <input id="ad-card" class="inp" placeholder="رقم البطاقة أو آخر 4 أرقام المحوّل منها" dir="ltr" style="text-align:right;">
-      <input id="ad-ref" class="inp" placeholder="رقم العملية / الإيصال (للمطابقة)">
-      <input id="ad-fee" class="inp" type="number" value="5000" placeholder="أجرة الإعلان بالدينار">
-      <button type="button" class="btn" id="btn-ad-submit" style="margin-bottom:0;">إرسال طلب الإعلان للإدارة</button>
+      <input class="inp" id="top-card" placeholder="رقم البطاقة أو المحفظة المحوّل منها" />
+      <input class="inp" id="top-ref" placeholder="رقم العملية / الإيصال (للمطابقة)" />
+      <input class="inp" id="top-amt" type="number" value="10000" placeholder="المبلغ بالدينار" />
+      <button type="button" class="btn" id="btn-topup">إرسال طلب شحن</button>
     </div>
-    <div id="ads-published"></div>
-  </div>
-
-  <div id="captain" class="panel">
     <div class="box">
-      <div class="row"><strong>رصيد المحفظة:</strong><strong id="cap-bal" style="color:var(--primary)">0 د.ع</strong></div>
-      <div class="pay-box">
-        <div style="font-size:.8rem;color:var(--muted);">حوّل مبلغ الشحن إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
-        <div class="row" style="margin-top:4px;margin-bottom:0;">
-          <strong dir="ltr" style="color:var(--primary);font-size:1rem;">6359362693</strong>
-          <button type="button" class="sm copy-dest" style="background:var(--primary);color:#000;">نسخ الرقم</button>
-        </div>
-      </div>
-      <input id="inp-card" class="inp" placeholder="رقم البطاقة أو المحفظة المحوّل منها" dir="ltr" style="text-align:right;">
-      <input id="inp-ref" class="inp" placeholder="رقم العملية / الإيصال (للمطابقة)">
-      <input id="inp-amt" class="inp" type="number" value="10000" placeholder="مبلغ الشحن">
-      <button type="button" class="btn" id="btn-topup" style="margin-bottom:0;">إرسال طلب شحن</button>
+      <div class="row"><strong>الطلبات المتاحة</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-cap-refresh">تحديث</button></div>
+      <div id="cap-orders"></div>
     </div>
-    <div id="cap-orders"></div>
   </div>
 
-  <div id="admin" class="panel">
-    <div class="box" id="adm-seats"></div>
-    <div class="box" id="adm-ads"></div>
-    <div class="box" id="adm-topups"></div>
-    <div class="box" id="adm-users"></div>
-    <div class="box" id="adm-orders"></div>
+  <div class="panel" id="admin">
+    <div class="box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">طلبات شحن المحافظ</h3>
+      <div id="adm-topups"></div>
+    </div>
+    <div class="box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">طلبات الإعلانات</h3>
+      <div id="adm-ads"></div>
+    </div>
+    <div class="box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">إدارة الأرصدة والمستخدمين</h3>
+      <div id="adm-users"></div>
+    </div>
   </div>
 
   <script>
-    (function () {
-      const SB_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
-      const SB_KEY = 'Sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const SUPABASE_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
+    const SUPABASE_KEY = 'Sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const ADMIN_WALLET = '6359362693';
+    const COMMISSION = 1000;
 
-      const ADMINS = ['07878690236', '07500632717'];
-      const OWNER_NAME = 'احمد المعماري', OWNER_PHONE = '07878690236', OWNER_PASS = '2532044';
-      const PAY_DEST = '6359362693';
-      const K = { users:'wz_u_v10', ses:'wz_s_v10', orders:'wz_o_v10', topups:'wz_t_v10', ads:'wz_a_v10', seats:'wz_seat_v10' };
-      const DEFAULT_SEATS = [
-        { id:'1', label:'نفر واحد', price:5000, enabled:true },
-        { id:'2', label:'2 نفر', price:10000, enabled:true },
-        { id:'3', label:'3 أنفار', price:15000, enabled:true },
-        { id:'4', label:'4 أنفار', price:20000, enabled:true },
-        { id:'full', label:'سيارة كاملة', price:20000, enabled:true }
-      ];
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
-      const hasSb = !!(window.supabase && SB_KEY && !SB_KEY.includes('PASTE_'));
-      const sb = hasSb ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+    const DEFAULT_SEATS = [
+      { id:'1', label:'نفر واحد', price:5000 },
+      { id:'2', label:'نفر 2', price:10000 },
+      { id:'3', label:'أنفار 3', price:15000 },
+      { id:'4', label:'أنفار 4', price:20000 },
+      { id:'full', label:'سيارة كاملة', price:20000 }
+    ];
 
-      let me = null, map = null, kind = 'ride', pickTarget = 'pickup', pickupPt = null, dropPt = null, line = null, mPick = null, mDrop = null;
-      let selSeatId = '1', lastOrderCount = 0, audioCtx = null;
-      let cache = { users:[], orders:[], topups:[], ads:[], seats:DEFAULT_SEATS };
+    let state = {
+      me: null,
+      kind: 'taxi',
+      seat: DEFAULT_SEATS[4],
+      seats: [...DEFAULT_SEATS],
+      orders: [],
+      ads: [],
+      topups: [],
+      users: [],
+      sound: true
+    };
 
-      const errBox = document.getElementById('err-box');
-      const showErr = (m) => { errBox.textContent = m || ''; errBox.style.display = m ? 'block' : 'none'; };
-      const toAscii = (s) => String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-      const phoneNorm = (s) => toAscii(s).replace(/\D+/g, '');
-      const read = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(_){return d;} };
-      const write = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));}catch(_){} };
-      const toast = (m,bad) => { const t=document.getElementById('toast'); t.textContent=m; t.style.background=bad?'#EF4444':'#10B981'; t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none',2800); };
+    let map, pickMarker, dropMarker, rtChannel;
 
-      if (!read(K.seats, null)) write(K.seats, DEFAULT_SEATS);
+    const $ = id => document.getElementById(id);
+    const fmt = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
+    const uid = () => 'wz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
-      const mapOrderFromDb = (r) => ({ id:r.id, kind:r.kind, seatLabel:r.seat_label, name:r.name, phone:r.phone, pickup:r.pickup, drop:r.drop_loc, price:r.price, status:r.status, captain:r.captain });
-      const mapAdFromDb = (r) => ({ id:r.id, owner:r.owner, phone:r.phone, title:r.title, body:r.body, days:r.days, expiresAt:r.expires_at, cardLast4:r.card_last4, ref:r.ref, fee:r.fee, status:r.status });
-      const mapTopupFromDb = (r) => ({ id:r.id, phone:r.phone, cardLast4:r.card_last4, ref:r.ref, amt:r.amt, status:r.status });
+    function toast(msg, isErr = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.background = isErr ? 'var(--err)' : 'var(--ok)';
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
 
-      async function syncAll() {
-        cache.users = read(K.users, []);
-        cache.orders = read(K.orders, []);
-        cache.topups = read(K.topups, []);
-        cache.ads = read(K.ads, []);
-        cache.seats = read(K.seats, DEFAULT_SEATS);
-        if (!sb) return;
-        try {
-          const [u, o, t, a, s] = await Promise.all([
-            sb.from('wz_users').select('*'),
-            sb.from('wz_orders').select('*').order('created_at', { ascending:false }),
-            sb.from('wz_topups').select('*').order('created_at', { ascending:false }),
-            sb.from('wz_ads').select('*').order('created_at', { ascending:false }),
-            sb.from('wz_seats').select('*')
-          ]);
-          if (!u.error && u.data) { cache.users = u.data; write(K.users, u.data); }
-          if (!o.error && o.data) { cache.orders = o.data.map(mapOrderFromDb); write(K.orders, cache.orders); }
-          if (!t.error && t.data) { cache.topups = t.data.map(mapTopupFromDb); write(K.topups, cache.topups); }
-          if (!a.error && a.data) { cache.ads = a.data.map(mapAdFromDb); write(K.ads, cache.ads); }
-          if (!s.error && s.data && s.data.length) { cache.seats = s.data; write(K.seats, s.data); }
-        } catch (_) {}
-      }
+    function showAuthErr(msg) {
+      const box = $('err-box');
+      box.textContent = msg;
+      box.style.display = msg ? 'block' : 'none';
+    }
 
-      function subscribeRealtime() {
-        if (!sb) return;
-        sb.channel('wz-live')
-          .on('postgres_changes', { event:'*', schema:'public', table:'wz_orders' }, async () => {
-            const prev = cache.orders.filter(x => x.status === 'pending').length;
-            await syncAll();
-            const nowP = cache.orders.filter(x => x.status === 'pending').length;
-            if (nowP > prev) playAlert('طلب جديد وصلني زمار', 'يوجد طلب بانتظار الكباتن');
-            refreshActiveView();
-          })
-          .on('postgres_changes', { event:'*', schema:'public', table:'wz_ads' }, async () => { await syncAll(); refreshActiveView(); })
-          .on('postgres_changes', { event:'*', schema:'public', table:'wz_topups' }, async () => { await syncAll(); refreshActiveView(); })
-          .on('postgres_changes', { event:'*', schema:'public', table:'wz_users' }, async () => { await syncAll(); refreshActiveView(); })
-          .on('postgres_changes', { event:'*', schema:'public', table:'wz_seats' }, async () => { await syncAll(); renderSeats(); })
-          .subscribe();
-      }
+    function playBeep() {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 880;
+        g.gain.value = 0.08;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 180);
+      } catch (_) {}
+    }
 
-      function refreshActiveView() {
-        if (!me) return;
-        me = cache.users.find(x => x.phone === me.phone) || me;
-        if (document.getElementById('customer').style.display === 'flex') { renderSeats(); renderMyOrder(); }
-        if (document.getElementById('ads').style.display === 'block') renderAds();
-        if (document.getElementById('captain').style.display === 'block') renderCaptain();
-        if (document.getElementById('admin').style.display === 'block') renderAdmin();
-      }
-
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('.copy-dest')) {
-          navigator.clipboard?.writeText(PAY_DEST).catch(()=>{});
-          toast('تم نسخ رقم المحفظة: ' + PAY_DEST);
+    function initMap() {
+      if (map || !window.L) return;
+      map = L.map('map').setView([36.6565, 42.6072], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+      map.on('click', e => {
+        const latlng = `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
+        if (!pickMarker) {
+          pickMarker = L.marker(e.latlng).addTo(map);
+          $('pickup').value = latlng;
+        } else if (!dropMarker) {
+          dropMarker = L.marker(e.latlng).addTo(map);
+          $('drop').value = latlng;
+        } else {
+          dropMarker.setLatLng(e.latlng);
+          $('drop').value = latlng;
         }
       });
+    }
 
-      function playAlert(title, body) {
-        try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(880, audioCtx.currentTime);
-          g.gain.setValueAtTime(0.12, audioCtx.currentTime);
-          o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.25);
-        } catch (_) {}
-        if ('Notification' in window && Notification.permission === 'granted') {
-          try { new Notification(title || 'وصلني زمار', { body: body || 'يوجد تحديث جديد' }); } catch (_) {}
-        }
-      }
-
-      document.getElementById('btn-sound').onclick = async () => {
-        if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-        playAlert('وصلني زمار', 'تم تفعيل الصوت والإشعارات');
-        toast('تم تفعيل التنبيه الصوتي');
-      };
-
-      async function auth(isSignup) {
-        showErr('');
-        await syncAll();
-        const rawName = (document.getElementById('inp-name').value || '').trim();
-        const phone = phoneNorm(document.getElementById('inp-phone').value);
-        const pass = toAscii(document.getElementById('inp-pass').value).trim();
-        if (phone.length < 10 || !pass) return showErr('أدخل رقم الهاتف وكلمة المرور');
-        let u = cache.users.find(x => x.phone === phone);
-        if (phone === OWNER_PHONE) {
-          if (pass !== OWNER_PASS) return showErr('الرمز غير صحيح (2532044)');
-          u = { name: rawName || OWNER_NAME, phone, pass: OWNER_PASS, role: 'admin', balance: u?.balance ?? 10000, active: true };
-          cache.users = [...cache.users.filter(x => x.phone !== phone), u];
-          write(K.users, cache.users);
-          if (sb) await sb.from('wz_users').upsert(u);
-          return login(u);
-        }
-        if (isSignup && u) return showErr('الرقم مسجل مسبقاً');
-        if (!u) {
-          u = { name: rawName || 'مستخدم', phone, pass, role: ADMINS.includes(phone) ? 'admin' : 'customer', balance: 0, active: true };
-          cache.users.push(u); write(K.users, cache.users);
-          if (sb) await sb.from('wz_users').upsert(u);
-        } else if (u.pass !== pass) return showErr('كلمة المرور غير صحيحة');
-        login(u);
-      }
-
-      function login(u) {
-        me = cache.users.find(x => x.phone === u.phone) || u;
-        write(K.ses, me);
-        document.getElementById('auth').style.display = 'none';
-        document.getElementById('hdr-btns').style.display = 'flex';
-        document.getElementById('tabs').style.display = 'flex';
-        const isAdm = me.role === 'admin' || ADMINS.includes(me.phone);
-        document.getElementById('tab-cap').style.display = (isAdm || me.role === 'captain') ? 'block' : 'none';
-        document.getElementById('tab-adm').style.display = isAdm ? 'block' : 'none';
-        document.getElementById('who').textContent = me.name + (isAdm ? ' • إدارة' : (me.role === 'captain' ? ' • كابتن' : ''));
-        switchTab('customer');
-        lastOrderCount = cache.orders.filter(o => o.status === 'pending').length;
-      }
-
-      function renderSeats() {
-        const seats = (cache.seats || DEFAULT_SEATS).filter(s => s.enabled !== false);
-        if (!seats.some(s => s.id === selSeatId) && seats.length) selSeatId = seats[0].id;
-        document.getElementById('seats-grid').innerHTML = seats.map(s =>
-          `<button type="button" class="seat ${s.id===selSeatId?'active':''}" data-seat="${s.id}">${s.label}<br><span style="font-size:.72rem;color:var(--primary)">${Number(s.price||0).toLocaleString()}</span></button>`
-        ).join('') || '<div style="color:var(--muted);font-size:.82rem;">لا توجد خيارات مفعّلة</div>';
-        const cur = seats.find(s => s.id === selSeatId);
-        if (cur && !document.getElementById('inp-price').value) document.getElementById('inp-price').value = cur.price || '';
-      }
-
-      document.getElementById('seats-grid').onclick = (e) => {
-        const b = e.target.closest('[data-seat]');
-        if (!b) return;
-        selSeatId = b.dataset.seat;
-        const cur = (cache.seats || DEFAULT_SEATS).find(s => s.id === selSeatId);
-        if (cur && cur.price) document.getElementById('inp-price').value = cur.price;
-        renderSeats();
-      };
-
-      function switchTab(t) {
-        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
-        ['customer','ads','captain','admin'].forEach(id => document.getElementById(id).style.display = 'none');
-        if (t === 'customer') { document.getElementById('customer').style.display = 'flex'; initMap(); renderSeats(); renderMyOrder(); }
-        else if (t === 'ads') { document.getElementById('ads').style.display = 'block'; renderAds(); }
-        else if (t === 'captain') { document.getElementById('captain').style.display = 'block'; renderCaptain(); }
-        else { document.getElementById('admin').style.display = 'block'; renderAdmin(); }
-      }
-
-      function distKm(a, b) {
-        const R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLng = (b.lng-a.lng)*Math.PI/180;
-        const x = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
-        return (2*R*Math.atan2(Math.sqrt(x), Math.sqrt(1-x))).toFixed(1);
-      }
-
-      function updateRoute() {
-        if (line) { map.removeLayer(line); line = null; }
-        if (pickupPt && dropPt) {
-          line = L.polyline([pickupPt, dropPt], { color:'#FACC15', weight:4 }).addTo(map);
-          document.getElementById('dist-lbl').textContent = distKm(pickupPt, dropPt) + ' كم';
-        }
-      }
-
-      function initMap() {
-        if (!window.L) return;
-        if (!map) {
-          map = L.map('map').setView([36.678, 42.634], 13);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-          map.on('click', (e) => {
-            const label = `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
-            if (pickTarget === 'pickup') {
-              pickupPt = e.latlng; if (mPick) map.removeLayer(mPick);
-              mPick = L.marker(e.latlng).addTo(map).bindPopup('الانطلاق').openPopup();
-              document.getElementById('inp-pickup').value = label; pickTarget = 'drop';
-              toast('تم تحديد الانطلاق — الآن انقر لتحديد الوصول');
-            } else {
-              dropPt = e.latlng; if (mDrop) map.removeLayer(mDrop);
-              mDrop = L.marker(e.latlng).addTo(map).bindPopup('الوصول').openPopup();
-              document.getElementById('inp-drop').value = label; pickTarget = 'pickup';
-              toast('تم تحديد الوصول');
-            }
-            updateRoute();
-          });
-        }
-        setTimeout(() => map.invalidateSize(), 150);
-      }
-
-      document.getElementById('btn-gps').onclick = () => {
-        if (!navigator.geolocation) return toast('GPS غير مدعوم', true);
-        navigator.geolocation.getCurrentPosition((pos) => {
-          pickupPt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          initMap(); map.setView(pickupPt, 15);
-          if (mPick) map.removeLayer(mPick);
-          mPick = L.marker(pickupPt).addTo(map).bindPopup('موقعي GPS').openPopup();
-          document.getElementById('inp-pickup').value = `${pickupPt.lat.toFixed(4)}, ${pickupPt.lng.toFixed(4)}`;
-          updateRoute(); toast('تم تحديد موقعك');
-        }, () => toast('تعذر جلب GPS', true), { enableHighAccuracy:true });
-      };
-
-      document.getElementById('btn-pick-mode').onclick = () => { pickTarget = 'drop'; toast('انقر على الخريطة لتحديد نقطة الوصول'); };
-
-      document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
-        kind = b.dataset.kind;
-        document.querySelectorAll('[data-kind]').forEach(x => {
-          const active = x === b;
-          x.classList.toggle('active', active);
-          x.style.background = active ? 'var(--primary)' : '#1F2937';
-          x.style.color = active ? '#000' : '#fff';
-          x.style.borderColor = active ? 'var(--primary)' : 'var(--bd)';
-        });
-        document.getElementById('seat-wrap').style.display = kind === 'ride' ? 'block' : 'none';
-        document.getElementById('inp-drop').placeholder = kind === 'mail' ? 'عنوان استلام/تسليم البريد ووصف الطرد' : 'موقع الوصول / الوجهة';
-      });
-
-      document.getElementById('btn-order').onclick = async () => {
-        const pickup = document.getElementById('inp-pickup').value.trim() || 'زمار';
-        const drop = document.getElementById('inp-drop').value.trim();
-        const price = Number(toAscii(document.getElementById('inp-price').value));
-        if (!drop || !price) return toast('أدخل الوجهة والسعر المقترح', true);
-        const seatLabel = kind === 'ride' ? ((cache.seats || DEFAULT_SEATS).find(s => s.id === selSeatId)?.label || 'نفر واحد') : 'توصيل بريد';
-        const o = { id:Date.now()+'', kind, seatLabel, name:me.name, phone:me.phone, pickup, drop, price, status:'pending', captain:null };
-        cache.orders.unshift(o); write(K.orders, cache.orders);
-        if (sb) await sb.from('wz_orders').insert({ id:o.id, kind:o.kind, seat_label:o.seatLabel, name:o.name, phone:o.phone, pickup:o.pickup, drop_loc:o.drop, price:o.price, status:o.status, captain:null });
-        renderMyOrder(); playAlert('طلب جديد في وصلني زمار', `${seatLabel} بسعر ${price.toLocaleString()} د.ع`);
-        toast('تم نشر الطلب لجميع الكباتن');
-      };
-
-      function renderMyOrder() {
-        const act = cache.orders.find(o => o.phone === me.phone && o.status === 'pending');
-        const box = document.getElementById('my-order');
-        if (!act) { box.style.display = 'none'; return; }
-        box.style.display = 'block';
-        box.innerHTML = `<div class="row"><strong>${act.kind==='mail'?'📦 بريد':'🚕 '+act.seatLabel} • ${Number(act.price).toLocaleString()} د.ع</strong><button class="sm" style="background:var(--err);color:#fff;" id="btn-cancel-my">إلغاء</button></div><div>${act.pickup} → ${act.drop}</div>`;
-        document.getElementById('btn-cancel-my').onclick = async () => {
-          act.status = 'cancel'; write(K.orders, cache.orders);
-          if (sb) await sb.from('wz_orders').update({ status:'cancel' }).eq('id', act.id);
-          renderMyOrder(); toast('تم إلغاء الطلب', true);
+    function renderSeats() {
+      const wrap = $('seats');
+      wrap.innerHTML = '';
+      state.seats.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'seat' + (state.seat && state.seat.id === s.id ? ' active' : '');
+        b.innerHTML = `${s.label}<br><span style="color:var(--primary)">${fmt(s.price)}</span>`;
+        b.onclick = () => {
+          state.seat = s;
+          $('price').value = s.price;
+          renderSeats();
         };
-      }
-
-      function renderCaptain() {
-        const u = cache.users.find(x => x.phone === me.phone) || me;
-        document.getElementById('cap-bal').textContent = Number(u.balance || 0).toLocaleString() + ' د.ع';
-        const orders = cache.orders.filter(o => o.status === 'pending');
-        document.getElementById('cap-orders').innerHTML = orders.map(o => `<div class="box"><div class="row"><strong>${o.kind==='mail'?'📦 توصيل بريد':'🚕 '+(o.seatLabel||'طلب كروة')} — ${Number(o.price).toLocaleString()} د.ع</strong><span>${o.phone}</span></div><div style="margin-bottom:8px;">${o.pickup} → ${o.drop}</div><button class="sm" style="background:var(--ok);color:#fff;" data-acc="${o.id}">موافقة وإخفاء الطلب (خصم 1000)</button></div>`).join('') || '<div class="box" style="color:var(--muted)">لا توجد طلبات متاحة حالياً</div>';
-      }
-
-      document.getElementById('cap-orders').onclick = async (e) => {
-        const id = e.target.closest('[data-acc]')?.dataset.acc;
-        if (!id) return;
-        if (sb) {
-          const { data, error } = await sb.rpc('accept_order', { p_order_id: id, p_captain_phone: me.phone });
-          if (error) return toast('تعذر تأكيد الطلب', true);
-          if (data === 'ALREADY_TAKEN') { await syncAll(); renderCaptain(); return toast('وافق عليها كابتن آخر واختفت', true); }
-          if (data === 'NO_BALANCE') return toast('الرصيد غير كافٍ (يلزم 1000 د.ع)', true);
-          await syncAll(); renderCaptain(); return toast('تمت الموافقة واختفى الطلب من الكل');
-        }
-        const target = cache.orders.find(o => o.id === id && o.status === 'pending');
-        const cap = cache.users.find(x => x.phone === me.phone);
-        if (!target) return toast('وافق عليها كابتن آخر واختفت', true);
-        if (!cap || (cap.balance || 0) < 1000) return toast('الرصيد غير كافٍ (يلزم 1000 د.ع)', true);
-        cap.balance -= 1000; target.status = 'accepted'; target.captain = me.phone;
-        write(K.users, cache.users); write(K.orders, cache.orders);
-        renderCaptain(); toast('تمت الموافقة واختفى الطلب من الكل');
-      };
-
-      document.getElementById('btn-topup').onclick = async () => {
-        const card = phoneNorm(document.getElementById('inp-card').value);
-        const ref = (document.getElementById('inp-ref').value || '').trim();
-        const amt = Number(toAscii(document.getElementById('inp-amt').value));
-        if (card.length < 4 || !amt) return toast('أدخل بيانات البطاقة والمبلغ', true);
-        const t = { id:Date.now()+'', phone:me.phone, cardLast4:card.slice(-4), ref, amt, status:'pending' };
-        cache.topups.unshift(t); write(K.topups, cache.topups);
-        if (sb) await sb.from('wz_topups').insert({ id:t.id, phone:t.phone, card_last4:t.cardLast4, ref:t.ref, amt:t.amt, status:t.status });
-        document.getElementById('inp-card').value=''; document.getElementById('inp-ref').value='';
-        toast('تم إرسال طلب الشحن للإدارة');
-      };
-
-      document.getElementById('btn-ad-submit').onclick = async () => {
-        const title = document.getElementById('ad-title').value.trim();
-        const body = document.getElementById('ad-body').value.trim();
-        const days = Number(document.getElementById('ad-days').value) || 7;
-        const card = phoneNorm(document.getElementById('ad-card').value);
-        const ref = (document.getElementById('ad-ref').value || '').trim();
-        const fee = Number(toAscii(document.getElementById('ad-fee').value)) || 5000;
-        if (!title || !body || card.length < 4) return toast('أكمل بيانات الإعلان والماستر', true);
-        const a = { id:Date.now()+'', owner:me.name, phone:me.phone, title, body, days, expiresAt:null, cardLast4:card.slice(-4), ref, fee, status:'pending' };
-        cache.ads.unshift(a); write(K.ads, cache.ads);
-        if (sb) await sb.from('wz_ads').insert({ id:a.id, owner:a.owner, phone:a.phone, title:a.title, body:a.body, days:a.days, expires_at:null, card_last4:a.cardLast4, ref:a.ref, fee:a.fee, status:a.status });
-        document.getElementById('ad-title').value=''; document.getElementById('ad-body').value=''; document.getElementById('ad-card').value=''; document.getElementById('ad-ref').value='';
-        playAlert('طلب إعلان جديد', title); toast('تم إرسال الإعلان للإدارة لتأكيد الماستر والنشر');
-      };
-
-      const isAdExpired = (a) => a.status === 'published' && a.expiresAt && Date.now() > Number(a.expiresAt);
-
-      function renderAds() {
-        const now = Date.now();
-        const pub = cache.ads.filter(a => a.status === 'published' && (!a.expiresAt || now <= Number(a.expiresAt)));
-        document.getElementById('ads-published').innerHTML = pub.map(a => {
-          const rem = a.expiresAt ? Math.max(1, Math.ceil((Number(a.expiresAt) - now) / 86400000)) : (a.days || 7);
-          return `<div class="ad-card"><div class="row"><strong style="color:var(--primary)">${a.title}</strong><span style="font-size:.75rem;color:var(--muted)">${a.owner} • متبقي ${rem} يوم</span></div><div>${a.body}</div></div>`;
-        }).join('') || '<div class="box" style="color:var(--muted)">لا توجد إعلانات منشورة حالياً</div>';
-      }
-
-      function renderAdmin() {
-        document.getElementById('adm-seats').innerHTML = '<strong>إعدادات الكروة (نفر إلى 4 / سيارة كاملة)</strong>' +
-          (cache.seats || DEFAULT_SEATS).map(s => `<div class="row" style="margin-top:6px;">
-            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-stog="${s.id}" ${s.enabled!==false?'checked':''}> ${s.label}</label>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <input class="inp" style="width:92px;margin:0;padding:6px 8px;" type="number" data-spr="${s.id}" value="${s.price||0}">
-              <button class="sm" style="background:var(--primary);color:#000;" data-ssave="${s.id}">حفظ</button>
-            </div>
-          </div>`).join('');
-
-        document.getElementById('adm-ads').innerHTML = '<strong>طلبات الإعلانات (محفظة 6359362693)</strong>' + (cache.ads.map(a => {
-          const expTag = isAdExpired(a) ? ' • منتهي' : '';
-          const daysSel = `<select class="sel" style="width:auto;margin:0;padding:4px 8px;font-size:.78rem;" data-addays="${a.id}">${[1,3,7,14,30].map(d=>`<option value="${d}" ${(a.days||7)===d?'selected':''}>${d} يوم</option>`).join('')}</select>`;
-          const actBtns = a.status==='pending'
-            ? `${daysSel}<button class="sm" style="background:var(--ok);color:#fff;" data-adpub="${a.id}">موافقة ونشر</button><button class="sm" style="background:var(--err);color:#fff;" data-adrej="${a.id}">رفض</button>`
-            : `<button class="sm" style="background:var(--err);color:#fff;" data-addel="${a.id}">حذف</button>`;
-          return `<div class="row"><span>${a.title} • ${a.fee} د.ع • ${a.days||7} يوم • *${a.cardLast4}${a.ref?' • إيصال: '+a.ref:''} (${a.status}${expTag})</span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">${actBtns}</div></div>`;
-        }).join('') || '<div>لا يوجد</div>');
-
-        document.getElementById('adm-topups').innerHTML = '<strong>طلبات شحن الكباتن (محفظة 6359362693)</strong>' + (cache.topups.map(t => `<div class="row"><span>${t.phone} • ${t.amt} د.ع • *${t.cardLast4}${t.ref?' • إيصال: '+t.ref:''} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-users').innerHTML = '<strong>المستخدمون</strong>' + (cache.users.map(u => `<div class="row"><span>${u.name} (${u.phone}) • ${u.role} • ${u.balance||0}</span><div><button class="sm" style="background:var(--primary);color:#000;" data-prom="${u.phone}">تبديل كابتن</button><button class="sm" style="background:var(--ok);color:#fff;" data-addb="${u.phone}">+10k</button></div></div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (cache.orders.map(o => `<div class="row"><span>${o.kind==='mail'?'بريد':(o.seatLabel||'كروة')}: ${o.pickup} → ${o.drop} (${o.price})</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
-      }
-
-      document.getElementById('admin').onclick = async (e) => {
-        const ssave = e.target.closest('[data-ssave]')?.dataset.ssave;
-        const adPub = e.target.closest('[data-adpub]')?.dataset.adpub;
-        const adRej = e.target.closest('[data-adrej]')?.dataset.adrej;
-        const adDel = e.target.closest('[data-addel]')?.dataset.addel;
-        const tp = e.target.closest('[data-tp]');
-        const prom = e.target.closest('[data-prom]')?.dataset.prom;
-        const addb = e.target.closest('[data-addb]')?.dataset.addb;
-        if (ssave) {
-          const item = cache.seats.find(s => s.id === ssave);
-          const pr = document.querySelector(`[data-spr="${ssave}"]`);
-          const cb = document.querySelector(`[data-stog="${ssave}"]`);
-          if (item) {
-            item.price = Number(toAscii(pr.value)) || 0; item.enabled = !!cb.checked;
-            write(K.seats, cache.seats);
-            if (sb) await sb.from('wz_seats').upsert(item);
-            renderSeats(); toast('تم حفظ خيار الكروة');
-          }
-        }
-        if (adPub) {
-          const item = cache.ads.find(x => x.id === adPub);
-          const days = Number(document.querySelector(`[data-addays="${adPub}"]`)?.value) || item?.days || 7;
-          if (item) {
-            item.days = days; item.expiresAt = Date.now() + days * 86400000; item.status = 'published';
-            write(K.ads, cache.ads);
-            if (sb) await sb.from('wz_ads').update({ days, expires_at:item.expiresAt, status:'published' }).eq('id', adPub);
-          }
-          renderAdmin(); toast(`تم نشر الإعلان لمدة ${days} يوم`);
-        }
-        if (adRej) {
-          const item = cache.ads.find(x => x.id === adRej);
-          if (item) { item.status = 'rejected'; write(K.ads, cache.ads); if (sb) await sb.from('wz_ads').update({ status:'rejected' }).eq('id', adRej); }
-          renderAdmin(); toast('تم رفض الإعلان');
-        }
-        if (adDel) {
-          cache.ads = cache.ads.filter(x => x.id !== adDel); write(K.ads, cache.ads);
-          if (sb) await sb.from('wz_ads').delete().eq('id', adDel);
-          renderAdmin(); toast('تم حذف الإعلان');
-        }
-        if (tp) {
-          const item = cache.topups.find(x => x.id === tp.dataset.tp);
-          item.status = tp.dataset.ok === '1' ? 'approved' : 'rejected';
-          write(K.topups, cache.topups);
-          if (sb) await sb.from('wz_topups').update({ status:item.status }).eq('id', item.id);
-          if (item.status === 'approved') {
-            const u = cache.users.find(x => x.phone === item.phone);
-            if (u) { u.balance = (u.balance || 0) + Number(item.amt); write(K.users, cache.users); if (sb) await sb.from('wz_users').update({ balance:u.balance }).eq('phone', u.phone); }
-          }
-          renderAdmin();
-        }
-        if (prom) {
-          const u = cache.users.find(x => x.phone === prom);
-          u.role = u.role === 'captain' ? 'customer' : 'captain';
-          if (u.role === 'captain' && !u.balance) u.balance = 10000;
-          write(K.users, cache.users);
-          if (sb) await sb.from('wz_users').update({ role:u.role, balance:u.balance }).eq('phone', u.phone);
-          renderAdmin();
-        }
-        if (addb) {
-          const u = cache.users.find(x => x.phone === addb);
-          u.balance = (u.balance || 0) + 10000;
-          write(K.users, cache.users);
-          if (sb) await sb.from('wz_users').update({ balance:u.balance }).eq('phone', u.phone);
-          renderAdmin();
-        }
-      };
-
-      setInterval(async () => {
-        if (!me) return;
-        if (!sb) {
-          cache.orders = read(K.orders, []);
-          const pending = cache.orders.filter(o => o.status === 'pending').length;
-          if (pending > lastOrderCount) { playAlert('طلب جديد وصلني زمار', 'يوجد طلب بانتظار الكباتن'); if (document.getElementById('captain').style.display === 'block') renderCaptain(); }
-          lastOrderCount = pending;
-          if (document.getElementById('customer').style.display === 'flex') renderMyOrder();
-        }
-      }, 3000);
-
-      document.addEventListener('visibilitychange', async () => {
-        if (!document.hidden && me) {
-          await syncAll();
-          if (map) setTimeout(() => map.invalidateSize(), 150);
-          refreshActiveView();
-        }
+        wrap.appendChild(b);
       });
+    }
 
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-login')) { e.preventDefault(); auth(false); }
-        if (e.target.closest('#btn-signup')) { e.preventDefault(); auth(true); }
-      }, true);
+    function switchTab(t) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      $('customer').style.display = t === 'customer' ? 'flex' : 'none';
+      $('ads').style.display = t === 'ads' ? 'block' : 'none';
+      $('captain').style.display = t === 'captain' ? 'block' : 'none';
+      $('admin').style.display = t === 'admin' ? 'block' : 'none';
+      if (t === 'customer') {
+        initMap();
+        setTimeout(() => map && map.invalidateSize(), 120);
+      }
+      renderAll();
+    }
 
-      document.getElementById('btn-logout').onclick = () => { try { localStorage.removeItem(K.ses); } catch (_) {} location.reload(); };
-      document.getElementById('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.t); };
+    async function loadCloud() {
+      if (!sb) return toast('تعذر تهيئة Supabase SDK', true);
+      const [uRes, sRes, oRes, aRes, tRes] = await Promise.all([
+        sb.from('wz_users').select('*'),
+        sb.from('wz_seats').select('*'),
+        sb.from('wz_orders').select('*').order('created_at', { ascending: false }),
+        sb.from('wz_ads').select('*').order('created_at', { ascending: false }),
+        sb.from('wz_topups').select('*').order('created_at', { ascending: false })
+      ]);
 
-      (async () => {
-        await syncAll();
-        subscribeRealtime();
-        const saved = read(K.ses, null);
-        if (saved && saved.phone) {
-          document.getElementById('inp-name').value = saved.name || OWNER_NAME;
-          document.getElementById('inp-phone').value = saved.phone;
-          login(saved);
+      if (uRes.error) console.error('wz_users select:', uRes.error);
+      if (sRes.error) console.error('wz_seats select:', sRes.error);
+      if (oRes.error) console.error('wz_orders select:', oRes.error);
+      if (aRes.error) console.error('wz_ads select:', aRes.error);
+      if (tRes.error) console.error('wz_topups select:', tRes.error);
+
+      if (uRes.data) state.users = uRes.data;
+      if (sRes.data && sRes.data.length) {
+        state.seats = sRes.data;
+        if (!state.seat || !state.seats.some(x => x.id === state.seat.id)) {
+          state.seat = state.seats[state.seats.length - 1];
         }
-      })();
+      }
+      if (oRes.data) state.orders = oRes.data;
+      if (aRes.data) state.ads = aRes.data;
+      if (tRes.data) state.topups = tRes.data;
+
+      if (state.me) {
+        const fresh = state.users.find(x => x.phone === state.me.phone);
+        if (fresh) {
+          state.me = fresh;
+          localStorage.setItem('wz_me', JSON.stringify(state.me));
+        }
+      }
+      renderAll();
+    }
+
+    function subscribeRealtime() {
+      if (!sb || rtChannel) return;
+      rtChannel = sb.channel('wz-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_orders' }, payload => {
+          if (payload.eventType === 'INSERT' && payload.new && payload.new.status === 'pending') playBeep();
+          loadCloud();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_users' }, () => loadCloud())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_ads' }, () => loadCloud())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_topups' }, () => loadCloud())
+        .subscribe();
+    }
+
+    function renderAll() {
+      renderSeats();
+      if (!state.me) return;
+
+      const isAdminOrCap = state.me.role === 'admin' || state.me.role === 'captain';
+      $('tab-cap').style.display = isAdminOrCap ? 'block' : 'none';
+      $('tab-adm').style.display = state.me.role === 'admin' ? 'block' : 'none';
+      $('who').textContent = `${state.me.name || state.me.phone} • ${state.me.role === 'admin' ? 'إدارة' : state.me.role === 'captain' ? 'كابتن' : 'زبون'}`;
+      $('cap-bal').textContent = fmt(state.me.balance);
+
+      const mine = state.orders.filter(o => o.phone === state.me.phone);
+      $('my-orders').innerHTML = mine.length ? mine.map(o => `
+        <div class="ad-card">
+          <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.status}</span></div>
+          <div class="muted">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
+        </div>
+      `).join('') : 'لا توجد طلبات بعد.';
+
+      const pending = state.orders.filter(o => o.status === 'pending');
+      $('cap-orders').innerHTML = pending.length ? pending.map(o => `
+        <div class="ad-card">
+          <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div>
+          <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
+          <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة وإخفاء الطلب (خصم ${COMMISSION})</button>
+        </div>
+      `).join('') : '<div class="muted">لا توجد طلبات بانتظار الكباتن.</div>';
+
+      const activeAds = state.ads.filter(a => a.status === 'approved');
+      $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `
+        <div class="ad-card">
+          <div class="row"><strong style="color:var(--primary);">${a.title}</strong><span class="muted">${a.owner}</span></div>
+          <div style="margin-bottom:6px;">${a.body}</div>
+          <div class="muted">تواصل: ${a.phone}</div>
+        </div>
+      `).join('') : '<div class="muted">لا توجد إعلانات فعالة حالياً.</div>';
+
+      if (state.me.role === 'admin') {
+        const pTops = state.topups.filter(t => t.status === 'pending');
+        $('adm-topups').innerHTML = pTops.length ? pTops.map(t => `
+          <div class="ad-card">
+            <div class="row"><strong>${t.phone} – ${fmt(t.amount)}</strong><span>إيصال: ${t.ref || '-'}</span></div>
+            <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveTopup('${t.id}','${t.phone}',${t.amount})">اعتماد وشحن</button>
+            <button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectTopup('${t.id}')">رفض</button>
+          </div>
+        `).join('') : '<div class="muted">لا توجد طلبات شحن معلقة.</div>';
+
+        const pAds = state.ads.filter(a => a.status === 'pending');
+        $('adm-ads').innerHTML = pAds.length ? pAds.map(a => `
+          <div class="ad-card">
+            <div class="row"><strong>${a.title}</strong><span>${fmt(a.fee)} • ${a.phone}</span></div>
+            <div class="muted" style="margin-bottom:6px;">${a.body}</div>
+            <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveAd('${a.id}')">نشر الإعلان</button>
+            <button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectAd('${a.id}')">رفض</button>
+          </div>
+        `).join('') : '<div class="muted">لا توجد إعلانات معلقة.</div>';
+
+        $('adm-users').innerHTML = state.users.map(u => `
+          <div class="row" style="border-bottom:1px solid var(--bd);padding:6px 0;">
+            <div><strong>${u.name || u.phone}</strong> <span class="muted">(${u.phone} • ${u.role})</span></div>
+            <div>
+              <strong style="color:var(--primary);margin-left:8px;">${fmt(u.balance)}</strong>
+              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="addBalance('${u.phone}',10000)">+10,000</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function acceptOrder(id) {
+      if (!sb || !state.me) return;
+      const { data, error } = await sb.rpc('accept_order', {
+        p_order_id: id,
+        p_captain_phone: state.me.phone
+      });
+      if (error) {
+        console.error('accept_order rpc error:', error);
+        return toast('تعذر تأكيد الطلب: ' + (error.message || error.code || 'RPC'), true);
+      }
+      if (data === 'NO_BALANCE') return toast('رصيد المحفظة غير كافٍ (المطلوب 1,000 د.ع)', true);
+      if (data === 'ALREADY_TAKEN') {
+        toast('تم قبول هذا الطلب مسبقاً من كابتن آخر', true);
+        return loadCloud();
+      }
+      toast('تم قبول الطلب وخصم 1,000 د.ع');
+      await loadCloud();
+    }
+
+    async function approveTopup(id, phone, amount) {
+      const target = state.users.find(u => u.phone === phone);
+      const nextBal = Number(target?.balance || 0) + Number(amount || 0);
+      const { error: uErr } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
+      if (uErr) return toast('فشل شحن الرصيد: ' + uErr.message, true);
+      const { error: tErr } = await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id);
+      if (tErr) return toast('فشل تحديث حالة الشحن: ' + tErr.message, true);
+      toast('تم شحن المحفظة بنجاح');
+      loadCloud();
+    }
+
+    async function rejectTopup(id) {
+      const { error } = await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id);
+      if (error) return toast('فشل رفض الشحن: ' + error.message, true);
+      toast('تم رفض طلب الشحن');
+      loadCloud();
+    }
+
+    async function approveAd(id) {
+      const { error } = await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id);
+      if (error) return toast('فشل نشر الإعلان: ' + error.message, true);
+      toast('تم نشر الإعلان');
+      loadCloud();
+    }
+
+    async function rejectAd(id) {
+      const { error } = await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id);
+      if (error) return toast('فشل رفض الإعلان: ' + error.message, true);
+      toast('تم رفض الإعلان');
+      loadCloud();
+    }
+
+    async function addBalance(phone, delta) {
+      const target = state.users.find(u => u.phone === phone);
+      const nextBal = Number(target?.balance || 0) + delta;
+      const { error } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
+      if (error) return toast('فشل تعديل الرصيد: ' + error.message, true);
+      toast('تمت إضافة الرصيد');
+      loadCloud();
+    }
+
+    $('btn-login').onclick = async () => {
+      showAuthErr('');
+      const phone = $('auth-phone').value.trim();
+      const pass = $('auth-pass').value.trim();
+      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
+      if (!sb) return showAuthErr('تعذر الاتصال بـ Supabase');
+
+      const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
+      if (error) {
+        console.error('login error:', error);
+        return showAuthErr('خطأ في تسجيل الدخول: ' + error.message);
+      }
+      if (!data) return showAuthErr('الحساب غير موجود، اضغط إنشاء حساب جديد');
+      if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
+      if (data.active === false) return showAuthErr('الحساب موقوف');
+
+      state.me = data;
+      localStorage.setItem('wz_me', JSON.stringify(data));
+      $('auth').style.display = 'none';
+      $('tabs').style.display = 'flex';
+      subscribeRealtime();
+      await loadCloud();
+      switchTab(data.role === 'admin' ? 'admin' : data.role === 'captain' ? 'captain' : 'customer');
+    };
+
+    $('btn-reg').onclick = async () => {
+      showAuthErr('');
+      const name = $('auth-name').value.trim() || 'مستخدم';
+      const phone = $('auth-phone').value.trim();
+      const pass = $('auth-pass').value.trim();
+      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
+      if (!sb) return showAuthErr('تعذر الاتصال بـ Supabase');
+
+      const role = phone === '07878690236' ? 'admin' : 'customer';
+      const payload = { phone, name, pass, role, balance: role === 'admin' ? 10000 : 0, active: true };
+      const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
+      if (error) {
+        console.error('register error:', error);
+        return showAuthErr('فشل إنشاء الحساب: ' + error.message);
+      }
+      state.me = payload;
+      localStorage.setItem('wz_me', JSON.stringify(payload));
+      $('auth').style.display = 'none';
+      $('tabs').style.display = 'flex';
+      toast('تم إنشاء الحساب بنجاح');
+      subscribeRealtime();
+      await loadCloud();
+      switchTab(role === 'admin' ? 'admin' : 'customer');
+    };
+
+    $('btn-logout').onclick = () => {
+      localStorage.removeItem('wz_me');
+      state.me = null;
+      $('tabs').style.display = 'none';
+      $('customer').style.display = 'none';
+      $('ads').style.display = 'none';
+      $('captain').style.display = 'none';
+      $('admin').style.display = 'none';
+      $('auth').style.display = 'flex';
+      $('who').textContent = '';
+    };
+
+    $('btn-sound').onclick = () => {
+      state.sound = !state.sound;
+      $('btn-sound').textContent = state.sound ? '🔔 صوت' : '🔕 صامت';
+    };
+
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+
+    $('kind-taxi').onclick = () => {
+      state.kind = 'taxi';
+      $('kind-taxi').classList.add('active');
+      $('kind-delivery').classList.remove('active');
+    };
+    $('kind-delivery').onclick = () => {
+      state.kind = 'delivery';
+      $('kind-delivery').classList.add('active');
+      $('kind-taxi').classList.remove('active');
+    };
+
+    $('btn-order').onclick = async () => {
+      if (!state.me || !sb) return toast('سجّل الدخول أولاً', true);
+      const pickup = $('pickup').value.trim();
+      const drop = $('drop').value.trim();
+      const price = Number($('price').value || state.seat?.price || 0);
+      if (!pickup || !drop) return toast('حدد نقطة الانطلاق والوجهة', true);
+
+      const order = {
+        id: uid(),
+        kind: state.kind,
+        seat_label: state.kind === 'delivery' ? 'توصيل دليفري' : (state.seat?.label || 'سيارة كاملة'),
+        name: state.me.name || state.me.phone,
+        phone: state.me.phone,
+        pickup,
+        drop_loc: drop,
+        price,
+        status: 'pending',
+        captain: null
+      };
+
+      const { error } = await sb.from('wz_orders').insert(order);
+      if (error) {
+        console.error('wz_orders insert error:', error);
+        return toast('فشل حفظ الطلب: ' + (error.message || error.code || 'INSERT'), true);
+      }
+      $('pickup').value = '';
+      $('drop').value = '';
+      toast('تم نشر الطلب في قاعدة البيانات');
+      await loadCloud();
+    };
+
+    $('btn-topup').onclick = async () => {
+      if (!state.me || !sb) return;
+      const card = $('top-card').value.trim();
+      const ref = $('top-ref').value.trim();
+      const amount = Number($('top-amt').value || 0);
+      if (amount <= 0) return toast('أدخل مبلغاً صحيحاً', true);
+
+      const { error } = await sb.from('wz_topups').insert({
+        id: uid(),
+        phone: state.me.phone,
+        card_last4: card.slice(-4),
+        ref,
+        amount,
+        status: 'pending'
+      });
+      if (error) {
+        console.error('wz_topups insert error:', error);
+        return toast('فشل إرسال طلب الشحن: ' + (error.message || error.code), true);
+      }
+      $('top-card').value = '';
+      $('top-ref').value = '';
+      toast('تم إرسال طلب الشحن للإدارة');
+      await loadCloud();
+    };
+
+    $('btn-ad').onclick = async () => {
+      if (!state.me || !sb) return;
+      const owner = $('ad-owner').value.trim() || state.me.name;
+      const phone = $('ad-phone').value.trim() || state.me.phone;
+      const title = $('ad-title').value.trim();
+      const body = $('ad-body').value.trim();
+      const days = Number($('ad-days').value || 1);
+      const fee = days === 7 ? 10000 : days === 3 ? 5000 : 2000;
+      const card = $('ad-card').value.trim();
+      const ref = $('ad-ref').value.trim();
+      if (!title || !body) return toast('أدخل عنوان وتفاصيل الإعلان', true);
+
+      const { error } = await sb.from('wz_ads').insert({
+        id: uid(),
+        owner,
+        phone,
+        title,
+        body,
+        days,
+        expires_at: null,
+        card_last4: card.slice(-4),
+        ref,
+        fee,
+        status: 'pending'
+      });
+      if (error) {
+        console.error('wz_ads insert error:', error);
+        return toast('فشل حفظ الإعلان: ' + (error.message || error.code), true);
+      }
+      $('ad-title').value = '';
+      $('ad-body').value = '';
+      toast('تم إرسال الإعلان للمراجعة');
+      await loadCloud();
+    };
+
+    $('btn-copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(ADMIN_WALLET);
+        toast('تم نسخ رقم المحفظة: ' + ADMIN_WALLET);
+      } catch (_) {
+        toast('رقم المحفظة: ' + ADMIN_WALLET);
+      }
+    };
+
+    $('btn-refresh-orders').onclick = loadCloud;
+    $('btn-cap-refresh').onclick = loadCloud;
+
+    (async () => {
+      renderSeats();
+      $('price').value = state.seat.price;
+      const saved = localStorage.getItem('wz_me');
+      if (saved) {
+        try {
+          state.me = JSON.parse(saved);
+          $('auth').style.display = 'none';
+          $('tabs').style.display = 'flex';
+          subscribeRealtime();
+          await loadCloud();
+          switchTab(state.me.role === 'admin' ? 'admin' : state.me.role === 'captain' ? 'captain' : 'customer');
+        } catch (_) {
+          localStorage.removeItem('wz_me');
+        }
+      }
     })();
   </script>
 </body>
