@@ -31,7 +31,8 @@
     .inp, .sel, .txt { width:100%; background:var(--input); border:1px solid #4B5563; color:#fff; padding:10px 12px; border-radius:11px; margin-bottom:10px; font-size:.95rem; }
     .btn { width:100%; background:var(--primary); color:#000; border:none; padding:11px; border-radius:11px; font-weight:800; font-size:.98rem; cursor:pointer; }
     .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #4B5563; padding:10px; border-radius:11px; font-weight:700; cursor:pointer; margin-top:8px; }
-    #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; margin-bottom:10px; font-size:.86rem; }
+    #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; margin-bottom:10px; font-size:.86rem; white-space:pre-wrap; }
+    #diag-bar { background:#0F172A; border-bottom:1px solid var(--bd); padding:6px 12px; font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     #customer { display:none; flex:1; flex-direction:column; }
     #map { height:34dvh; min-height:200px; width:100%; }
     .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; overflow:auto; }
@@ -49,7 +50,7 @@
     .sm { border:none; border-radius:8px; padding:7px 11px; font-weight:800; font-size:.8rem; cursor:pointer; }
     .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.45); border-radius:12px; padding:12px; margin-bottom:10px; }
     .muted { color:var(--muted); font-size:.84rem; }
-    #toast { position:fixed; top:66px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:10px 16px; border-radius:11px; font-weight:800; display:none; z-index:9999; max-width:92vw; text-align:center; }
+    #toast { position:fixed; top:72px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:10px 16px; border-radius:11px; font-weight:800; display:none; z-index:9999; max-width:94vw; text-align:center; white-space:pre-wrap; }
   </style>
 </head>
 <body>
@@ -61,6 +62,11 @@
       <button type="button" class="hdr-btn" id="btn-logout">خروج</button>
     </div>
   </header>
+
+  <div id="diag-bar">
+    <span id="conn-status">جاري فحص الاتصال بـ Supabase...</span>
+    <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-check-conn">فحص الاتصال</button>
+  </div>
 
   <div class="tabs" id="tabs">
     <button type="button" class="tab active" data-t="customer">الزبون</button>
@@ -201,13 +207,18 @@
     const fmt = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
     const uid = () => 'wz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
+    function formatErr(err) {
+      if (!err) return 'خطأ غير معروف';
+      return [err.code, err.message, err.details, err.hint].filter(Boolean).join(' | ');
+    }
+
     function toast(msg, isErr = false) {
       const el = $('toast');
       el.textContent = msg;
       el.style.background = isErr ? 'var(--err)' : 'var(--ok)';
       el.style.display = 'block';
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 5500);
     }
 
     function showAuthErr(msg) {
@@ -229,6 +240,25 @@
         o.start();
         setTimeout(() => { o.stop(); ctx.close(); }, 180);
       } catch (_) {}
+    }
+
+    async function checkConnection() {
+      const el = $('conn-status');
+      if (!sb) {
+        el.textContent = '❌ SDK غير محمّل';
+        el.style.color = '#FCA5A5';
+        return false;
+      }
+      const keyType = SUPABASE_KEY.startsWith('eyJ') ? 'anon(JWT)' : 'publishable';
+      const { data, error } = await sb.from('wz_seats').select('id').limit(1);
+      if (error) {
+        el.textContent = `❌ فشل الاتصال (${keyType}): ${formatErr(error)}`;
+        el.style.color = '#FCA5A5';
+        return false;
+      }
+      el.textContent = `✅ متصل بـ ccmgstaxkixhqdkqfseu (${keyType}) • صفوف المقاعد: ${data ? data.length : 0}`;
+      el.style.color = '#6EE7B7';
+      return true;
     }
 
     function initMap() {
@@ -399,14 +429,14 @@
     }
 
     async function acceptOrder(id) {
-      if (!sb || !state.me) return;
+      if (!sb || !state.me) return toast('سجّل الدخول أولاً', true);
       const { data, error } = await sb.rpc('accept_order', {
         p_order_id: id,
         p_captain_phone: state.me.phone
       });
       if (error) {
         console.error('accept_order rpc error:', error);
-        return toast('تعذر تأكيد الطلب: ' + (error.message || error.code || 'RPC'), true);
+        return toast('تعذر تأكيد الطلب: ' + formatErr(error), true);
       }
       if (data === 'NO_BALANCE') return toast('رصيد المحفظة غير كافٍ (المطلوب 1,000 د.ع)', true);
       if (data === 'ALREADY_TAKEN') {
@@ -421,30 +451,30 @@
       const target = state.users.find(u => u.phone === phone);
       const nextBal = Number(target?.balance || 0) + Number(amount || 0);
       const { error: uErr } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
-      if (uErr) return toast('فشل شحن الرصيد: ' + uErr.message, true);
+      if (uErr) return toast('فشل شحن الرصيد: ' + formatErr(uErr), true);
       const { error: tErr } = await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id);
-      if (tErr) return toast('فشل تحديث حالة الشحن: ' + tErr.message, true);
+      if (tErr) return toast('فشل تحديث حالة الشحن: ' + formatErr(tErr), true);
       toast('تم شحن المحفظة بنجاح');
       loadCloud();
     }
 
     async function rejectTopup(id) {
       const { error } = await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id);
-      if (error) return toast('فشل رفض الشحن: ' + error.message, true);
+      if (error) return toast('فشل رفض الشحن: ' + formatErr(error), true);
       toast('تم رفض طلب الشحن');
       loadCloud();
     }
 
     async function approveAd(id) {
       const { error } = await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id);
-      if (error) return toast('فشل نشر الإعلان: ' + error.message, true);
+      if (error) return toast('فشل نشر الإعلان: ' + formatErr(error), true);
       toast('تم نشر الإعلان');
       loadCloud();
     }
 
     async function rejectAd(id) {
       const { error } = await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id);
-      if (error) return toast('فشل رفض الإعلان: ' + error.message, true);
+      if (error) return toast('فشل رفض الإعلان: ' + formatErr(error), true);
       toast('تم رفض الإعلان');
       loadCloud();
     }
@@ -453,7 +483,7 @@
       const target = state.users.find(u => u.phone === phone);
       const nextBal = Number(target?.balance || 0) + delta;
       const { error } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
-      if (error) return toast('فشل تعديل الرصيد: ' + error.message, true);
+      if (error) return toast('فشل تعديل الرصيد: ' + formatErr(error), true);
       toast('تمت إضافة الرصيد');
       loadCloud();
     }
@@ -468,7 +498,7 @@
       const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
       if (error) {
         console.error('login error:', error);
-        return showAuthErr('خطأ في تسجيل الدخول: ' + error.message);
+        return showAuthErr('خطأ في تسجيل الدخول: ' + formatErr(error));
       }
       if (!data) return showAuthErr('الحساب غير موجود، اضغط إنشاء حساب جديد');
       if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
@@ -496,7 +526,7 @@
       const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
       if (error) {
         console.error('register error:', error);
-        return showAuthErr('فشل إنشاء الحساب: ' + error.message);
+        return showAuthErr('فشل إنشاء الحساب: ' + formatErr(error));
       }
       state.me = payload;
       localStorage.setItem('wz_me', JSON.stringify(payload));
@@ -561,7 +591,7 @@
       const { error } = await sb.from('wz_orders').insert(order);
       if (error) {
         console.error('wz_orders insert error:', error);
-        return toast('فشل حفظ الطلب: ' + (error.message || error.code || 'INSERT'), true);
+        return toast('فشل حفظ الطلب: ' + formatErr(error), true);
       }
       $('pickup').value = '';
       $('drop').value = '';
@@ -586,7 +616,7 @@
       });
       if (error) {
         console.error('wz_topups insert error:', error);
-        return toast('فشل إرسال طلب الشحن: ' + (error.message || error.code), true);
+        return toast('فشل إرسال طلب الشحن: ' + formatErr(error), true);
       }
       $('top-card').value = '';
       $('top-ref').value = '';
@@ -621,7 +651,7 @@
       });
       if (error) {
         console.error('wz_ads insert error:', error);
-        return toast('فشل حفظ الإعلان: ' + (error.message || error.code), true);
+        return toast('فشل حفظ الإعلان: ' + formatErr(error), true);
       }
       $('ad-title').value = '';
       $('ad-body').value = '';
@@ -638,12 +668,14 @@
       }
     };
 
+    $('btn-check-conn').onclick = checkConnection;
     $('btn-refresh-orders').onclick = loadCloud;
     $('btn-cap-refresh').onclick = loadCloud;
 
     (async () => {
       renderSeats();
       $('price').value = state.seat.price;
+      await checkConnection();
       const saved = localStorage.getItem('wz_me');
       if (saved) {
         try {
