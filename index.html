@@ -242,3 +242,500 @@
         </div>
 
         <div class="card-box">
+                        <div class="card-title">👥 المستخدمون والصلاحيات</div>
+            <div id="admin-users-list"></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">📦 سجل جميع الطلبات</div>
+            <div id="admin-orders-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'wasalni_zummar_v1';
+
+        const defaultState = {
+            currentUser: null,
+            users: [],
+            rides: [
+                { id: 'local_taxi', name: 'كراوي داخل زمار', price: 3000, perSeat: false },
+                { id: 'shared_line', name: 'خط نفرات', price: 2000, perSeat: true },
+                { id: 'intercity', name: 'خط خارجي', price: 15000, perSeat: false }
+            ],
+            orders: [],
+            topups: []
+        };
+
+        let state = loadState();
+        let map = null;
+        let pickupMarker = null;
+        let dropoffMarker = null;
+        let routeLine = null;
+        let selectedRideId = state.rides[0]?.id || null;
+        let seatsCount = 1;
+        let pickupCoords = { lat: 36.665, lng: 42.615, label: 'مركز زمار' };
+        let dropoffCoords = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(defaultState);
+                const parsed = JSON.parse(raw);
+                return {
+                    currentUser: parsed.currentUser || null,
+                    users: Array.isArray(parsed.users) ? parsed.users : [],
+                    rides: Array.isArray(parsed.rides) && parsed.rides.length ? parsed.rides : structuredClone(defaultState.rides),
+                    orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+                    topups: Array.isArray(parsed.topups) ? parsed.topups : []
+                };
+            } catch {
+                return structuredClone(defaultState);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.background = isError ? 'var(--danger)' : 'var(--success)';
+            el.style.display = 'block';
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function clearAuthError() {
+            document.getElementById('auth-error').style.display = 'none';
+        }
+
+        function formatIQD(amount) {
+            return `${Number(amount || 0).toLocaleString('ar-IQ')} د.ع`;
+        }
+
+        function initMap() {
+            if (map) return;
+            map = L.map('map').setView([pickupCoords.lat, pickupCoords.lng], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            setPickup(pickupCoords.lat, pickupCoords.lng, pickupCoords.label, false);
+
+            map.on('click', (e) => {
+                setDropoff(e.latlng.lat, e.latlng.lng, `نقطة (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
+            });
+        }
+
+        function setPickup(lat, lng, label, pan = true) {
+            pickupCoords = { lat, lng, label };
+            document.getElementById('pickup-input').value = label;
+            if (map) {
+                if (pickupMarker) map.removeLayer(pickupMarker);
+                pickupMarker = L.circleMarker([lat, lng], {
+                    radius: 8, color: '#064E3B', fillColor: '#10B981', fillOpacity: 1, weight: 3
+                }).addTo(map).bindPopup(`الانطلاق: ${label}`);
+                if (pan) map.panTo([lat, lng]);
+            }
+            drawRoute();
+            updatePriceSummary();
+        }
+
+        function setDropoff(lat, lng, label) {
+            dropoffCoords = { lat, lng, label };
+            document.getElementById('dropoff-input').value = label;
+            if (map) {
+                if (dropoffMarker) map.removeLayer(dropoffMarker);
+                dropoffMarker = L.marker([lat, lng]).addTo(map).bindPopup(`الوجهة: ${label}`);
+            }
+            drawRoute();
+            updatePriceSummary();
+        }
+
+        function drawRoute() {
+            if (!map) return;
+            if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+            if (pickupCoords && dropoffCoords) {
+                routeLine = L.polyline(
+                    [[pickupCoords.lat, pickupCoords.lng], [dropoffCoords.lat, dropoffCoords.lng]],
+                    { color: '#FACC15', weight: 4, dashArray: '8,8' }
+                ).addTo(map);
+                map.fitBounds(routeLine.getBounds(), { padding: [35, 35] });
+            }
+        }
+
+        function requestGPS() {
+            if (!navigator.geolocation) {
+                showToast('المتصفح لا يدعم GPS', true);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => setPickup(pos.coords.latitude, pos.coords.longitude, 'موقعي الحالي (GPS)'),
+                () => showToast('تعذر تحديد الموقع، تأكد من صلاحية GPS', true),
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        async function searchPlace() {
+            const q = document.getElementById('dropoff-input').value.trim();
+            const list = document.getElementById('suggestions');
+            if (!q) return;
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q + ' العراق')}`;
+                const res = await fetch(url, { headers: { 'Accept-Language': 'ar' } });
+                const data = await res.json();
+                list.innerHTML = '';
+                if (!data.length) {
+                    list.innerHTML = '<div class="suggestion-item">لم يتم العثور على نتائج</div>';
+                    list.style.display = 'block';
+                    return;
+                }
+                data.forEach((item) => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.textContent = item.display_name;
+                    div.onclick = () => {
+                        setDropoff(parseFloat(item.lat), parseFloat(item.lon), item.display_name.split(',')[0]);
+                        list.style.display = 'none';
+                    };
+                    list.appendChild(div);
+                });
+                list.style.display = 'block';
+            } catch {
+                showToast('تعذر البحث عن العنوان حالياً', true);
+            }
+        }
+
+        function getSelectedRide() {
+            return state.rides.find(r => r.id === selectedRideId) || state.rides[0];
+        }
+
+        function calculatePrice() {
+            const ride = getSelectedRide();
+            if (!ride) return 0;
+            return ride.perSeat ? ride.price * seatsCount : ride.price;
+        }
+
+        function updatePriceSummary() {
+            const ride = getSelectedRide();
+            document.getElementById('seats-box').style.display = ride?.perSeat ? 'flex' : 'none';
+            document.getElementById('seats-count').textContent = seatsCount;
+            document.getElementById('total-price').textContent = formatIQD(calculatePrice());
+        }
+
+        function renderRideOptions() {
+            const container = document.getElementById('ride-options-list');
+            container.innerHTML = '';
+            if (!state.rides.some(r => r.id === selectedRideId)) {
+                selectedRideId = state.rides[0]?.id || null;
+            }
+            state.rides.forEach((ride) => {
+                const card = document.createElement('div');
+                card.className = `ride-card ${ride.id === selectedRideId ? 'active' : ''}`;
+                card.innerHTML = `
+                    <span class="ride-name">${ride.name}</span>
+                    <span class="ride-price">${formatIQD(ride.price)}${ride.perSeat ? ' / نفر' : ''}</span>
+                `;
+                card.onclick = () => {
+                    selectedRideId = ride.id;
+                    renderRideOptions();
+                    updatePriceSummary();
+                };
+                container.appendChild(card);
+            });
+            updatePriceSummary();
+        }
+
+        function syncCustomerOrderUI() {
+            const u = state.currentUser;
+            if (!u) return;
+            const active = state.orders.find(o => o.customerPhone === u.phone && ['pending', 'accepted'].includes(o.status));
+            const newPanel = document.getElementById('new-order-panel');
+            const activePanel = document.getElementById('active-order-panel');
+
+            if (!active) {
+                newPanel.style.display = 'block';
+                activePanel.style.display = 'none';
+                return;
+            }
+
+            newPanel.style.display = 'none';
+            activePanel.style.display = 'block';
+            document.getElementById('order-status-text').textContent =
+                active.status === 'pending' ? '⏳ جاري البحث عن كابتن...' : `🚘 تم قبول الرحلة بواسطة: ${active.captainName || 'كابتن'}`;
+            document.getElementById('order-details').textContent =
+                `${active.rideName} • من ${active.pickup} إلى ${active.dropoff} • ${formatIQD(active.price)}`;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('customer-view').style.display = tab === 'customer' ? 'flex' : 'none';
+            document.getElementById('captain-view').style.display = tab === 'captain' ? 'block' : 'none';
+            document.getElementById('admin-view').style.display = tab === 'admin' ? 'block' : 'none';
+
+            if (tab === 'customer') {
+                initMap();
+                setTimeout(() => map && map.invalidateSize(), 120);
+                renderRideOptions();
+                syncCustomerOrderUI();
+            } else if (tab === 'captain') {
+                renderCaptainView();
+            } else if (tab === 'admin') {
+                renderAdminView();
+            }
+        }
+
+        function applyAuthUI() {
+            const u = state.currentUser;
+            const authScreen = document.getElementById('auth-screen');
+            const headerBtns = document.getElementById('header-btns');
+            const tabs = document.getElementById('mode-tabs');
+
+            if (!u) {
+                authScreen.style.display = 'flex';
+                headerBtns.style.display = 'none';
+                tabs.style.display = 'none';
+                document.getElementById('customer-view').style.display = 'none';
+                document.getElementById('captain-view').style.display = 'none';
+                document.getElementById('admin-view').style.display = 'none';
+                return;
+            }
+
+            authScreen.style.display = 'none';
+            headerBtns.style.display = 'flex';
+            tabs.style.display = 'flex';
+            document.getElementById('user-badge').textContent = `${u.name} (${u.role === 'admin' ? 'إدارة' : u.role === 'captain' ? 'كابتن' : 'زبون'})`;
+
+            document.getElementById('tab-captain').style.display = (u.role === 'captain' || u.role === 'admin') ? 'block' : 'none';
+            document.getElementById('tab-admin').style.display = u.role === 'admin' ? 'block' : 'none';
+
+            switchTab('customer');
+        }
+
+        function login() {
+            clearAuthError();
+            const phone = document.getElementById('user-phone').value.trim();
+            const pass = document.getElementById('user-pass').value;
+            if (!phone || !pass) return showAuthError('أدخل رقم الهاتف وكلمة المرور');
+
+            const user = state.users.find(x => x.phone === phone && x.pass === pass);
+            if (!user) return showAuthError('بيانات الدخول غير صحيحة');
+
+            state.currentUser = user;
+            saveState();
+            applyAuthUI();
+            showToast(`أهلاً ${user.name}`);
+        }
+
+        function signup() {
+            clearAuthError();
+            const name = document.getElementById('user-name').value.trim();
+            const phone = document.getElementById('user-phone').value.trim();
+            const pass = document.getElementById('user-pass').value;
+            if (!name || !phone || !pass) return showAuthError('أدخل الاسم ورقم الهاتف وكلمة المرور');
+            if (state.users.some(x => x.phone === phone)) return showAuthError('هذا الرقم مسجل مسبقاً');
+
+            const role = state.users.length === 0 ? 'admin' : 'customer';
+            const newUser = { name, phone, pass, role, wallet: 0 };
+            state.users.push(newUser);
+            state.currentUser = newUser;
+            saveState();
+            applyAuthUI();
+            showToast(role === 'admin' ? 'تم إنشاء أول حساب بصلاحية إدارة' : 'تم إنشاء الحساب بنجاح');
+        }
+
+        function renderCaptainView() {
+            const u = state.currentUser;
+            const freshUser = state.users.find(x => x.phone === u.phone) || u;
+            const doneOrders = state.orders.filter(o => o.captainPhone === u.phone && o.status === 'completed');
+
+            document.getElementById('cap-wallet').textContent = formatIQD(freshUser.wallet || 0);
+            document.getElementById('cap-done-count').textContent = doneOrders.length;
+
+            const myTopups = state.topups.filter(t => t.captainPhone === u.phone);
+            document.getElementById('captain-topups-list').innerHTML = myTopups.length
+                ? myTopups.map(t => {
+                    const badge = t.status === 'approved' ? 'badge-green' : t.status === 'rejected' ? 'badge-red' : 'badge-yellow';
+                    const txt = t.status === 'approved' ? 'مقبول' : t.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة';
+                    return `<div class="card-header"><span>${formatIQD(t.amount)} • ****${t.cardLast4}</span><span class="${badge}">${txt}</span></div>`;
+                }).join('')
+                : '<div style="color:var(--text-muted);font-size:0.84rem;">لا توجد طلبات شحن</div>';
+
+            const available = state.orders.filter(o => o.status === 'pending' || (o.captainPhone === u.phone && o.status === 'accepted'));
+            document.getElementById('captain-orders-list').innerHTML = available.length
+                ? available.map(o => `
+                    <div class="card-box">
+                        <div class="card-header">
+                            <strong>${o.rideName} • ${formatIQD(o.price)}</strong>
+                            <span class="badge-yellow">${o.status === 'pending' ? 'بانتظار قبول' : 'قيد التنفيذ'}</span>
+                        </div>
+                        <div style="font-size:0.84rem;color:#D1D5DB;margin-bottom:8px;">من: ${o.pickup} ← إلى: ${o.dropoff} (الزبون: ${o.customerName})</div>
+                        <div class="row-flex">
+                            ${o.status === 'pending'
+                                ? `<button class="small-btn" style="background:var(--primary);color:#000;" onclick="acceptOrder('${o.id}')">قبول الرحلة</button>`
+                                : `<button class="small-btn" style="background:var(--success);color:#fff;" onclick="completeOrder('${o.id}')">إكمال الرحلة</button>`}
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="card-box" style="color:var(--text-muted);font-size:0.85rem;">لا توجد طلبات متاحة حالياً</div>';
+        }
+
+        function acceptOrder(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o || o.status !== 'pending') return;
+            o.status = 'accepted';
+            o.captainPhone = state.currentUser.phone;
+            o.captainName = state.currentUser.name;
+            saveState();
+            renderCaptainView();
+            showToast('تم قبول الرحلة');
+        }
+
+        function completeOrder(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o || o.status !== 'accepted') return;
+            o.status = 'completed';
+            saveState();
+            renderCaptainView();
+            showToast('تم إكمال الرحلة');
+        }
+
+        function renderAdminView() {
+            document.getElementById('adm-total-orders').textContent = state.orders.length;
+            document.getElementById('adm-total-captains').textContent = state.users.filter(u => u.role === 'captain').length;
+
+            document.getElementById('admin-rides-list').innerHTML = state.rides.map(r => `
+                <div class="card-header">
+                    <span>${r.name} ${r.perSeat ? '(لكل نفر)' : '(ثابت)'}</span>
+                    <div class="row-flex">
+                        <input type="number" class="price-inline-input" id="price-${r.id}" value="${r.price}">
+                        <button class="small-btn" style="background:var(--primary);color:#000;" onclick="updateRidePrice('${r.id}')">تحديث</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('admin-topups-list').innerHTML = state.topups.length
+                ? state.topups.map(t => `
+                    <div class="card-header">
+                        <span>${t.captainName} • ${formatIQD(t.amount)} • ****${t.cardLast4}</span>
+                        <div class="row-flex">
+                            ${t.status === 'pending' ? `
+                                <button class="small-btn" style="background:var(--success);color:#fff;" onclick="decideTopup('${t.id}','approved')">قبول</button>
+                                <button class="small-btn" style="background:var(--danger);color:#fff;" onclick="decideTopup('${t.id}','rejected')">رفض</button>
+                            ` : `<span class="${t.status === 'approved' ? 'badge-green' : 'badge-red'}">${t.status === 'approved' ? 'مقبول' : 'مرفوض'}</span>`}
+                        </div>
+                    </div>
+                `).join('')
+                : '<div style="color:var(--text-muted);font-size:0.84rem;">لا توجد طلبات شحن</div>';
+
+            document.getElementById('admin-users-list').innerHTML = state.users.map(u => `
+                <div class="card-header">
+                    <span>${u.name} (${u.phone}) • رصيد: ${formatIQD(u.wallet || 0)}</span>
+                    <select class="field-select" style="width:auto;margin:0;padding:5px 8px;" onchange="changeUserRole('${u.phone}', this.value)">
+                        <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>زبون</option>
+                        <option value="captain" ${u.role === 'captain' ? 'selected' : ''}>كابتن</option>
+                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>إدارة</option>
+                    </select>
+                </div>
+            `).join('');
+
+            document.getElementById('admin-orders-list').innerHTML = state.orders.length
+                ? state.orders.map(o => `<div class="card-header"><span>${o.customerName} ← ${o.dropoff} (${formatIQD(o.price)})</span><span class="badge-yellow">${o.status}</span></div>`).join('')
+                : '<div style="color:var(--text-muted);font-size:0.84rem;">لا توجد طلبات بعد</div>';
+        }
+
+        function updateRidePrice(id) {
+            const val = Number(document.getElementById(`price-${id}`).value);
+            const r = state.rides.find(x => x.id === id);
+            if (!r || !val || val < 0) return showToast('أدخل سعراً صحيحاً', true);
+            r.price = val;
+            saveState();
+            renderRideOptions();
+            showToast('تم تحديث السعر');
+        }
+
+        function decideTopup(id, decision) {
+            const t = state.topups.find(x => x.id === id);
+            if (!t || t.status !== 'pending') return;
+            t.status = decision;
+            if (decision === 'approved') {
+                const cap = state.users.find(u => u.phone === t.captainPhone);
+                if (cap) cap.wallet = (cap.wallet || 0) + t.amount;
+            }
+            saveState();
+            renderAdminView();
+            showToast(decision === 'approved' ? 'تم شحن رصيد الكابتن' : 'تم رفض الطلب');
+        }
+
+        function changeUserRole(phone, role) {
+            const u = state.users.find(x => x.phone === phone);
+            if (!u) return;
+            u.role = role;
+            if (state.currentUser?.phone === phone) state.currentUser.role = role;
+            saveState();
+            applyAuthUI();
+            switchTab('admin');
+            showToast('تم تحديث الصلاحية');
+        }
+
+        document.getElementById('btn-login').onclick = login;
+        document.getElementById('btn-signup').onclick = signup;
+        document.getElementById('btn-logout').onclick = () => { state.currentUser = null; saveState(); applyAuthUI(); };
+        document.getElementById('btn-reset-map').onclick = () => {
+            dropoffCoords = null;
+            document.getElementById('dropoff-input').value = '';
+            if (dropoffMarker && map) map.removeLayer(dropoffMarker);
+            drawRoute();
+        };
+
+        document.querySelectorAll('.mode-tab').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+        document.getElementById('btn-gps-float').onclick = requestGPS;
+        document.getElementById('btn-gps-inline').onclick = requestGPS;
+        document.getElementById('btn-search-place').onclick = searchPlace;
+
+        document.getElementById('btn-seat-minus').onclick = () => { seatsCount = Math.max(1, seatsCount - 1); updatePriceSummary(); };
+        document.getElementById('btn-seat-plus').onclick = () => { seatsCount = Math.min(8, seatsCount + 1); updatePriceSummary(); };
+
+        document.getElementById('btn-request-ride').onclick = () => {
+            const dropoffText = document.getElementById('dropoff-input').value.trim();
+            if (!dropoffText) return showToast('يرجى تحديد الوجهة أولاً', true);
+            const ride = getSelectedRide();
+            state.orders.unshift({
+                id: 'ord_' + Date.now(),
+                customerPhone: state.currentUser.phone,
+                customerName: state.currentUser.name,
+                pickup: pickupCoords.label,
+                dropoff: dropoffText,
+                rideName: ride.name,
+                seats: ride.perSeat ? seatsCount : 1,
+                price: calculatePrice(),
+                status: 'pending'
+            });
+            saveState();
+            syncCustomerOrderUI();
+            showToast('تم إرسال طلب الرحلة');
+        };
+
+        document.getElementById('btn-cancel-order').onclick = () => {
+            const active = state.orders.find(o => o.customerPhone === state.currentUser.phone && ['pending', 'accepted'].includes(o.status));
+            if (active) {
+                active.status = 'cancelled';
+                saveState();
+                syncCustomerOrderUI();
+                showToast('تم إلغاء الطلب');
+            }
+        };
+
+        document.getElementById('btn-submit-topup').onclick = () => {
+            const card = document.getElementById('card-number').value.replace(/\s+/g, '');
+            const amount = Number(document.getElementBy
+
