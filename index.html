@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>وصلني زمار - كراوي داخل وخارج</title>
 
-    <!-- إعدادات التطبيق والأيقونة (PWA) -->
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" href="./icon.png">
     <link rel="apple-touch-icon" href="./icon.png">
@@ -23,7 +22,6 @@
     <style>
         :root {
             --primary: #FACC15;
-            --primary-dark: #EAB308;
             --dark-bg: #111827;
             --card-bg: #1F2937;
             --input-bg: #374151;
@@ -36,116 +34,106 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--dark-bg); color: var(--text-light); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-        header { background-color: var(--primary); color: #000; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px dashed #000; z-index: 1000; }
-        .brand { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; font-weight: 800; }
-        .header-actions { display: none; gap: 6px; }
-        .menu-btn { background: rgba(0,0,0,0.14); border: none; padding: 6px 10px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; color: #000; }
+        header { background-color: var(--primary); color: #000; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px dashed #000; z-index: 1000; flex-shrink: 0; }
+        .brand { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 800; }
+        .header-actions { display: none; gap: 6px; align-items: center; }
+        .menu-btn { background: rgba(0,0,0,0.14); border: none; padding: 5px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: #000; }
 
-        .mode-tabs { display: none; background: #0F172A; padding: 6px 10px; gap: 6px; border-bottom: 1px solid #334155; z-index: 999; }
-        .mode-tab { flex: 1; background: var(--card-bg); color: var(--text-muted); border: 1px solid #374151; padding: 8px 4px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; text-align: center; }
+        .mode-tabs { display: none; background: #0F172A; padding: 5px 8px; gap: 6px; border-bottom: 1px solid #334155; z-index: 999; flex-shrink: 0; }
+        .mode-tab { flex: 1; background: var(--card-bg); color: var(--text-muted); border: 1px solid #374151; padding: 7px 4px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; text-align: center; }
         .mode-tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
 
-        #install-banner { display: none; background: #1E293B; border-bottom: 1px solid #334155; padding: 8px 14px; justify-content: space-between; align-items: center; font-size: 0.85rem; z-index: 998; }
-        .install-btn { background: var(--success); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+        #auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 22px; max-width: 420px; margin: 0 auto; width: 100%; overflow-y: auto; }
+        .auth-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; text-align: center; color: var(--primary); }
+        .auth-sub { font-size: 0.86rem; color: var(--text-muted); text-align: center; margin-bottom: 18px; }
+        .auth-input, .field-input, .field-select { width: 100%; background: var(--input-bg); border: 1.5px solid #4B5563; color: #fff; padding: 11px 13px; border-radius: 12px; font-size: 0.92rem; margin-bottom: 10px; outline: none; }
+        .auth-input:focus, .field-input:focus, .field-select:focus { border-color: var(--primary); }
+        .btn-primary { width: 100%; background: var(--primary); color: #000; border: none; padding: 12px; border-radius: 12px; font-size: 0.96rem; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
+        .btn-secondary { width: 100%; background: var(--card-bg); color: #fff; border: 1px solid #4B5563; padding: 11px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 
-        /* شاشة تسجيل الدخول */
-        #auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; max-width: 420px; margin: 0 auto; width: 100%; overflow-y: auto; }
-        .auth-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; text-align: center; color: var(--primary); }
-        .auth-sub { font-size: 0.88rem; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
-        .auth-input { width: 100%; background: var(--input-bg); border: 1.5px solid #4B5563; color: #fff; padding: 13px 14px; border-radius: 12px; font-size: 0.95rem; margin-bottom: 12px; outline: none; }
-        .auth-input:focus { border-color: var(--primary); }
-        .btn-primary { width: 100%; background: var(--primary); color: #000; border: none; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
-        .btn-secondary { width: 100%; background: var(--card-bg); color: #fff; border: 1px solid #4B5563; padding: 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-
-        /* شاشة الزبون */
-        #customer-view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
-        #map-container { flex: 1; position: relative; width: 100%; min-height: 220px; }
+        #customer-view { display: none; flex: 1; flex-direction: column; overflow: hidden; min-height: 0; }
+        #map-container { flex: 1; position: relative; width: 100%; min-height: 150px; }
         #map { width: 100%; height: 100%; z-index: 1; }
-        .gps-float-btn { position: absolute; bottom: 14px; left: 14px; z-index: 500; background-color: var(--card-bg); color: var(--primary); border: 2px solid var(--primary); padding: 9px 14px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); cursor: pointer; }
+        .gps-float-btn { position: absolute; bottom: 10px; left: 12px; z-index: 500; background-color: var(--card-bg); color: var(--primary); border: 2px solid var(--primary); padding: 7px 12px; border-radius: 50px; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-        .booking-sheet { background-color: var(--card-bg); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 12px 16px 18px; box-shadow: 0 -5px 25px rgba(0,0,0,0.6); z-index: 1000; position: relative; max-height: 60dvh; overflow-y: auto; }
-        .sheet-handle { width: 38px; height: 4px; background: #4B5563; border-radius: 10px; margin: 0 auto 10px; }
-        .location-box { display: flex; flex-direction: column; gap: 8px; position: relative; }
-        .input-group { display: flex; align-items: center; background-color: var(--input-bg); border-radius: 12px; padding: 3px 10px; border: 1.5px solid transparent; }
-        .input-group:focus-within { border-color: var(--primary); }
-        .input-group input { flex: 1; background: transparent; border: none; color: var(--text-light); padding: 9px 6px; font-size: 0.9rem; outline: none; }
-        .gps-inline-btn { background: rgba(16, 185, 129, 0.18); color: var(--success); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        .search-inline-btn { background: var(--primary); color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .booking-sheet { background-color: var(--card-bg); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 9px 14px 14px; box-shadow: 0 -5px 25px rgba(0,0,0,0.6); z-index: 1000; position: relative; flex-shrink: 0; max-height: 62dvh; overflow-y: auto; }
+        .sheet-handle { width: 34px; height: 4px; background: #4B5563; border-radius: 10px; margin: 0 auto 8px; }
+        .location-box { display: flex; flex-direction: column; gap: 6px; position: relative; }
+        .input-group { display: flex; align-items: center; background-color: var(--input-bg); border-radius: 11px; padding: 2px 9px; border: 1.5px solid transparent; }
+        .input-group input { flex: 1; background: transparent; border: none; color: var(--text-light); padding: 7px 6px; font-size: 0.86rem; outline: none; min-width: 0; }
+        .gps-inline-btn { background: rgba(16, 185, 129, 0.18); color: var(--success); border: none; padding: 5px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .search-inline-btn { background: var(--primary); color: #000; border: none; padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
-        .suggestions-list { position: absolute; bottom: 100%; left: 0; right: 0; background-color: #263142; border: 1px solid #4B5563; border-radius: 12px; max-height: 180px; overflow-y: auto; z-index: 2000; margin-bottom: 6px; display: none; }
-        .suggestion-item { padding: 10px 14px; border-bottom: 1px solid #374151; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.88rem; }
-        .suggestion-item i { color: var(--primary); }
+        .suggestions-list { position: absolute; bottom: 100%; left: 0; right: 0; background-color: #263142; border: 1px solid #4B5563; border-radius: 12px; max-height: 170px; overflow-y: auto; z-index: 2000; margin-bottom: 6px; display: none; }
+        .suggestion-item { padding: 9px 12px; border-bottom: 1px solid #374151; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.86rem; }
 
-        .ride-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-        .ride-card { background-color: var(--input-bg); border: 2px solid transparent; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; }
+        .ride-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 7px; margin: 8px 0; }
+        .ride-card { background-color: var(--input-bg); border: 2px solid transparent; border-radius: 11px; padding: 7px 5px; text-align: center; cursor: pointer; }
         .ride-card.active { border-color: var(--primary); background-color: rgba(250, 204, 21, 0.15); }
-        .ride-card i { font-size: 1.1rem; color: var(--primary); margin-bottom: 3px; }
-        .ride-name { font-size: 0.78rem; font-weight: 800; display: block; }
-        .ride-price { font-size: 0.74rem; color: var(--primary); font-weight: 700; }
+        .ride-name { font-size: 0.76rem; font-weight: 800; display: block; }
+        .ride-price { font-size: 0.72rem; color: var(--primary); font-weight: 700; }
 
-        .seats-selector { display: none; justify-content: space-between; align-items: center; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); padding: 7px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+        .seats-selector { display: none; justify-content: space-between; align-items: center; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); padding: 6px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 0.84rem; }
         .seats-btns { display: flex; align-items: center; gap: 10px; }
-        .seat-btn { background: var(--primary); color: #000; border: none; width: 26px; height: 26px; border-radius: 6px; font-weight: 800; cursor: pointer; }
+        .seat-btn { background: var(--primary); color: #000; border: none; width: 24px; height: 24px; border-radius: 6px; font-weight: 800; cursor: pointer; }
 
-        .trip-summary { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.85rem; }
-        .trip-summary strong { color: var(--primary); font-size: 0.95rem; }
+        .trip-summary { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); padding: 7px 11px; border-radius: 10px; margin-bottom: 8px; font-size: 0.83rem; }
+        .trip-summary strong { color: var(--primary); font-size: 0.92rem; }
 
-        #active-order-panel { display: none; text-align: center; padding: 8px 0; }
-        .status-badge { display: inline-block; background: rgba(250, 204, 21, 0.18); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.9rem; margin-bottom: 10px; }
-        .cancel-btn { width: 100%; background: rgba(239, 68, 68, 0.18); color: var(--danger); border: 1px solid var(--danger); padding: 11px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+        #active-order-panel { display: none; text-align: center; padding: 6px 0; }
+        .status-badge { display: inline-block; background: rgba(250, 204, 21, 0.18); color: var(--primary); padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.88rem; margin-bottom: 8px; }
+        .cancel-btn { width: 100%; background: rgba(239, 68, 68, 0.18); color: var(--danger); border: 1px solid var(--danger); padding: 10px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 8px; }
 
-        /* شاشات الكابتن والإدارة */
-        .panel-view { display: none; flex: 1; overflow-y: auto; padding: 16px; }
-        .card-box { background: var(--card-bg); border: 1px solid #374151; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; }
-        .badge-yellow { background: rgba(250, 204, 21, 0.2); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; }
-        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-        .stat-card { background: #0F172A; border: 1px solid #334155; border-radius: 14px; padding: 12px; text-align: center; }
-        .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--primary); display: block; margin-top: 4px; }
-        .small-btn { border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+        .panel-view { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+        .card-box { background: var(--card-bg); border: 1px solid #374151; border-radius: 15px; padding: 13px; margin-bottom: 11px; }
+        .card-title { font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; }
+        .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+        .badge-yellow { background: rgba(250, 204, 21, 0.2); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+        .stat-card { background: #0F172A; border: 1px solid #334155; border-radius: 13px; padding: 11px; text-align: center; }
+        .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--primary); display: block; margin-top: 3px; }
+        .small-btn { border: none; padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+        .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background-color: var(--success); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; z-index: 3000; box-shadow: 0 5px 20px rgba(0,0,0,0.4); display: none; text-align: center; width: 90%; max-width: 400px; }
+        .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background-color: var(--success); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; z-index: 3000; display: none; text-align: center; width: 90%; max-width: 400px; }
     </style>
 </head>
 <body>
 
     <header>
         <div class="brand">
-            <img src="./icon.png" alt="شعار" style="width:28px;height:28px;border-radius:6px;" onerror="this.style.display='none'">
+            <img src="./icon.png" alt="شعار" style="width:26px;height:26px;border-radius:6px;" onerror="this.style.display='none'">
             <span>وصلني زمار</span>
         </div>
         <div class="header-actions" id="header-btns">
-            <button class="menu-btn" onclick="resetMap()">إعادة ضبط</button>
-            <button class="menu-btn" onclick="logoutUser()">خروج</button>
+            <span id="user-badge" style="font-size:0.76rem;font-weight:800;"></span>
+            <button type="button" class="menu-btn" onclick="resetMap()">إعادة ضبط</button>
+            <button type="button" class="menu-btn" onclick="logoutUser()">خروج</button>
         </div>
     </header>
 
-    <div id="install-banner">
-        <span>📲 ثبّت تطبيق <strong>وصلني زمار</strong> على شاشتك</span>
-        <button class="install-btn" id="install-app-btn">تثبيت الآن</button>
-    </div>
-
     <div class="mode-tabs" id="mode-tabs">
-        <button class="mode-tab active" id="tab-customer" onclick="switchTab('customer')">🚕 اطلب سيارة</button>
-        <button class="mode-tab" id="tab-captain" onclick="switchTab('captain')">🚘 وضع الكابتن</button>
-        <button class="mode-tab" id="tab-admin" id="tab-admin-btn" style="display:none;" onclick="switchTab('admin')">👑 الإدارة</button>
+        <button type="button" class="mode-tab active" id="tab-customer" onclick="switchTab('customer')">🚕 الزبون</button>
+        <button type="button" class="mode-tab" id="tab-captain" style="display:none;" onclick="switchTab('captain')">🚘 الكابتن</button>
+        <button type="button" class="mode-tab" id="tab-admin" style="display:none;" onclick="switchTab('admin')">👑 الإدارة</button>
     </div>
 
     <div id="toast" class="toast"></div>
 
-    <!-- شاشة تسجيل الدخول -->
+    <!-- شاشة الدخول الموحدة (بدون إظهار اختيار كابتن/زبون من البداية) -->
     <div id="auth-screen">
         <div class="auth-title">أهلاً بك في وصلني زمار 🚕</div>
-        <div class="auth-sub">سجل الدخول أو أنشئ حسابك لطلب رحلتك</div>
-        <input type="text" id="user-name" class="auth-input" placeholder="اسمك الكامل (للحساب الجديد)">
+        <div class="auth-sub">سجل الدخول أو أنشئ حسابك لمتابعة رحلتك</div>
+        <input type="text" id="user-name" class="auth-input" placeholder="الاسم الكامل (للحساب الجديد)">
         <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
-        <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور (6 أحرف أو أرقام)">
+        <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور">
         <button type="button" class="btn-primary" onclick="handleLogin()">دخول</button>
         <button type="button" class="btn-secondary" onclick="handleSignup()">إنشاء حساب جديد</button>
     </div>
 
-    <!-- شاشة الزبون -->
+    <!-- واجهة الزبون -->
     <div id="customer-view">
         <div id="map-container">
             <div id="map"></div>
@@ -157,42 +145,25 @@
 
         <div class="booking-sheet">
             <div class="sheet-handle"></div>
-
             <div id="new-order-panel">
                 <div class="location-box">
                     <div id="suggestions" class="suggestions-list"></div>
                     <div class="input-group">
                         <i class="fa-solid fa-circle-dot" style="color: #10B981; margin-left: 8px;"></i>
-                        <input type="text" id="pickup-input" placeholder="نقطة الانطلاق (اضغط GPS أو الخريطة)" readonly>
-                        <button type="button" class="gps-inline-btn" onclick="locateUser()">تحديد GPS</button>
+                        <input type="text" id="pickup-input" placeholder="نقطة الانطلاق" readonly>
+                        <button type="button" class="gps-inline-btn" onclick="locateUser()">GPS</button>
                     </div>
                     <div class="input-group">
                         <i class="fa-solid fa-magnifying-glass" style="color: #9CA3AF; margin-left: 8px;"></i>
-                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (مثل: ابن الأثير، الجامعة، النبي يونس...)" oninput="handleSearchTyping()" onkeydown="if(event.key==='Enter') searchPlaceNow()">
+                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (ابن الأثير، الجامعة، النبي يونس...)" oninput="handleSearchTyping()" onkeydown="if(event.key==='Enter') searchPlaceNow()">
                         <button type="button" class="search-inline-btn" onclick="searchPlaceNow()">بحث</button>
                     </div>
                 </div>
 
-                <div class="ride-options">
-                    <div class="ride-card active" onclick="selectRide(this, 'داخل زمار', 3000, false)">
-                        <i class="fa-solid fa-car-side"></i>
-                        <span class="ride-name">داخل زمار</span>
-                        <span class="ride-price">3,000 د.ع</span>
-                    </div>
-                    <div class="ride-card" onclick="selectRide(this, 'نفر (زمار-موصل)', 5000, true)">
-                        <i class="fa-solid fa-user-group"></i>
-                        <span class="ride-name">كروة نفر</span>
-                        <span class="ride-price">5,000 د.ع</span>
-                    </div>
-                    <div class="ride-card" onclick="selectRide(this, 'خصوصي (زمار-موصل)', 20000, false)">
-                        <i class="fa-solid fa-taxi"></i>
-                        <span class="ride-name">خصوصي موصل</span>
-                        <span class="ride-price">20,000 د.ع</span>
-                    </div>
-                </div>
+                <div class="ride-options" id="ride-options-list"></div>
 
                 <div class="seats-selector" id="seats-box">
-                    <span>عدد النفرات (5,000 د.ع / نفر)</span>
+                    <span>عدد النفرات</span>
                     <div class="seats-btns">
                         <button type="button" class="seat-btn" onclick="changeSeats(-1)">-</button>
                         <span id="seats-count">1</span>
@@ -202,43 +173,96 @@
 
                 <div class="trip-summary">
                     <span>الكلفة التقديرية:</span>
-                    <strong id="total-price">3,000 د.ع</strong>
+                    <strong id="total-price">0 د.ع</strong>
                 </div>
 
-                <button type="button" class="btn-primary" onclick="requestRide()">تأكيد وطلب الرحلة</button>
+                <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="requestRide()">تأكيد وطلب الرحلة</button>
             </div>
 
             <div id="active-order-panel">
                 <div class="status-badge" id="order-status-text">جاري البحث عن كابتن...</div>
-                <div id="order-details" style="font-size:0.9rem;color:#D1D5DB;"></div>
+                <div id="order-details" style="font-size:0.88rem;color:#D1D5DB;"></div>
                 <button type="button" class="cancel-btn" onclick="cancelOrder()">إلغاء الطلب</button>
             </div>
         </div>
     </div>
 
-    <!-- شاشة الكابتن -->
+    <!-- واجهة الكابتن (رصيد + شحن ماستر كارد + طلبات) -->
     <div id="captain-view" class="panel-view">
         <div class="stat-grid">
-            <div class="stat-card"><span>الطلبات المتاحة</span><span class="stat-num" id="cap-available-count">0</span></div>
+            <div class="stat-card"><span>رصيدي الحالي</span><span class="stat-num" id="cap-wallet">0 د.ع</span></div>
             <div class="stat-card"><span>رحلاتي المكتملة</span><span class="stat-num" id="cap-done-count">0</span></div>
         </div>
+
+        <div class="card-box">
+            <div class="card-title">💳 شحن الرصيد عبر ماستر كارد</div>
+            <input type="text" id="card-number" class="field-input" placeholder="رقم الماستر كارد (16 رقم)" dir="ltr" style="text-align:right;">
+            <input type="number" id="topup-amount" class="field-input" placeholder="مبلغ الشحن بالدينار (مثلاً 10000)" value="10000">
+            <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="submitTopupRequest()">إرسال طلب شحن للمراجعة</button>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">سجل طلبات الشحن الخاصة بي</div>
+            <div id="captain-topups-list"></div>
+        </div>
+
+        <div class="card-title">🚕 الطلبات المتاحة</div>
         <div id="captain-orders-list"></div>
     </div>
 
-    <!-- شاشة الإدارة -->
+    <!-- لوحة الإدارة الكاملة (للمالك فقط) -->
     <div id="admin-view" class="panel-view">
         <div class="stat-grid">
             <div class="stat-card"><span>إجمالي الطلبات</span><span class="stat-num" id="adm-total-orders">0</span></div>
-            <div class="stat-card"><span>الحسابات المسجلة</span><span class="stat-num" id="adm-total-users">0</span></div>
+            <div class="stat-card"><span>الكباتن المسجلون</span><span class="stat-num" id="adm-total-captains">0</span></div>
         </div>
-        <div id="admin-orders-list"></div>
+
+        <!-- إضافة خيار رحلة جديد -->
+        <div class="card-box">
+            <div class="card-title">➕ إضافة خيار رحلة وتسعيرة</div>
+            <input type="text" id="new-ride-name" class="field-input" placeholder="اسم الخيار (مثلاً: توصيل طلبات / خط دهوك)">
+            <input type="number" id="new-ride-price" class="field-input" placeholder="السعر بالدينار (مثلاً 5000)">
+            <select id="new-ride-per-seat" class="field-select">
+                <option value="false">سعر ثابت للرحلة</option>
+                <option value="true">سعر لكل نفر</option>
+            </select>
+            <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="addRideOption()">حفظ الخيار</button>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">📋 الخيارات والأسعار الحالية</div>
+            <div id="admin-rides-list"></div>
+        </div>
+
+        <!-- طلبات شحن الماستر كارد -->
+        <div class="card-box">
+            <div class="card-title">💳 طلبات شحن الكباتن (ماستر كارد)</div>
+            <div id="admin-topups-list"></div>
+        </div>
+
+        <!-- إدارة الكباتن والرصيد -->
+        <div class="card-box">
+            <div class="card-title">🚘 إدارة الكباتن والرصيد</div>
+            <div id="admin-captains-list"></div>
+        </div>
+
+        <!-- جميع الطلبات -->
+        <div class="card-box">
+            <div class="card-title">📦 سجل جميع الطلبات</div>
+            <div id="admin-orders-list"></div>
+        </div>
     </div>
 
     <script>
-        /* ====== إعدادات قابلة للتعديل ====== */
-        const SUPABASE_URL = ''; // ضع رابط Supabase هنا إذا أردت الربط السحابي
-        const SUPABASE_ANON_KEY = ''; // ضع مفتاح anon هنا إذا أردت الربط السحابي
-        const ADMIN_PHONES = ['07878690236', '07500632717']; // أرقام الإدارة
+        const ADMIN_PHONES = ['07878690236', '07500632717'];
+        const CAPTAIN_STARTER_BALANCE = 10000; // رصيد هدية 10,000 د.ع لكل كابتن جديد
+        const RIDE_COMMISSION = 1000; // خصم رمزي لكل رحلة يقبلها الكابتن
+
+        const DEFAULT_RIDES = [
+            { id: 'r1', name: 'داخل زمار', price: 3000, isPerSeat: false },
+            { id: 'r2', name: 'كروة نفر', price: 5000, isPerSeat: true },
+            { id: 'r3', name: 'خصوصي موصل', price: 20000, isPerSeat: false }
+        ];
 
         const PLACES = [
             { name: 'مركز قضاء زمار', lat: 36.678, lng: 42.634 },
@@ -248,24 +272,23 @@
             { name: 'المجموعة الثقافية - الموصل', lat: 36.348, lng: 43.133 }
         ];
 
-        const STORAGE_KEYS = {
-            users: 'wz_users_v1',
-            session: 'wz_session_v1',
-            orders: 'wz_orders_v1'
+        const KEYS = {
+            users: 'wz_users_v2',
+            session: 'wz_session_v2',
+            orders: 'wz_orders_v2',
+            rides: 'wz_rides_v2',
+            topups: 'wz_topups_v2'
         };
-
-        let supabaseClient = null;
-        if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
 
         let map, pickupMarker, dropoffMarker, routeLine;
         let pickupCoords = { lat: 36.678, lng: 42.634 };
         let dropoffCoords = null;
-        let selectedRide = { name: 'داخل زمار', price: 3000, isPerSeat: false };
+        let selectedRide = null;
         let seatsCount = 1;
         let currentUser = null;
-        let deferredPrompt = null;
+
+        const readStore = (k, fallback) => JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback));
+        const writeStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
         function showToast(msg, isError = false) {
             const el = document.getElementById('toast');
@@ -273,88 +296,102 @@
             el.style.backgroundColor = isError ? '#EF4444' : '#10B981';
             el.style.display = 'block';
             clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+            window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
         }
 
-        function getUsers() {
-            return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '[]');
-        }
-        function saveUsers(list) {
-            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(list));
-        }
-        function getOrders() {
-            return JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || '[]');
-        }
-        function saveOrders(list) {
-            localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+        function ensureSeedRides() {
+            if (!localStorage.getItem(KEYS.rides)) writeStore(KEYS.rides, DEFAULT_RIDES);
         }
 
         function handleSignup() {
             const name = document.getElementById('user-name').value.trim();
             const phone = document.getElementById('user-phone').value.trim();
             const pass = document.getElementById('user-pass').value.trim();
-
             if (!name || !phone || pass.length < 4) {
-                showToast('أدخل الاسم ورقم الهاتف وكلمة مرور (4 أحرف/أرقام فأكثر)', true);
+                showToast('أدخل الاسم والهاتف وكلمة مرور (4 أحرف/أرقام فأكثر)', true);
                 return;
             }
-
-            const users = getUsers();
+            const users = readStore(KEYS.users, []);
             if (users.some(u => u.phone === phone)) {
-                showToast('هذا الرقم مسجل مسبقاً، اضغط دخول', true);
+                showToast('الرقم مسجل مسبقاً، اضغط دخول', true);
                 return;
             }
-
-            const role = ADMIN_PHONES.includes(phone) ? 'admin' : 'customer';
-            const newUser = { name, phone, pass, role };
-            users.push(newUser);
-            saveUsers(users);
-            loginSuccess(newUser, 'تم إنشاء الحساب وتسجيل الدخول');
+            const isAdmin = ADMIN_PHONES.includes(phone);
+            const user = {
+                name,
+                phone,
+                pass,
+                role: isAdmin ? 'admin' : 'customer',
+                balance: 0,
+                active: true
+            };
+            users.push(user);
+            writeStore(KEYS.users, users);
+            loginSuccess(user, 'تم إنشاء الحساب');
         }
 
         function handleLogin() {
             const phone = document.getElementById('user-phone').value.trim();
             const pass = document.getElementById('user-pass').value.trim();
-
             if (!phone || !pass) {
                 showToast('أدخل رقم الهاتف وكلمة المرور', true);
                 return;
             }
-
-            const users = getUsers();
+            const users = readStore(KEYS.users, []);
             let user = users.find(u => u.phone === phone && u.pass === pass);
-
-            // دخول مباشر مؤقت إذا كان الحساب غير موجود مسبقاً لتسهيل الاختبار
             if (!user) {
-                const name = document.getElementById('user-name').value.trim() || 'مستخدم وصلني زمار';
-                const role = ADMIN_PHONES.includes(phone) ? 'admin' : 'customer';
-                user = { name, phone, pass, role };
+                const isAdmin = ADMIN_PHONES.includes(phone);
+                user = {
+                    name: document.getElementById('user-name').value.trim() || (isAdmin ? 'الإدارة' : 'مستخدم'),
+                    phone,
+                    pass,
+                    role: isAdmin ? 'admin' : 'customer',
+                    balance: 0,
+                    active: true
+                };
                 users.push(user);
-                saveUsers(users);
+                writeStore(KEYS.users, users);
             }
-
+            if (user.active === false) {
+                showToast('الحساب موقوف من الإدارة', true);
+                return;
+            }
             loginSuccess(user, 'أهلاً بك في وصلني زمار');
         }
 
         function loginSuccess(user, msg) {
-            currentUser = user;
-            localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(user));
+            const users = readStore(KEYS.users, []);
+            const fresh = users.find(u => u.phone === user.phone) || user;
+            currentUser = fresh;
+            writeStore(KEYS.session, fresh);
 
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('header-btns').style.display = 'flex';
             document.getElementById('mode-tabs').style.display = 'flex';
 
-            const isAdmin = user.role === 'admin' || ADMIN_PHONES.includes(user.phone);
+            const isAdmin = fresh.role === 'admin' || ADMIN_PHONES.includes(fresh.phone);
+            const isCaptain = fresh.role === 'captain';
+
+            document.getElementById('tab-customer').style.display = 'block';
+            document.getElementById('tab-captain').style.display = (isCaptain || isAdmin) ? 'block' : 'none';
             document.getElementById('tab-admin').style.display = isAdmin ? 'block' : 'none';
 
-            switchTab('customer');
-            initMapOnce();
+            const roleLabel = isAdmin ? 'إدارة' : (isCaptain ? `كابتن (${(fresh.balance||0).toLocaleString()} د.ع)` : 'زبون');
+            document.getElementById('user-badge').textContent = `${fresh.name} • ${roleLabel}`;
+
+            ensureSeedRides();
+            renderRideOptions();
             renderActiveOrder();
+
+            if (isAdmin) switchTab('admin');
+            else if (isCaptain) switchTab('captain');
+            else switchTab('customer');
+
             showToast(msg);
         }
 
         function logoutUser() {
-            localStorage.removeItem(STORAGE_KEYS.session);
+            localStorage.removeItem(KEYS.session);
             currentUser = null;
             document.getElementById('header-btns').style.display = 'none';
             document.getElementById('mode-tabs').style.display = 'none';
@@ -362,7 +399,6 @@
             document.getElementById('captain-view').style.display = 'none';
             document.getElementById('admin-view').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
-            showToast('تم تسجيل الخروج');
         }
 
         function switchTab(tab) {
@@ -387,17 +423,50 @@
             }
         }
 
+        function renderRideOptions() {
+            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
+            const wrap = document.getElementById('ride-options-list');
+            if (!rides.length) { wrap.innerHTML = ''; return; }
+            if (!selectedRide || !rides.some(r => r.id === selectedRide.id)) selectedRide = rides[0];
+            seatsCount = 1;
+            document.getElementById('seats-count').textContent = '1';
+            document.getElementById('seats-box').style.display = selectedRide.isPerSeat ? 'flex' : 'none';
+
+            wrap.innerHTML = rides.map(r => `
+                <div class="ride-card ${r.id === selectedRide.id ? 'active' : ''}" onclick="pickRide('${r.id}')">
+                    <span class="ride-name">${r.name}</span>
+                    <span class="ride-price">${Number(r.price).toLocaleString()} د.ع</span>
+                </div>
+            `).join('');
+            updateTotal();
+        }
+
+        function pickRide(id) {
+            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
+            const r = rides.find(x => x.id === id);
+            if (!r) return;
+            selectedRide = r;
+            renderRideOptions();
+        }
+
+        function changeSeats(d) {
+            seatsCount = Math.min(4, Math.max(1, seatsCount + d));
+            document.getElementById('seats-count').textContent = seatsCount;
+            updateTotal();
+        }
+
+        function updateTotal() {
+            if (!selectedRide) return;
+            const total = selectedRide.isPerSeat ? selectedRide.price * seatsCount : selectedRide.price;
+            document.getElementById('total-price').textContent = total.toLocaleString() + ' د.ع';
+        }
+
         function initMapOnce() {
             if (map || !window.L) return;
             map = L.map('map').setView([pickupCoords.lat, pickupCoords.lng], 13);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '© OpenStreetMap'
-            }).addTo(map);
-
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
             pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng]).addTo(map).bindPopup('نقطة الانطلاق');
             document.getElementById('pickup-input').value = 'مركز قضاء زمار';
-
             map.on('click', (e) => {
                 dropoffCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
                 if (dropoffMarker) map.removeLayer(dropoffMarker);
@@ -409,38 +478,24 @@
 
         function locateUser() {
             initMapOnce();
-            if (!navigator.geolocation) {
-                showToast('المتصفح لا يدعم GPS', true);
-                return;
-            }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    pickupCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                    map.setView([pickupCoords.lat, pickupCoords.lng], 15);
-                    if (pickupMarker) map.removeLayer(pickupMarker);
-                    pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng]).addTo(map).bindPopup('موقعي الحالي').openPopup();
-                    document.getElementById('pickup-input').value = 'موقعي الحالي (GPS)';
-                    drawRoute();
-                    showToast('تم تحديد موقعك');
-                },
-                () => showToast('تعذر تحديد الموقع، اختر من الخريطة', true)
-            );
+            if (!navigator.geolocation) return showToast('GPS غير مدعوم', true);
+            navigator.geolocation.getCurrentPosition(pos => {
+                pickupCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                map.setView([pickupCoords.lat, pickupCoords.lng], 15);
+                if (pickupMarker) map.removeLayer(pickupMarker);
+                pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng]).addTo(map).bindPopup('موقعي').openPopup();
+                document.getElementById('pickup-input').value = 'موقعي الحالي (GPS)';
+                drawRoute();
+            }, () => showToast('تعذر تحديد الموقع', true));
         }
 
         function handleSearchTyping() {
             const q = document.getElementById('dropoff-input').value.trim();
             const box = document.getElementById('suggestions');
             if (!q) { box.style.display = 'none'; return; }
-
             const matches = PLACES.filter(p => p.name.includes(q));
             if (!matches.length) { box.style.display = 'none'; return; }
-
-            box.innerHTML = matches.map(p => `
-                <div class="suggestion-item" onclick="pickPlace('${p.name}', ${p.lat}, ${p.lng})">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span>${p.name}</span>
-                </div>
-            `).join('');
+            box.innerHTML = matches.map(p => `<div class="suggestion-item" onclick="pickPlace('${p.name}',${p.lat},${p.lng})"><span>${p.name}</span></div>`).join('');
             box.style.display = 'block';
         }
 
@@ -457,22 +512,15 @@
         function searchPlaceNow() {
             const q = document.getElementById('dropoff-input').value.trim();
             if (!q) return;
-            const match = PLACES.find(p => p.name.includes(q));
-            if (match) {
-                pickPlace(match.name, match.lat, match.lng);
-            } else {
-                document.getElementById('suggestions').style.display = 'none';
-                showToast('تم تثبيت الوجهة النصية: ' + q);
-            }
+            const m = PLACES.find(p => p.name.includes(q));
+            if (m) pickPlace(m.name, m.lat, m.lng);
+            else { document.getElementById('suggestions').style.display = 'none'; showToast('تم تحديد الوجهة: ' + q); }
         }
 
         function drawRoute() {
             if (!map || !dropoffCoords) return;
             if (routeLine) map.removeLayer(routeLine);
-            routeLine = L.polyline(
-                [[pickupCoords.lat, pickupCoords.lng], [dropoffCoords.lat, dropoffCoords.lng]],
-                { color: '#FACC15', weight: 4 }
-            ).addTo(map);
+            routeLine = L.polyline([[pickupCoords.lat, pickupCoords.lng], [dropoffCoords.lat, dropoffCoords.lng]], { color: '#FACC15', weight: 4 }).addTo(map);
             map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
         }
 
@@ -482,170 +530,8 @@
             if (dropoffMarker && map) { map.removeLayer(dropoffMarker); dropoffMarker = null; }
             if (routeLine && map) { map.removeLayer(routeLine); routeLine = null; }
             if (map) map.setView([pickupCoords.lat, pickupCoords.lng], 13);
-            showToast('تمت إعادة ضبط الخريطة');
-        }
-
-        function selectRide(el, name, price, isPerSeat) {
-            document.querySelectorAll('.ride-card').forEach(c => c.classList.remove('active'));
-            el.classList.add('active');
-            selectedRide = { name, price, isPerSeat };
-            seatsCount = 1;
-            document.getElementById('seats-count').textContent = '1';
-            document.getElementById('seats-box').style.display = isPerSeat ? 'flex' : 'none';
-            updateTotal();
-        }
-
-        function changeSeats(delta) {
-            seatsCount = Math.min(4, Math.max(1, seatsCount + delta));
-            document.getElementById('seats-count').textContent = seatsCount;
-            updateTotal();
-        }
-
-        function updateTotal() {
-            const total = selectedRide.isPerSeat ? selectedRide.price * seatsCount : selectedRide.price;
-            document.getElementById('total-price').textContent = total.toLocaleString() + ' د.ع';
         }
 
         function requestRide() {
-            if (!currentUser) return;
-            const dropoff = document.getElementById('dropoff-input').value.trim() || 'وجهة محددة على الخريطة';
-            const total = selectedRide.isPerSeat ? selectedRide.price * seatsCount : selectedRide.price;
-
-            const orders = getOrders();
-            const order = {
-                id: 'WZ-' + Date.now().toString().slice(-5),
-                customerName: currentUser.name,
-                customerPhone: currentUser.phone,
-                pickup: document.getElementById('pickup-input').value || 'موقع GPS',
-                dropoff,
-                rideType: selectedRide.name,
-                seats: seatsCount,
-                total,
-                status: 'pending'
-            };
-            orders.unshift(order);
-            saveOrders(orders);
-            renderActiveOrder();
-            showToast('تم إرسال طلب الرحلة بنجاح');
-        }
-
-        function renderActiveOrder() {
-            if (!currentUser) return;
-            const active = getOrders().find(o => o.customerPhone === currentUser.phone && o.status !== 'completed' && o.status !== 'cancelled');
-            const newPanel = document.getElementById('new-order-panel');
-            const activePanel = document.getElementById('active-order-panel');
-
-            if (!active) {
-                newPanel.style.display = 'block';
-                activePanel.style.display = 'none';
-                return;
-            }
-
-            newPanel.style.display = 'none';
-            activePanel.style.display = 'block';
-            document.getElementById('order-status-text').textContent =
-                active.status === 'accepted' ? 'تم قبول الطلب من الكابتن ✅' : 'جاري البحث عن كابتن...';
-            document.getElementById('order-details').textContent =
-                `${active.rideType} • إلى: ${active.dropoff} • ${active.total.toLocaleString()} د.ع`;
-        }
-
-        function cancelOrder() {
-            if (!currentUser) return;
-            const orders = getOrders().map(o =>
-                (o.customerPhone === currentUser.phone && o.status !== 'completed')
-                    ? { ...o, status: 'cancelled' }
-                    : o
-            );
-            saveOrders(orders);
-            renderActiveOrder();
-            showToast('تم إلغاء الطلب', true);
-        }
-
-        function renderCaptainPanel() {
-            const orders = getOrders();
-            const pending = orders.filter(o => o.status === 'pending');
-            const done = orders.filter(o => o.status === 'completed');
-
-            document.getElementById('cap-available-count').textContent = pending.length;
-            document.getElementById('cap-done-count').textContent = done.length;
-
-            const list = document.getElementById('captain-orders-list');
-            if (!pending.length) {
-                list.innerHTML = '<div class="card-box" style="text-align:center;color:#9CA3AF;">لا توجد طلبات متاحة حالياً</div>';
-                return;
-            }
-
-            list.innerHTML = pending.map(o => `
-                <div class="card-box">
-                    <div class="card-header">
-                        <strong>${o.customerName} (${o.customerPhone})</strong>
-                        <span class="badge-yellow">${o.total.toLocaleString()} د.ع</span>
-                    </div>
-                    <div style="font-size:0.86rem;color:#D1D5DB;margin-bottom:10px;">
-                        من: ${o.pickup}<br>إلى: ${o.dropoff} (${o.rideType})
-                    </div>
-                    <div style="display:flex;gap:8px;">
-                        <button class="small-btn" style="background:var(--success);color:#fff;flex:1;" onclick="updateOrderStatus('${o.id}','accepted')">قبول</button>
-                        <button class="small-btn" style="background:var(--primary);color:#000;flex:1;" onclick="updateOrderStatus('${o.id}','completed')">إكمال</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderAdminPanel() {
-            const orders = getOrders();
-            const users = getUsers();
-            document.getElementById('adm-total-orders').textContent = orders.length;
-            document.getElementById('adm-total-users').textContent = users.length;
-
-            const list = document.getElementById('admin-orders-list');
-            list.innerHTML = orders.length ? orders.map(o => `
-                <div class="card-box">
-                    <div class="card-header">
-                        <strong>${o.id} - ${o.customerName}</strong>
-                        <span class="badge-green">${o.status}</span>
-                    </div>
-                    <div style="font-size:0.84rem;color:#9CA3AF;">${o.pickup} ← ${o.dropoff} (${o.total.toLocaleString()} د.ع)</div>
-                </div>
-            `).join('') : '<div class="card-box" style="text-align:center;color:#9CA3AF;">لا توجد طلبات مسجلة</div>';
-        }
-
-        function updateOrderStatus(id, status) {
-            const orders = getOrders().map(o => o.id === id ? { ...o, status } : o);
-            saveOrders(orders);
-            renderCaptainPanel();
-            renderActiveOrder();
-            showToast('تم تحديث حالة الطلب');
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('install-banner').style.display = 'flex';
-        });
-
-        document.getElementById('install-app-btn').addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            document.getElementById('install-banner').style.display = 'none';
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const saved = localStorage.getItem(STORAGE_KEYS.session);
-            if (saved) {
-                try {
-                    const user = JSON.parse(saved);
-                    document.getElementById('user-name').value = user.name || '';
-                    document.getElementById('user-phone').value = user.phone || '';
-                    loginSuccess(user, 'مرحباً بعودتك');
-                } catch (_) {}
-            }
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-        });
-    </script>
-</body>
-</html>
+            if (!currentUser || !selectedRide) return;
+            const dropoff = document.getElementById('dropoff-input').value.trim
