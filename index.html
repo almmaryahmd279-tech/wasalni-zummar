@@ -17,10 +17,12 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
             --primary: #FACC15;
+            --primary-dark: #EAB308;
             --dark-bg: #0B1120;
             --card-bg: #111827;
             --surface: #1F2937;
@@ -36,7 +38,7 @@
         body { background: var(--dark-bg); color: var(--text-light); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
         header { background: var(--primary); color: #000; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px dashed #000; z-index: 1000; flex-shrink: 0; }
-        .brand { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 800; }
+        .brand { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 800; }
         .header-actions { display: none; gap: 6px; align-items: center; }
         .menu-btn { background: rgba(0,0,0,0.14); border: none; padding: 5px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: #000; }
 
@@ -44,10 +46,10 @@
         .mode-tab { flex: 1; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); padding: 7px 4px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
         .mode-tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
 
-        #auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 22px; max-width: 420px; margin: 0 auto; width: 100%; overflow-y: auto; }
+        #auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px; max-width: 420px; margin: 0 auto; width: 100%; overflow-y: auto; }
         .auth-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
         .auth-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; text-align: center; color: var(--primary); }
-        .auth-sub { font-size: 0.86rem; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
+        .auth-sub { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
         .auth-input, .field-input, .field-select { width: 100%; background: var(--input-bg); border: 1.5px solid #4B5563; color: #fff; padding: 11px 13px; border-radius: 12px; font-size: 0.92rem; margin-bottom: 10px; outline: none; }
         .auth-input:focus, .field-input:focus, .field-select:focus { border-color: var(--primary); }
         .btn-primary { width: 100%; background: var(--primary); color: #000; border: none; padding: 12px; border-radius: 12px; font-size: 0.96rem; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
@@ -91,7 +93,7 @@
         .panel-view { display: none; flex: 1; overflow-y: auto; padding: 14px; }
         .card-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 13px; margin-bottom: 11px; }
         .card-title { font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; flex-wrap: wrap; }
         .badge-green { background: rgba(16,185,129,0.2); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
         .badge-yellow { background: rgba(250,204,21,0.2); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
         .badge-red { background: rgba(239,68,68,0.2); color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
@@ -100,6 +102,7 @@
         .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--primary); display: block; margin-top: 3px; }
         .small-btn { border: none; padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
         .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
+        .price-inline-input { width: 110px; background: var(--input-bg); border: 1px solid #4B5563; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 0.82rem; }
 
         .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; z-index: 3000; display: none; text-align: center; width: 90%; max-width: 400px; }
     </style>
@@ -112,16 +115,16 @@
             <span>وصلني زمار</span>
         </div>
         <div class="header-actions" id="header-btns">
-            <span id="user-badge" style="font-size:0.76rem;font-weight:800;"></span>
-            <button type="button" class="menu-btn" onclick="resetMap()">إعادة ضبط</button>
-            <button type="button" class="menu-btn" onclick="logoutUser()">خروج</button>
+            <span id="user-badge" style="font-size:0.75rem;font-weight:800;"></span>
+            <button type="button" class="menu-btn" id="btn-reset-map">إعادة ضبط</button>
+            <button type="button" class="menu-btn" id="btn-logout">خروج</button>
         </div>
     </header>
 
     <div class="mode-tabs" id="mode-tabs">
-        <button type="button" class="mode-tab active" id="tab-customer" onclick="switchTab('customer')">🚕 الزبون</button>
-        <button type="button" class="mode-tab" id="tab-captain" style="display:none;" onclick="switchTab('captain')">🚘 الكابتن</button>
-        <button type="button" class="mode-tab" id="tab-admin" style="display:none;" onclick="switchTab('admin')">👑 الإدارة</button>
+        <button type="button" class="mode-tab active" id="tab-customer" data-tab="customer">🚕 الزبون</button>
+        <button type="button" class="mode-tab" id="tab-captain" data-tab="captain" style="display:none;">🚘 الكابتن</button>
+        <button type="button" class="mode-tab" id="tab-admin" data-tab="admin" style="display:none;">👑 الإدارة</button>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -132,11 +135,11 @@
             <div class="auth-title">أهلاً بك في وصلني زمار 🚕</div>
             <div class="auth-sub">سجل الدخول أو أنشئ حسابك لمتابعة رحلتك</div>
             <div id="auth-error" class="auth-error"></div>
-            <input type="text" id="user-name" class="auth-input" placeholder="الاسم الكامل (للحساب الجديد)">
-            <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
-            <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور">
-            <button type="button" class="btn-primary" id="btn-login" onclick="handleLogin()">دخول</button>
-            <button type="button" class="btn-secondary" id="btn-signup" onclick="handleSignup()">إنشاء حساب جديد</button>
+            <input type="text" id="user-name" class="auth-input" placeholder="الاسم الكامل (للحساب الجديد)" autocomplete="name">
+            <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;" autocomplete="tel">
+            <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور" autocomplete="current-password">
+            <button type="button" class="btn-primary" id="btn-login">دخول</button>
+            <button type="button" class="btn-secondary" id="btn-signup">إنشاء حساب جديد</button>
         </div>
     </div>
 
@@ -144,7 +147,7 @@
     <div id="customer-view">
         <div id="map-container">
             <div id="map"></div>
-            <button type="button" class="gps-float-btn" onclick="locateUser()">
+            <button type="button" class="gps-float-btn" id="btn-gps-float">
                 <i class="fa-solid fa-location-crosshairs"></i>
                 <span>موقعي GPS</span>
             </button>
@@ -158,12 +161,12 @@
                     <div class="input-group">
                         <i class="fa-solid fa-circle-dot" style="color: #10B981; margin-left: 8px;"></i>
                         <input type="text" id="pickup-input" placeholder="نقطة الانطلاق" readonly>
-                        <button type="button" class="gps-inline-btn" onclick="locateUser()">GPS</button>
+                        <button type="button" class="gps-inline-btn" id="btn-gps-inline">GPS</button>
                     </div>
                     <div class="input-group">
                         <i class="fa-solid fa-magnifying-glass" style="color: #9CA3AF; margin-left: 8px;"></i>
-                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (ابن الأثير، الجامعة، النبي يونس...)" oninput="handleSearchTyping()" onkeydown="if(event.key==='Enter') searchPlaceNow()">
-                        <button type="button" class="search-inline-btn" onclick="searchPlaceNow()">بحث</button>
+                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (ابن الأثير، الجامعة، النبي يونس...)">
+                        <button type="button" class="search-inline-btn" id="btn-search-place">بحث</button>
                     </div>
                 </div>
 
@@ -172,9 +175,9 @@
                 <div class="seats-selector" id="seats-box">
                     <span>عدد النفرات</span>
                     <div class="seats-btns">
-                        <button type="button" class="seat-btn" onclick="changeSeats(-1)">-</button>
+                        <button type="button" class="seat-btn" id="btn-seat-minus">-</button>
                         <span id="seats-count">1</span>
-                        <button type="button" class="seat-btn" onclick="changeSeats(1)">+</button>
+                        <button type="button" class="seat-btn" id="btn-seat-plus">+</button>
                     </div>
                 </div>
 
@@ -183,13 +186,13 @@
                     <strong id="total-price">0 د.ع</strong>
                 </div>
 
-                <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="requestRide()">تأكيد وطلب الرحلة</button>
+                <button type="button" class="btn-primary" id="btn-request-ride" style="margin-bottom:0;">تأكيد وطلب الرحلة</button>
             </div>
 
             <div id="active-order-panel">
                 <div class="status-badge" id="order-status-text">جاري البحث عن كابتن...</div>
                 <div id="order-details" style="font-size:0.88rem;color:#D1D5DB;"></div>
-                <button type="button" class="cancel-btn" onclick="cancelOrder()">إلغاء الطلب</button>
+                <button type="button" class="cancel-btn" id="btn-cancel-order">إلغاء الطلب</button>
             </div>
         </div>
     </div>
@@ -197,4 +200,273 @@
     <!-- واجهة الكابتن -->
     <div id="captain-view" class="panel-view">
         <div class="stat-grid">
-            <div class="stat-card"><span>رص
+            <div class="stat-card"><span>رصيدي الحالي</span><span class="stat-num" id="cap-wallet">0 د.ع</span></div>
+            <div class="stat-card"><span>رحلاتي المكتملة</span><span class="stat-num" id="cap-done-count">0</span></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">💳 شحن الرصيد عبر ماستر كارد</div>
+            <input type="text" id="card-number" class="field-input" placeholder="رقم الماستر كارد (16 رقم)" dir="ltr" style="text-align:right;">
+            <input type="number" id="topup-amount" class="field-input" placeholder="مبلغ الشحن بالدينار" value="10000">
+            <button type="button" class="btn-primary" id="btn-submit-topup" style="margin-bottom:0;">إرسال طلب شحن للمراجعة</button>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">سجل طلبات الشحن الخاصة بي</div>
+            <div id="captain-topups-list"></div>
+        </div>
+
+        <div class="card-title">🚕 الطلبات المتاحة</div>
+        <div id="captain-orders-list"></div>
+    </div>
+
+    <!-- لوحة الإدارة الكاملة -->
+    <div id="admin-view" class="panel-view">
+        <div class="stat-grid">
+            <div class="stat-card"><span>إجمالي الطلبات</span><span class="stat-num" id="adm-total-orders">0</span></div>
+            <div class="stat-card"><span>الكباتن المسجلون</span><span class="stat-num" id="adm-total-captains">0</span></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">➕ إضافة خيار رحلة وتسعيرة</div>
+            <input type="text" id="new-ride-name" class="field-input" placeholder="اسم الخيار (مثلاً: توصيل طلبات / خط دهوك)">
+            <input type="number" id="new-ride-price" class="field-input" placeholder="السعر بالدينار">
+            <select id="new-ride-per-seat" class="field-select">
+                <option value="false">سعر ثابت للرحلة</option>
+                <option value="true">سعر لكل نفر</option>
+            </select>
+            <button type="button" class="btn-primary" id="btn-add-ride" style="margin-bottom:0;">حفظ الخيار</button>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">📋 الخيارات والأسعار الحالية (تعديل مباشر)</div>
+            <div id="admin-rides-list"></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">💳 طلبات شحن الكباتن (ماستر كارد)</div>
+            <div id="admin-topups-list"></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-title">🚘 إدارة الكباتن والرصيد</div>
+            <div id="admin-captains-list"></div>
+        </div>
+
+        <div class="card-box">
+            <div class="card-header">
+                <div class="card-title" style="margin-bottom:0;">📦 سجل جميع الطلبات</div>
+                <button type="button" class="small-btn" style="background:var(--primary);color:#000;" id="btn-copy-report">نسخ تقرير</button>
+            </div>
+            <input type="text" id="admin-order-search" class="field-input" placeholder="بحث برقم الطلب أو الاسم أو الهاتف...">
+            <div id="admin-orders-list"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ====== إعدادات قابلة للتعديل ====== */
+        const SUPABASE_URL = '';
+        const SUPABASE_ANON_KEY = '';
+        const ADMIN_PHONES = ['07878690236', '07500632717'];
+        const CAPTAIN_STARTER_BALANCE = 10000;
+        const RIDE_COMMISSION = 1000;
+
+        const DEFAULT_RIDES = [
+            { id: 'r1', name: 'داخل زمار', price: 3000, isPerSeat: false },
+            { id: 'r2', name: 'كروة نفر', price: 5000, isPerSeat: true },
+            { id: 'r3', name: 'خصوصي موصل', price: 20000, isPerSeat: false }
+        ];
+
+        const PLACES = [
+            { name: 'مركز قضاء زمار', lat: 36.678, lng: 42.634 },
+            { name: 'مستشفى ابن الأثير - الموصل', lat: 36.356, lng: 43.153 },
+            { name: 'جامعة الموصل', lat: 36.378, lng: 43.146 },
+            { name: 'النبي يونس - الموصل', lat: 36.359, lng: 43.175 },
+            { name: 'المجموعة الثقافية - الموصل', lat: 36.348, lng: 43.133 }
+        ];
+
+        const KEYS = {
+            users: 'wz_users_v4',
+            session: 'wz_session_v4',
+            orders: 'wz_orders_v4',
+            rides: 'wz_rides_v4',
+            topups: 'wz_topups_v4'
+        };
+
+        const memoryFallback = {};
+        let supabaseClient = null;
+        if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+            try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (_) {}
+        }
+
+        let map, pickupMarker, dropoffMarker, routeLine;
+        let pickupCoords = { lat: 36.678, lng: 42.634 };
+        let dropoffCoords = null;
+        let selectedRide = null;
+        let seatsCount = 1;
+        let currentUser = null;
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.style.display = msg ? 'block' : 'none';
+        }
+
+        window.addEventListener('error', (e) => {
+            if (!currentUser) showAuthError('خطأ برمجي: ' + (e.message || 'غير معروف'));
+        });
+
+        function readStore(k, fallback) {
+            try {
+                const raw = localStorage.getItem(k);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (_) {
+                return Object.prototype.hasOwnProperty.call(memoryFallback, k) ? memoryFallback[k] : fallback;
+            }
+        }
+
+        function writeStore(k, v) {
+            memoryFallback[k] = v;
+            try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+        }
+
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.background = isError ? '#EF4444' : '#10B981';
+            el.style.display = 'block';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+        }
+
+        function normalizePhone(p) {
+            return String(p || '').replace(/\D+/g, '').trim();
+        }
+
+        function ensureSeedRides() {
+            if (!readStore(KEYS.rides, null)) writeStore(KEYS.rides, DEFAULT_RIDES);
+        }
+
+        function handleSignup() {
+            showAuthError('');
+            const name = document.getElementById('user-name').value.trim();
+            const phone = normalizePhone(document.getElementById('user-phone').value);
+            const pass = document.getElementById('user-pass').value.trim();
+
+            if (!name || phone.length < 10 || pass.length < 4) {
+                showAuthError('أدخل الاسم ورقم الهاتف وكلمة مرور (4 رموز فأكثر)');
+                return;
+            }
+
+            const users = readStore(KEYS.users, []);
+            if (users.some(u => u.phone === phone)) {
+                showAuthError('هذا الرقم مسجل مسبقاً، اضغط دخول');
+                return;
+            }
+
+            const isAdmin = ADMIN_PHONES.includes(phone);
+            const user = { name, phone, pass, role: isAdmin ? 'admin' : 'customer', balance: 0, active: true };
+            users.push(user);
+            writeStore(KEYS.users, users);
+            loginSuccess(user, 'تم إنشاء الحساب بنجاح');
+        }
+
+        function handleLogin() {
+            showAuthError('');
+            const phone = normalizePhone(document.getElementById('user-phone').value);
+            const pass = document.getElementById('user-pass').value.trim();
+
+            if (phone.length < 10 || !pass) {
+                showAuthError('أدخل رقم الهاتف وكلمة المرور');
+                return;
+            }
+
+            const users = readStore(KEYS.users, []);
+            let user = users.find(u => u.phone === phone && u.pass === pass);
+
+            if (!user) {
+                const existing = users.find(u => u.phone === phone);
+                if (existing) {
+                    showAuthError('كلمة المرور غير صحيحة');
+                    return;
+                }
+                const isAdmin = ADMIN_PHONES.includes(phone);
+                user = {
+                    name: document.getElementById('user-name').value.trim() || (isAdmin ? 'الإدارة' : 'مستخدم وصلني زمار'),
+                    phone,
+                    pass,
+                    role: isAdmin ? 'admin' : 'customer',
+                    balance: 0,
+                    active: true
+                };
+                users.push(user);
+                writeStore(KEYS.users, users);
+            }
+
+            if (user.active === false) {
+                showAuthError('الحساب موقوف من الإدارة');
+                return;
+            }
+
+            loginSuccess(user, 'أهلاً بك في وصلني زمار');
+        }
+
+        function loginSuccess(user, msg) {
+            const users = readStore(KEYS.users, []);
+            const fresh = users.find(u => u.phone === user.phone) || user;
+            currentUser = fresh;
+            writeStore(KEYS.session, fresh);
+
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('header-btns').style.display = 'flex';
+            document.getElementById('mode-tabs').style.display = 'flex';
+
+            const isAdmin = fresh.role === 'admin' || ADMIN_PHONES.includes(fresh.phone);
+            const isCaptain = fresh.role === 'captain';
+
+            document.getElementById('tab-customer').style.display = 'block';
+            document.getElementById('tab-captain').style.display = (isCaptain || isAdmin) ? 'block' : 'none';
+            document.getElementById('tab-admin').style.display = isAdmin ? 'block' : 'none';
+
+            const roleLabel = isAdmin ? 'إدارة' : (isCaptain ? `كابتن (${(fresh.balance || 0).toLocaleString()} د.ع)` : 'زبون');
+            document.getElementById('user-badge').textContent = `${fresh.name} • ${roleLabel}`;
+
+            ensureSeedRides();
+            renderRideOptions();
+            renderActiveOrder();
+
+            if (isAdmin) switchTab('admin');
+            else if (isCaptain) switchTab('captain');
+            else switchTab('customer');
+
+            showToast(msg);
+        }
+
+        function logoutUser() {
+            try { localStorage.removeItem(KEYS.session); } catch (_) {}
+            delete memoryFallback[KEYS.session];
+            currentUser = null;
+            document.getElementById('header-btns').style.display = 'none';
+            document.getElementById('mode-tabs').style.display = 'none';
+            document.getElementById('customer-view').style.display = 'none';
+            document.getElementById('captain-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('customer-view').style.display = 'none';
+            document.getElementById('captain-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'none';
+
+            if (tab === 'customer') {
+                document.getElementById('customer-view').style.display = 'flex';
+                initMapOnce();
+                setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+            } else if (tab === 'captain') {
+                document.getElementById('captain-view').style.display = 'block';
+                renderCaptainPanel();
+            } else if (tab === 'admin') {
+                
