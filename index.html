@@ -131,16 +131,19 @@
 
       const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(_){ return k in mem ? mem[k] : d; } };
       const write = (k, v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch(_){} };
-      const phoneNorm = (s) => String(s || '').replace(/\D+/g, '');
+      const toAsciiDigits = (s) => String(s || '')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+      const phoneNorm = (s) => toAsciiDigits(s).replace(/\D+/g, '');
       const toast = (m, bad) => { const t = document.getElementById('toast'); t.textContent = m; t.style.background = bad ? '#EF4444' : '#10B981'; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(()=>t.style.display='none', 2800); };
 
       if (!read(K.rides, null)) write(K.rides, DEF_RIDES);
 
       function auth(isSignup) {
         showErr('');
-        const rawName = document.getElementById('inp-name').value.trim();
-        const phone = phoneNorm(document.getElementById('inp-phone').value);
-        const pass = document.getElementById('inp-pass').value.trim();
+        const rawName = (document.getElementById('inp-name')?.value || '').trim();
+        const phone = phoneNorm(document.getElementById('inp-phone')?.value || '');
+        const pass = toAsciiDigits(document.getElementById('inp-pass')?.value || '').trim();
 
         if (phone.length < 10 || !pass) return showErr('أدخل رقم الهاتف وكلمة المرور');
 
@@ -249,8 +252,11 @@
         document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (orders.map(o => `<div class="row"><span>${o.name} → ${o.drop}</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
       }
 
-      document.getElementById('btn-login').onclick = () => auth(false);
-      document.getElementById('btn-signup').onclick = () => auth(true);
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-login')) { e.preventDefault(); auth(false); return; }
+        if (e.target.closest('#btn-signup')) { e.preventDefault(); auth(true); return; }
+      }, true);
+
       document.getElementById('btn-logout').onclick = () => { try{localStorage.removeItem(K.ses);}catch(_){} location.reload(); };
       document.getElementById('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.t); };
       document.getElementById('rides-wrap').onclick = (e) => { const d = e.target.closest('.ride'); if (!d) return; selRide = read(K.rides, DEF_RIDES).find(r=>r.id===d.dataset.rid) || selRide; renderRides(); };
