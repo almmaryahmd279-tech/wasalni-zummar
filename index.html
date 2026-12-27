@@ -1,77 +1,209 @@
-<script>
-(function () {
-  const ADMIN_PHONES = ['07878690236', '07500632717'];
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>وصلني زمار</title>
+  <meta name="theme-color" content="#FACC15">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#374151; --text:#F9FAFB; --muted:#9CA3AF; --ok:#10B981; --err:#EF4444; --bd:#334155; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Tajawal',sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; }
+    header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:4px dashed #000; }
+    .hdr-btns { display:none; gap:6px; align-items:center; }
+    .hdr-btn { background:rgba(0,0,0,.15); color:#000; border:none; padding:5px 10px; border-radius:9px; font-weight:800; font-size:.78rem; cursor:pointer; }
+    .tabs { display:none; background:#090D16; padding:6px; gap:6px; border-bottom:1px solid var(--bd); }
+    .tab { flex:1; background:#1F2937; color:var(--muted); border:1px solid var(--bd); padding:7px; border-radius:9px; font-weight:800; font-size:.8rem; cursor:pointer; }
+    .tab.active { background:var(--primary); color:#000; border-color:var(--primary); }
+    #auth { flex:1; display:flex; align-items:center; justify-content:center; padding:18px; }
+    .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--bd); border-radius:18px; padding:18px; }
+    h1 { color:var(--primary); font-size:1.3rem; text-align:center; margin-bottom:6px; }
+    .sub { color:var(--muted); font-size:.85rem; text-align:center; margin-bottom:14px; }
+    .inp { width:100%; background:var(--input); border:1px solid #4B5563; color:#fff; padding:11px 12px; border-radius:11px; margin-bottom:10px; font-size:.92rem; outline:none; }
+    .btn { width:100%; background:var(--primary); color:#000; border:none; padding:12px; border-radius:11px; font-weight:800; font-size:.95rem; cursor:pointer; margin-bottom:8px; }
+    .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #4B5563; padding:11px; border-radius:11px; font-weight:700; cursor:pointer; }
+    #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; font-size:.82rem; margin-bottom:10px; text-align:center; }
+    #customer { display:none; flex:1; flex-direction:column; }
+    #map { height:42dvh; min-height:220px; width:100%; }
+    .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; }
+    .rides { display:grid; grid-template-columns:repeat(auto-fit,minmax(95px,1fr)); gap:7px; margin:8px 0; }
+    .ride { background:var(--input); border:2px solid transparent; border-radius:10px; padding:8px 6px; text-align:center; cursor:pointer; }
+    .ride.active { border-color:var(--primary); background:rgba(250,204,21,.15); }
+    .panel { display:none; flex:1; padding:14px; }
+    .box { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .sm { border:none; border-radius:8px; padding:6px 10px; font-weight:800; font-size:.78rem; cursor:pointer; }
+    #toast { position:fixed; top:66px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:9px 16px; border-radius:10px; font-weight:700; display:none; z-index:9999; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>🚕 وصلني زمار</strong>
+    <div class="hdr-btns" id="hdr-btns">
+      <span id="who" style="font-size:.75rem;font-weight:800;"></span>
+      <button type="button" class="hdr-btn" id="btn-logout">خروج</button>
+    </div>
+  </header>
 
-  function openLegacyApp(user) {
-    try {
-      localStorage.setItem('wz_session_v1', JSON.stringify(user));
-    } catch (_) {}
+  <div class="tabs" id="tabs">
+    <button type="button" class="tab active" data-t="customer">الزبون</button>
+    <button type="button" class="tab" data-t="captain" id="tab-cap" style="display:none;">الكابتن</button>
+    <button type="button" class="tab" data-t="admin" id="tab-adm" style="display:none;">الإدارة</button>
+  </div>
 
-    const auth = document.getElementById('auth-screen');
-    const hdr = document.getElementById('header-btns');
-    const tabs = document.getElementById('mode-tabs');
-    const cust = document.getElementById('customer-view');
-    const adminTab = document.getElementById('tab-admin');
-    const capTab = document.getElementById('tab-captain');
-    const badge = document.getElementById('user-badge');
+  <div id="toast"></div>
 
-    if (auth) auth.style.display = 'none';
-    if (hdr) hdr.style.display = 'flex';
-    if (tabs) tabs.style.display = 'flex';
-    if (cust) cust.style.display = 'flex';
+  <div id="auth">
+    <div class="card">
+      <h1>أهلاً بك في وصلني زمار</h1>
+      <div class="sub">سجّل دخولك أو أنشئ حساباً جديداً</div>
+      <div id="err-box"></div>
+      <input id="inp-name" class="inp" placeholder="الاسم الكامل">
+      <input id="inp-phone" class="inp" type="tel" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
+      <input id="inp-pass" class="inp" type="password" placeholder="كلمة المرور">
+      <button type="button" class="btn" id="btn-login">دخول</button>
+      <button type="button" class="btn2" id="btn-signup">إنشاء حساب جديد</button>
+    </div>
+  </div>
 
-    const isAdmin = ADMIN_PHONES.includes(user.phone);
-    if (adminTab) adminTab.style.display = isAdmin ? 'block' : 'none';
-    if (capTab) capTab.style.display = isAdmin ? 'block' : 'none';
-    if (badge) badge.textContent = user.name || user.phone;
+  <div id="customer">
+    <div id="map"></div>
+    <div class="sheet">
+      <input id="inp-pickup" class="inp" value="مركز قضاء زمار" readonly>
+      <input id="inp-drop" class="inp" placeholder="اكتب وجهتك (الموصل، الجامعة، ابن الأثير...)">
+      <div class="rides" id="rides-wrap"></div>
+      <div class="row"><span>الكلفة:</span><strong id="price-lbl" style="color:var(--primary)">0 د.ع</strong></div>
+      <button type="button" class="btn" id="btn-order" style="margin-bottom:0;">تأكيد وطلب الرحلة</button>
+      <div id="active-order" style="display:none;margin-top:8px;text-align:center;">
+        <div id="active-txt" style="color:var(--primary);font-weight:800;margin-bottom:6px;"></div>
+        <button type="button" class="sm" style="background:var(--err);color:#fff;" id="btn-cancel">إلغاء الطلب</button>
+      </div>
+    </div>
+  </div>
 
-    if (typeof window.initMapOnce === 'function') {
-      try { window.initMapOnce(); } catch (_) {}
-    }
-    if (typeof window.renderRideOptions === 'function') {
-      try { window.renderRideOptions(); } catch (_) {}
-    }
-    if (typeof window.switchTab === 'function') {
-      try { window.switchTab(isAdmin ? 'admin' : 'customer'); } catch (_) {}
-    }
-  }
+  <div id="captain" class="panel">
+    <div class="box">
+      <div class="row"><strong>رصيد المحفظة:</strong><strong id="cap-bal" style="color:var(--primary)">0 د.ع</strong></div>
+      <input id="inp-card" class="inp" placeholder="رقم ماستر كارد (16 رقم)" dir="ltr" style="text-align:right;">
+      <input id="inp-amt" class="inp" type="number" value="10000" placeholder="مبلغ الشحن">
+      <button type="button" class="btn" id="btn-topup" style="margin-bottom:0;">إرسال طلب شحن</button>
+    </div>
+    <div id="cap-orders"></div>
+  </div>
 
-  function legacyAuth() {
-    const nameEl = document.getElementById('user-name');
-    const phoneEl = document.getElementById('user-phone');
-    const passEl = document.getElementById('user-pass');
+  <div id="admin" class="panel">
+    <div class="box">
+      <div class="row"><strong>إضافة خيار رحلة</strong></div>
+      <input id="r-name" class="inp" placeholder="اسم الخيار">
+      <input id="r-price" class="inp" type="number" placeholder="السعر بالدينار">
+      <button type="button" class="btn" id="btn-add-ride" style="margin-bottom:0;">حفظ الخيار</button>
+    </div>
+    <div class="box" id="adm-rides"></div>
+    <div class="box" id="adm-topups"></div>
+    <div class="box" id="adm-users"></div>
+    <div class="box" id="adm-orders"></div>
+  </div>
 
-    const phone = String((phoneEl && phoneEl.value) || '').replace(/\D+/g, '').trim();
-    const pass = String((passEl && passEl.value) || '').trim();
-    const name = String((nameEl && nameEl.value) || '').trim() || 'مستخدم وصلني زمار';
+  <script>
+    (function () {
+      const ADMINS = ['07878690236', '07500632717'];
+      const K = { users:'wz_u_v6', ses:'wz_s_v6', orders:'wz_o_v6', rides:'wz_r_v6', topups:'wz_t_v6' };
+      const DEF_RIDES = [
+        { id:'1', name:'داخل زمار', price:3000 },
+        { id:'2', name:'كروة نفر', price:5000 },
+        { id:'3', name:'خصوصي موصل', price:20000 }
+      ];
+      const mem = {};
+      let me = null, map = null, selRide = DEF_RIDES[0];
 
-    const errEl = document.getElementById('auth-error');
-    if (!phone || !pass) {
-      if (errEl) {
-        errEl.textContent = 'أدخل رقم الهاتف وكلمة المرور';
-        errEl.style.display = 'block';
+      const errBox = document.getElementById('err-box');
+      const showErr = (m) => { errBox.textContent = m || ''; errBox.style.display = m ? 'block' : 'none'; };
+      window.addEventListener('error', (e) => { showErr('خطأ: ' + (e.message || 'غير معروف')); });
+
+      const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(_){ return k in mem ? mem[k] : d; } };
+      const write = (k, v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch(_){} };
+      const phoneNorm = (s) => String(s || '').replace(/\D+/g, '');
+      const toast = (m, bad) => { const t = document.getElementById('toast'); t.textContent = m; t.style.background = bad ? '#EF4444' : '#10B981'; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(()=>t.style.display='none', 2800); };
+
+      if (!read(K.rides, null)) write(K.rides, DEF_RIDES);
+
+      function auth(isSignup) {
+        showErr('');
+        const name = document.getElementById('inp-name').value.trim() || 'مستخدم';
+        const phone = phoneNorm(document.getElementById('inp-phone').value);
+        const pass = document.getElementById('inp-pass').value.trim();
+        if (phone.length < 10 || !pass) return showErr('أدخل رقم الهاتف وكلمة المرور');
+        const users = read(K.users, []);
+        let u = users.find(x => x.phone === phone);
+        if (isSignup && u) return showErr('الرقم مسجل مسبقاً');
+        if (!u) {
+          u = { name, phone, pass, role: ADMINS.includes(phone) ? 'admin' : 'customer', balance: 0, active: true };
+          users.push(u); write(K.users, users);
+        } else if (u.pass !== pass) {
+          return showErr('كلمة المرور غير صحيحة');
+        }
+        if (u.active === false) return showErr('الحساب موقوف');
+        login(u);
       }
-      return;
-    }
-    if (errEl) errEl.style.display = 'none';
 
-    openLegacyApp({
-      name,
-      phone,
-      role: ADMIN_PHONES.includes(phone) ? 'admin' : 'customer',
-      balance: 0,
-      active: true
-    });
-  }
+      function login(u) {
+        me = read(K.users, []).find(x => x.phone === u.phone) || u;
+        write(K.ses, me);
+        document.getElementById('auth').style.display = 'none';
+        document.getElementById('hdr-btns').style.display = 'flex';
+        document.getElementById('tabs').style.display = 'flex';
+        const isAdm = me.role === 'admin' || ADMINS.includes(me.phone);
+        document.getElementById('tab-cap').style.display = (isAdm || me.role === 'captain') ? 'block' : 'none';
+        document.getElementById('tab-adm').style.display = isAdm ? 'block' : 'none';
+        document.getElementById('who').textContent = me.name + (isAdm ? ' • إدارة' : (me.role === 'captain' ? ' • كابتن' : ''));
+        switchTab(isAdm ? 'admin' : (me.role === 'captain' ? 'captain' : 'customer'));
+        toast('أهلاً بك');
+      }
 
-  window.handleLogin = legacyAuth;
-  window.handleSignup = legacyAuth;
+      function switchTab(t) {
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+        ['customer','captain','admin'].forEach(id => document.getElementById(id).style.display = 'none');
+        if (t === 'customer') {
+          document.getElementById('customer').style.display = 'flex';
+          renderRides(); renderCustomerOrder();
+          if (!map && window.L) {
+            try {
+              map = L.map('map').setView([36.678, 42.634], 13);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+              L.marker([36.678, 42.634]).addTo(map);
+            } catch (_) {}
+          }
+          setTimeout(()=> map && map.invalidateSize(), 150);
+        } else if (t === 'captain') {
+          document.getElementById('captain').style.display = 'block';
+          renderCaptain();
+        } else {
+          document.getElementById('admin').style.display = 'block';
+          renderAdmin();
+        }
+      }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    const loginBtn = document.getElementById('btn-login');
-    const signupBtn = document.getElementById('btn-signup');
-    if (loginBtn) loginBtn.onclick = function (e) { e.preventDefault(); legacyAuth(); };
-    if (signupBtn) signupBtn.onclick = function (e) { e.preventDefault(); legacyAuth(); };
-  });
-})();
-</script>
+      function renderRides() {
+        const rides = read(K.rides, DEF_RIDES);
+        if (!rides.some(r => r.id === selRide.id)) selRide = rides[0] || DEF_RIDES[0];
+        document.getElementById('rides-wrap').innerHTML = rides.map(r => `<div class="ride ${r.id===selRide.id?'active':''}" data-rid="${r.id}"><div><strong>${r.name}</strong></div><div style="color:var(--primary);font-size:.8rem;">${Number(r.price).toLocaleString()} د.ع</div></div>`).join(''); document.getElementById('price-lbl').textContent = Number(selRide.price).toLocaleString() + ' د.ع'; }  function renderCustomerOrder() { const act = read(K.orders, []).find(o => o.phone === me.phone && o.status !== 'done' && o.status !== 'cancel'); document.getElementById('btn-order').style.display = act ? 'none' : 'block'; document.getElementById('active-order').style.display = act ? 'block' : 'none'; if (act) document.getElementById('active-txt').textContent = `${act.ride} → ${act.drop} (${act.status})`;
+      }
+
+      function renderCaptain() {
+        const u = read(K.users, []).find(x => x.phone === me.phone) || me;
+        document.getElementById('cap-bal').textContent = Number(u.balance || 0).toLocaleString() + ' د.ع';
+        const orders = read(K.orders, []).filter(o => o.status === 'pending');
+        document.getElementById('cap-orders').innerHTML = orders.map(o => `<div class="box"><div class="row"><strong>${o.name} (${o.phone})</strong><span>${Number(o.price).toLocaleString()} د.ع</span></div><div style="margin-bottom:8px;">${o.drop}</div><button class="sm" style="background:var(--ok);color:#fff;" data-acc="${o.id}">قبول (خصم 1000)</button></div>`).join('') || '<div class="box" style="color:var(--muted)">لا توجد طلبات</div>';
+      }
+
+      function renderAdmin() {
+        const rides = read(K.rides, DEF_RIDES);
+        const topups = read(K.topups, []);
+        const users = read(K.users, []).filter(u => !ADMINS.includes(u.phone));
+        const orders = read(K.orders, []);
+        document.getElementById('adm-rides').innerHTML = '<strong>الأسعار</strong>' + rides.map(r => `<div class="row"><span>${r.name} —${Number(r.price).toLocaleString()}</span><button class="
