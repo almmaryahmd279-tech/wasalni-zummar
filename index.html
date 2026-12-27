@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>وصلني زمار</title>
+  <title>وصلني زمار • v13</title>
   <meta name="theme-color" content="#FACC15" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json?v=13" />
+  <link rel="icon" type="image/png" href="./icon.png?v=13" />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -21,6 +21,7 @@
     header { background:var(--primary); color:#000; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; position:sticky; top:0; z-index:500; }
     .hdr-btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .hdr-btn { background:rgba(0,0,0,.15); color:#000; border:none; padding:6px 10px; border-radius:9px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    .ver-pill { background:#000; color:var(--primary); padding:2px 7px; border-radius:999px; font-size:.72rem; font-weight:800; margin-right:6px; }
     .tabs { display:none; background:#090D16; padding:6px; gap:6px; border-bottom:1px solid var(--bd); flex-wrap:wrap; }
     .tab { flex:1; min-width:74px; background:#1F2937; color:var(--muted); border:1px solid var(--bd); padding:8px; border-radius:9px; font-weight:800; cursor:pointer; }
     .tab.active { background:var(--primary); color:#000; border-color:var(--primary); }
@@ -35,9 +36,9 @@
     #diag-bar { background:#0F172A; border-bottom:1px solid var(--bd); padding:6px 12px; font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     #customer { display:none; flex:1; flex-direction:column; }
     .map-wrap { position:relative; }
-    #map { height:38dvh; min-height:230px; width:100%; }
+    #map { height:40dvh; min-height:240px; width:100%; }
     .map-tools { position:absolute; top:10px; left:10px; z-index:450; display:flex; flex-direction:column; gap:6px; }
-    .map-chip { background:rgba(11,17,32,.92); color:#fff; border:1px solid var(--bd); border-radius:9px; padding:6px 9px; font-size:.76rem; font-weight:800; cursor:pointer; }
+    .map-chip { background:rgba(11,17,32,.94); color:#fff; border:1px solid var(--bd); border-radius:9px; padding:6px 9px; font-size:.76rem; font-weight:800; cursor:pointer; }
     .map-chip.active { border-color:var(--primary); color:var(--primary); }
     .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 18px; flex:1; overflow:auto; }
     .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
@@ -64,7 +65,7 @@
 </head>
 <body>
   <header>
-    <strong>🚕 وصلني زمار</strong>
+    <div><strong>🚕 وصلني زمار</strong><span class="ver-pill">v13</span></div>
     <div class="hdr-btns" id="hdr-btns">
       <span id="who" style="font-size:.78rem;font-weight:800;"></span>
       <button type="button" class="hdr-btn" id="btn-sound">🔔 صوت</button>
@@ -74,7 +75,10 @@
 
   <div id="diag-bar">
     <span id="conn-status">جاري فحص الاتصال بـ Supabase...</span>
-    <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-check-conn">فحص الاتصال</button>
+    <div class="hdr-btns">
+      <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-check-conn">فحص الاتصال</button>
+      <button type="button" class="sm" style="background:#B45309;color:#fff;" id="btn-force-update">تحديث v13</button>
+    </div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -117,8 +121,8 @@
       <div class="seats" id="seats"></div>
 
       <div class="grid2">
-        <input class="inp" id="pickup" placeholder="نقطة الانطلاق أو رابط Google Maps" />
-        <input class="inp" id="drop" placeholder="الوجهة أو رابط Google Maps" />
+        <input class="inp" id="pickup" placeholder="نقطة الانطلاق أو إحداثيات" />
+        <input class="inp" id="drop" placeholder="الوجهة أو إحداثيات" />
       </div>
 
       <div class="grid3">
@@ -199,6 +203,13 @@
 
   <div class="panel" id="admin">
     <div class="box">
+      <div class="row">
+        <h3 style="color:var(--primary);margin:0;">إعدادات المقاعد</h3>
+        <button type="button" class="sm" style="background:var(--primary);color:#000;" id="btn-seed-seats">تعبئة المقاعد الافتراضية</button>
+      </div>
+      <div class="muted">يُستخدم لملء جدول <code>wz_seats</code> إذا كان فارغاً.</div>
+    </div>
+    <div class="box">
       <h3 style="color:var(--primary);margin-bottom:8px;">طلبات شحن المحافظ</h3>
       <div id="adm-topups"></div>
     </div>
@@ -233,22 +244,10 @@
     ];
 
     let state = {
-      me: null,
-      kind: 'taxi',
-      seat: DEFAULT_SEATS[4],
-      seats: [...DEFAULT_SEATS],
-      orders: [],
-      ads: [],
-      topups: [],
-      users: [],
-      locations: {},
-      sound: true,
-      pickMode: 'pickup',
-      pickupCoords: null,
-      dropCoords: null,
-      activeOrderId: null,
-      watchId: null,
-      tracking: false
+      me: null, kind: 'taxi', seat: DEFAULT_SEATS[4], seats: [...DEFAULT_SEATS],
+      orders: [], ads: [], topups: [], users: [], locations: {},
+      sound: true, pickMode: 'pickup', pickupCoords: null, dropCoords: null,
+      activeOrderId: null, watchId: null, tracking: false
     };
 
     let map, pickMarker, dropMarker, driverMarker, routeLine, rtChannel;
@@ -283,11 +282,8 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = 880;
-        g.gain.value = 0.08;
-        o.connect(g); g.connect(ctx.destination);
-        o.start();
+        o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.08;
+        o.connect(g); g.connect(ctx.destination); o.start();
         setTimeout(() => { o.stop(); ctx.close(); }, 180);
       } catch (_) {}
     }
@@ -311,11 +307,9 @@
     }
 
     function buildGmapsUrl(origin, dest, waypoint) {
-      const o = origin ? `${origin.lat},${origin.lng}` : '';
-      const d = dest ? `${dest.lat},${dest.lng}` : '';
       const params = new URLSearchParams({ api: '1', travelmode: 'driving' });
-      if (o) params.set('origin', o);
-      if (d) params.set('destination', d);
+      if (origin) params.set('origin', `${origin.lat},${origin.lng}`);
+      if (dest) params.set('destination', `${dest.lat},${dest.lng}`);
       if (waypoint) params.set('waypoints', `${waypoint.lat},${waypoint.lng}`);
       return `https://www.google.com/maps/dir/?${params.toString()}`;
     }
@@ -324,18 +318,13 @@
       const p = state.pickupCoords || parseCoords($('pickup').value);
       const d = state.dropCoords || parseCoords($('drop').value);
       $('gmaps-route-link').href = buildGmapsUrl(p, d, null);
-
       if (!p || !d) {
-        $('route-km').textContent = '-- كم';
-        $('route-eta').textContent = '-- د';
-        $('route-fare').textContent = '--';
+        $('route-km').textContent = '-- كم'; $('route-eta').textContent = '-- د'; $('route-fare').textContent = '--';
         return;
       }
-
       let km = haversineKm(p, d) * 1.25;
       let mins = Math.max(2, Math.round((km / 45) * 60));
       let coordsList = [[p.lat, p.lng], [d.lat, d.lng]];
-
       try {
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`);
         if (res.ok) {
@@ -348,13 +337,10 @@
           }
         }
       } catch (_) {}
-
       const suggested = Math.max(5000, Math.round((3000 + km * 1200) / 500) * 500);
       $('route-km').textContent = `${km.toFixed(1)} كم`;
       $('route-eta').textContent = `${mins} د`;
       $('route-fare').textContent = fmt(suggested);
-      if (!$('price').value) $('price').value = suggested;
-
       if (map) {
         if (routeLine) map.removeLayer(routeLine);
         routeLine = L.polyline(coordsList, { color: '#FACC15', weight: 4 }).addTo(map);
@@ -382,36 +368,21 @@
       if (!map || !loc) return;
       const pos = [loc.lat, loc.lng];
       if (!driverMarker) {
-        driverMarker = L.circleMarker(pos, {
-          radius: 10, color: '#000', weight: 2, fillColor: '#10B981', fillOpacity: 1
-        }).addTo(map).bindPopup('موقع الكابتن المباشر');
-      } else {
-        driverMarker.setLatLng(pos);
-      }
+        driverMarker = L.circleMarker(pos, { radius: 10, color: '#000', weight: 2, fillColor: '#10B981', fillOpacity: 1 })
+          .addTo(map).bindPopup('موقع الكابتن المباشر');
+      } else driverMarker.setLatLng(pos);
     }
 
     function clearDriverMarker() {
-      if (map && driverMarker) {
-        map.removeLayer(driverMarker);
-        driverMarker = null;
-      }
+      if (map && driverMarker) { map.removeLayer(driverMarker); driverMarker = null; }
     }
 
     async function checkConnection() {
       const el = $('conn-status');
-      if (!sb) {
-        el.textContent = '❌ SDK غير محمّل';
-        el.style.color = '#FCA5A5';
-        return false;
-      }
-      const keyType = SUPABASE_KEY.startsWith('eyJ') ? 'anon(JWT)' : 'publishable';
-      const { data, error } = await sb.from('wz_seats').select('id').limit(1);
-      if (error) {
-        el.textContent = `❌ فشل الاتصال (${keyType}): ${formatErr(error)}`;
-        el.style.color = '#FCA5A5';
-        return false;
-      }
-      el.textContent = `✅ متصل بـ ccmgstaxkixhqdkqfseu (${keyType}) • صفوف المقاعد: ${data ? data.length : 0}`;
+      if (!sb) { el.textContent = '❌ SDK غير محمّل'; el.style.color = '#FCA5A5'; return false; }
+      const { data, error } = await sb.from('wz_seats').select('id').limit(5);
+      if (error) { el.textContent = `❌ فشل الاتصال: ${formatErr(error)}`; el.style.color = '#FCA5A5'; return false; }
+      el.textContent = `✅ متصل بـ ccmgstaxkixhqdkqfseu (v13) • صفوف المقاعد: ${data ? data.length : 0}`;
       el.style.color = '#6EE7B7';
       return true;
     }
@@ -420,24 +391,17 @@
       if (map || !window.L) return;
       map = L.map('map').setView([36.6565, 42.6072], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-      map.on('click', e => {
-        setPoint(state.pickMode, { lat: e.latlng.lat, lng: e.latlng.lng });
-      });
+      map.on('click', e => setPoint(state.pickMode, { lat: e.latlng.lat, lng: e.latlng.lng }));
     }
 
     function renderSeats() {
-      const wrap = $('seats');
-      wrap.innerHTML = '';
+      const wrap = $('seats'); wrap.innerHTML = '';
       state.seats.forEach(s => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'seat' + (state.seat && state.seat.id === s.id ? ' active' : '');
         b.innerHTML = `${s.label}<br><span style="color:var(--primary)">${fmt(s.price)}</span>`;
-        b.onclick = () => {
-          state.seat = s;
-          $('price').value = s.price;
-          renderSeats();
-        };
+        b.onclick = () => { state.seat = s; $('price').value = s.price; renderSeats(); };
         wrap.appendChild(b);
       });
     }
@@ -477,26 +441,18 @@
         sb.from('wz_ads').select('*').order('created_at', { ascending: false }),
         sb.from('wz_topups').select('*').order('created_at', { ascending: false })
       ]);
-
       if (uRes.data) state.users = uRes.data;
       if (sRes.data && sRes.data.length) {
         state.seats = sRes.data;
-        if (!state.seat || !state.seats.some(x => x.id === state.seat.id)) {
-          state.seat = state.seats[state.seats.length - 1];
-        }
+        if (!state.seat || !state.seats.some(x => x.id === state.seat.id)) state.seat = state.seats[state.seats.length - 1];
       }
       if (oRes.data) state.orders = oRes.data;
       if (aRes.data) state.ads = aRes.data;
       if (tRes.data) state.topups = tRes.data;
-
       await loadLocations();
-
       if (state.me) {
         const fresh = state.users.find(x => x.phone === state.me.phone);
-        if (fresh) {
-          state.me = fresh;
-          localStorage.setItem('wz_me', JSON.stringify(state.me));
-        }
+        if (fresh) { state.me = fresh; localStorage.setItem('wz_me', JSON.stringify(state.me)); }
       }
       renderAll();
     }
@@ -527,57 +483,38 @@
       if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', true);
       state.activeOrderId = orderId || state.activeOrderId;
       if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
-
       state.watchId = navigator.geolocation.watchPosition(async pos => {
         const loc = {
-          captain_phone: state.me.phone,
-          order_id: state.activeOrderId,
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          heading: pos.coords.heading || 0,
-          speed: pos.coords.speed || 0,
+          captain_phone: state.me.phone, order_id: state.activeOrderId,
+          lat: pos.coords.latitude, lng: pos.coords.longitude,
+          heading: pos.coords.heading || 0, speed: pos.coords.speed || 0,
           updated_at: new Date().toISOString()
         };
         state.locations[state.me.phone] = loc;
         updateDriverMarker(loc);
-        if (sb && state.me) {
-          await sb.from('wz_driver_locations').upsert(loc, { onConflict: 'captain_phone' });
-        }
-      }, err => {
-        toast('تعذر قراءة GPS: ' + err.message, true);
-      }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
-
+        if (sb && state.me) await sb.from('wz_driver_locations').upsert(loc, { onConflict: 'captain_phone' });
+      }, err => toast('تعذر قراءة GPS: ' + err.message, true), { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
       state.tracking = true;
       $('gps-badge').textContent = '🟢 التتبع مباشر';
       $('btn-toggle-gps').textContent = 'إيقاف التتبع';
     }
 
     async function stopDriverTracking(removeRemote = false) {
-      if (state.watchId !== null) {
-        navigator.geolocation.clearWatch(state.watchId);
-        state.watchId = null;
-      }
+      if (state.watchId !== null) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
       state.tracking = false;
       $('gps-badge').textContent = '📡 التتبع متوقف';
       $('btn-toggle-gps').textContent = 'تشغيل التتبع الحي';
-
       if (removeRemote && sb && state.me) {
         delete state.locations[state.me.phone];
         clearDriverMarker();
-        try {
-          await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone);
-        } catch (_) {}
+        try { await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone); } catch (_) {}
       }
     }
 
     async function completeOrder(orderId) {
       if (!sb || !state.me) return toast('سجّل الدخول أولاً', true);
-      const { error } = await sb.from('wz_orders')
-        .update({ status: 'completed' })
-        .eq('id', orderId)
-        .eq('captain', state.me.phone);
+      const { error } = await sb.from('wz_orders').update({ status: 'completed' }).eq('id', orderId).eq('captain', state.me.phone);
       if (error) return toast('تعذر إتمام الرحلة: ' + formatErr(error), true);
-
       if (state.activeOrderId === orderId) state.activeOrderId = null;
       await stopDriverTracking(true);
       toast('تم إتمام الرحلة وإيقاف البث المباشر');
@@ -593,20 +530,13 @@
       if (p) setPoint('pickup', p, o.pickup);
       if (d) setPoint('drop', d, o.drop_loc);
       const loc = o.status === 'accepted' && o.captain && state.locations[o.captain];
-      if (loc) {
-        updateDriverMarker(loc);
-        map && map.setView([loc.lat, loc.lng], 15);
-        toast('تم إظهار موقع الكابتن المباشر على الخريطة');
-      } else {
-        clearDriverMarker();
-        toast('لا يوجد بث مباشر للكابتن حالياً، تم عرض المسار');
-      }
+      if (loc) { updateDriverMarker(loc); map && map.setView([loc.lat, loc.lng], 15); toast('تم إظهار موقع الكابتن المباشر'); }
+      else { clearDriverMarker(); toast('لا يوجد بث مباشر حالياً، تم عرض المسار'); }
     }
 
     function renderAll() {
       renderSeats();
       if (!state.me) return;
-
       const isAdminOrCap = state.me.role === 'admin' || state.me.role === 'captain';
       $('tab-cap').style.display = isAdminOrCap ? 'block' : 'none';
       $('tab-adm').style.display = state.me.role === 'admin' ? 'block' : 'none';
@@ -615,112 +545,42 @@
 
       const mine = state.orders.filter(o => o.phone === state.me.phone);
       $('my-orders').innerHTML = mine.length ? mine.map(o => {
-        const p = parseCoords(o.pickup);
-        const d = parseCoords(o.drop_loc);
-        const gUrl = buildGmapsUrl(p, d, o.status === 'accepted' && o.captain && state.locations[o.captain] ? state.locations[o.captain] : null);
-        return `
-          <div class="ad-card">
-            <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span class="badge">${o.status}</span></div>
-            <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
-            <div class="row" style="margin-bottom:0;">
-              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${o.id}')">تتبع على الخريطة</button>
-              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${gUrl}" target="_blank" rel="noopener">Google Maps</a>
-            </div>
-          </div>
-        `;
+        const gUrl = buildGmapsUrl(parseCoords(o.pickup), parseCoords(o.drop_loc), o.status === 'accepted' && o.captain && state.locations[o.captain] ? state.locations[o.captain] : null);
+        return `<div class="ad-card"><div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span class="badge">${o.status}</span></div><div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div><div class="row" style="margin-bottom:0;"><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${o.id}')">تتبع على الخريطة</button><a class="sm" style="background:#1D4ED8;color:#fff;" href="${gUrl}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
       }).join('') : 'لا توجد طلبات بعد.';
 
       const myActive = state.orders.find(o => o.captain === state.me.phone && o.status === 'accepted');
       if (myActive) {
         state.activeOrderId = myActive.id;
         const p = parseCoords(myActive.pickup);
-        const d = parseCoords(myActive.drop_loc);
-        const navUrl = buildGmapsUrl(state.locations[state.me.phone] || p, d, p);
-        $('cap-active-order').innerHTML = `
-          <div class="ad-card" style="margin-bottom:0;">
-            <div class="row"><strong>${myActive.name || myActive.phone} – ${fmt(myActive.price)}</strong><span class="badge">نشطة</span></div>
-            <div class="muted" style="margin-bottom:8px;">${myActive.pickup || ''} ← ${myActive.drop_loc || ''}</div>
-            <div class="row" style="margin-bottom:0;">
-              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">🧭 توجيه عبر Google Maps</a>
-              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${myActive.id}')">عرض على الخريطة</button>
-              <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="completeOrder('${myActive.id}')">✅ إتمام الرحلة</button>
-            </div>
-          </div>
-        `;
-      } else {
-        $('cap-active-order').innerHTML = '<div class="muted">لا توجد رحلة نشطة حالياً.</div>';
-      }
+        const navUrl = buildGmapsUrl(state.locations[state.me.phone] || p, parseCoords(myActive.drop_loc), p);
+        $('cap-active-order').innerHTML = `<div class="ad-card" style="margin-bottom:0;"><div class="row"><strong>${myActive.name || myActive.phone} – ${fmt(myActive.price)}</strong><span class="badge">نشطة</span></div><div class="muted" style="margin-bottom:8px;">${myActive.pickup || ''} ← ${myActive.drop_loc || ''}</div><div class="row" style="margin-bottom:0;"><a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">🧭 توجيه Google Maps</a><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${myActive.id}')">الخريطة</button><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="completeOrder('${myActive.id}')">✅ إتمام الرحلة</button></div></div>`;
+      } else $('cap-active-order').innerHTML = '<div class="muted">لا توجد رحلة نشطة حالياً.</div>';
 
       const pending = state.orders.filter(o => o.status === 'pending');
       $('cap-orders').innerHTML = pending.length ? pending.map(o => {
-        const p = parseCoords(o.pickup);
-        const d = parseCoords(o.drop_loc);
-        const navUrl = buildGmapsUrl(null, d, p);
-        return `
-          <div class="ad-card">
-            <div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div>
-            <div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div>
-            <div class="row" style="margin-bottom:0;">
-              <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة وإخفاء الطلب (خصم ${COMMISSION})</button>
-              <a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">Google Maps</a>
-            </div>
-          </div>
-        `;
+        const navUrl = buildGmapsUrl(null, parseCoords(o.drop_loc), parseCoords(o.pickup));
+        return `<div class="ad-card"><div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div><div class="muted" style="margin-bottom:8px;">${o.pickup || ''} ← ${o.drop_loc || ''}</div><div class="row" style="margin-bottom:0;"><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة (خصم ${COMMISSION})</button><a class="sm" style="background:#1D4ED8;color:#fff;" href="${navUrl}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
       }).join('') : '<div class="muted">لا توجد طلبات بانتظار الكباتن.</div>';
 
       const activeAds = state.ads.filter(a => a.status === 'approved');
-      $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `
-        <div class="ad-card">
-          <div class="row"><strong style="color:var(--primary);">${a.title}</strong><span class="muted">${a.owner}</span></div>
-          <div style="margin-bottom:6px;">${a.body}</div>
-          <div class="muted">تواصل: ${a.phone}</div>
-        </div>
-      `).join('') : '<div class="muted">لا توجد إعلانات فعالة حالياً.</div>';
+      $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `<div class="ad-card"><div class="row"><strong style="color:var(--primary);">${a.title}</strong><span class="muted">${a.owner}</span></div><div style="margin-bottom:6px;">${a.body}</div><div class="muted">تواصل: ${a.phone}</div></div>`).join('') : '<div class="muted">لا توجد إعلانات فعالة حالياً.</div>';
 
       if (state.me.role === 'admin') {
         const pTops = state.topups.filter(t => t.status === 'pending');
-        $('adm-topups').innerHTML = pTops.length ? pTops.map(t => `
-          <div class="ad-card">
-            <div class="row"><strong>${t.phone} – ${fmt(t.amount)}</strong><span>إيصال: ${t.ref || '-'}</span></div>
-            <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveTopup('${t.id}','${t.phone}',${t.amount})">اعتماد وشحن</button>
-            <button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectTopup('${t.id}')">رفض</button>
-          </div>
-        `).join('') : '<div class="muted">لا توجد طلبات شحن معلقة.</div>';
-
+        $('adm-topups').innerHTML = pTops.length ? pTops.map(t => `<div class="ad-card"><div class="row"><strong>${t.phone} – ${fmt(t.amount)}</strong><span>إيصال: ${t.ref || '-'}</span></div><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveTopup('${t.id}','${t.phone}',${t.amount})">اعتماد وشحن</button><button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectTopup('${t.id}')">رفض</button></div>`).join('') : '<div class="muted">لا توجد طلبات شحن معلقة.</div>';
         const pAds = state.ads.filter(a => a.status === 'pending');
-        $('adm-ads').innerHTML = pAds.length ? pAds.map(a => `
-          <div class="ad-card">
-            <div class="row"><strong>${a.title}</strong><span>${fmt(a.fee)} • ${a.phone}</span></div>
-            <div class="muted" style="margin-bottom:6px;">${a.body}</div>
-            <button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveAd('${a.id}')">نشر الإعلان</button>
-            <button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectAd('${a.id}')">رفض</button>
-          </div>
-        `).join('') : '<div class="muted">لا توجد إعلانات معلقة.</div>';
-
-        $('adm-users').innerHTML = state.users.map(u => `
-          <div class="row" style="border-bottom:1px solid var(--bd);padding:6px 0;">
-            <div><strong>${u.name || u.phone}</strong> <span class="muted">(${u.phone} • ${u.role})</span></div>
-            <div>
-              <strong style="color:var(--primary);margin-left:8px;">${fmt(u.balance)}</strong>
-              <button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="addBalance('${u.phone}',10000)">+10,000</button>
-            </div>
-          </div>
-        `).join('');
+        $('adm-ads').innerHTML = pAds.length ? pAds.map(a => `<div class="ad-card"><div class="row"><strong>${a.title}</strong><span>${fmt(a.fee)} • ${a.phone}</span></div><div class="muted" style="margin-bottom:6px;">${a.body}</div><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveAd('${a.id}')">نشر الإعلان</button><button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectAd('${a.id}')">رفض</button></div>`).join('') : '<div class="muted">لا توجد إعلانات معلقة.</div>';
+        $('adm-users').innerHTML = state.users.map(u => `<div class="row" style="border-bottom:1px solid var(--bd);padding:6px 0;"><div><strong>${u.name || u.phone}</strong> <span class="muted">(${u.phone} • ${u.role})</span></div><div><strong style="color:var(--primary);margin-left:8px;">${fmt(u.balance)}</strong><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="addBalance('${u.phone}',10000)">+10,000</button></div></div>`).join('');
       }
     }
 
     async function acceptOrder(id) {
       if (!sb || !state.me) return toast('سجّل الدخول أولاً', true);
-      const { data, error } = await sb.rpc('accept_order', {
-        p_order_id: id,
-        p_captain_phone: state.me.phone
-      });
+      const { data, error } = await sb.rpc('accept_order', { p_order_id: id, p_captain_phone: state.me.phone });
       if (error) return toast('تعذر تأكيد الطلب: ' + formatErr(error), true);
       if (data === 'NO_BALANCE') return toast('رصيد المحفظة غير كافٍ (المطلوب 1,000 د.ع)', true);
-      if (data === 'ALREADY_TAKEN') {
-        toast('تم قبول هذا الطلب مسبقاً من كابتن آخر', true);
-        return loadCloud();
-      }
+      if (data === 'ALREADY_TAKEN') { toast('تم قبول الطلب مسبقاً', true); return loadCloud(); }
       state.activeOrderId = id;
       startDriverTracking(id);
       toast('تم قبول الطلب وخصم 1,000 د.ع — التتبع الحي يعمل');
@@ -733,128 +593,89 @@
       const { error: uErr } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
       if (uErr) return toast('فشل شحن الرصيد: ' + formatErr(uErr), true);
       const { error: tErr } = await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id);
-      if (tErr) return toast('فشل تحديث حالة الشحن: ' + formatErr(tErr), true);
-      toast('تم شحن المحفظة بنجاح');
-      loadCloud();
+      if (tErr) return toast('فشل تحديث الشحن: ' + formatErr(tErr), true);
+      toast('تم شحن المحفظة'); loadCloud();
     }
-
-    async function rejectTopup(id) {
-      const { error } = await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id);
-      if (error) return toast('فشل رفض الشحن: ' + formatErr(error), true);
-      toast('تم رفض طلب الشحن');
-      loadCloud();
-    }
-
-    async function approveAd(id) {
-      const { error } = await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id);
-      if (error) return toast('فشل نشر الإعلان: ' + formatErr(error), true);
-      toast('تم نشر الإعلان');
-      loadCloud();
-    }
-
-    async function rejectAd(id) {
-      const { error } = await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id);
-      if (error) return toast('فشل رفض الإعلان: ' + formatErr(error), true);
-      toast('تم رفض الإعلان');
-      loadCloud();
-    }
-
+    async function rejectTopup(id) { const { error } = await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id); if (error) return toast(formatErr(error), true); toast('تم الرفض'); loadCloud(); }
+    async function approveAd(id) { const { error } = await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id); if (error) return toast(formatErr(error), true); toast('تم النشر'); loadCloud(); }
+    async function rejectAd(id) { const { error } = await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id); if (error) return toast(formatErr(error), true); toast('تم الرفض'); loadCloud(); }
     async function addBalance(phone, delta) {
       const target = state.users.find(u => u.phone === phone);
-      const nextBal = Number(target?.balance || 0) + delta;
-      const { error } = await sb.from('wz_users').update({ balance: nextBal }).eq('phone', phone);
-      if (error) return toast('فشل تعديل الرصيد: ' + formatErr(error), true);
-      toast('تمت إضافة الرصيد');
-      loadCloud();
+      const { error } = await sb.from('wz_users').update({ balance: Number(target?.balance || 0) + delta }).eq('phone', phone);
+      if (error) return toast(formatErr(error), true); toast('تمت إضافة الرصيد'); loadCloud();
     }
+
+    $('btn-seed-seats').onclick = async () => {
+      if (!sb) return;
+      const { error } = await sb.from('wz_seats').upsert(DEFAULT_SEATS, { onConflict: 'id' });
+      if (error) return toast('فشل تعبئة المقاعد: ' + formatErr(error), true);
+      toast('تمت تعبئة المقاعد'); await checkConnection(); await loadCloud();
+    };
+
+    $('btn-force-update').onclick = async () => {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+      const url = new URL(location.href);
+      url.searchParams.set('v', '13_' + Date.now());
+      location.replace(url.toString());
+    };
 
     $('btn-login').onclick = async () => {
       showAuthErr('');
-      const phone = $('auth-phone').value.trim();
-      const pass = $('auth-pass').value.trim();
+      const phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
       if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
-      if (!sb) return showAuthErr('تعذر الاتصال بـ Supabase');
-
       const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
-      if (error) return showAuthErr('خطأ في تسجيل الدخول: ' + formatErr(error));
+      if (error) return showAuthErr('خطأ: ' + formatErr(error));
       if (!data) return showAuthErr('الحساب غير موجود، اضغط إنشاء حساب جديد');
       if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
       if (data.active === false) return showAuthErr('الحساب موقوف');
-
-      state.me = data;
-      localStorage.setItem('wz_me', JSON.stringify(data));
-      $('auth').style.display = 'none';
-      $('tabs').style.display = 'flex';
-      subscribeRealtime();
-      await loadCloud();
+      state.me = data; localStorage.setItem('wz_me', JSON.stringify(data));
+      $('auth').style.display = 'none'; $('tabs').style.display = 'flex';
+      subscribeRealtime(); await loadCloud();
       switchTab(data.role === 'admin' ? 'admin' : data.role === 'captain' ? 'captain' : 'customer');
     };
 
     $('btn-reg').onclick = async () => {
       showAuthErr('');
-      const name = $('auth-name').value.trim() || 'مستخدم';
-      const phone = $('auth-phone').value.trim();
-      const pass = $('auth-pass').value.trim();
+      const name = $('auth-name').value.trim() || 'مستخدم', phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
       if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
-      if (!sb) return showAuthErr('تعذر الاتصال بـ Supabase');
-
       const role = phone === '07878690236' ? 'admin' : 'customer';
       const payload = { phone, name, pass, role, balance: role === 'admin' ? 10000 : 0, active: true };
       const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
-      if (error) return showAuthErr('فشل إنشاء الحساب: ' + formatErr(error));
-      state.me = payload;
-      localStorage.setItem('wz_me', JSON.stringify(payload));
-      $('auth').style.display = 'none';
-      $('tabs').style.display = 'flex';
-      toast('تم إنشاء الحساب بنجاح');
-      subscribeRealtime();
-      await loadCloud();
+      if (error) return showAuthErr('فشل الإنشاء: ' + formatErr(error));
+      state.me = payload; localStorage.setItem('wz_me', JSON.stringify(payload));
+      $('auth').style.display = 'none'; $('tabs').style.display = 'flex';
+      toast('تم إنشاء الحساب'); subscribeRealtime(); await loadCloud();
       switchTab(role === 'admin' ? 'admin' : 'customer');
     };
 
     $('btn-logout').onclick = async () => {
-      await stopDriverTracking(false);
-      localStorage.removeItem('wz_me');
-      state.me = null;
-      $('tabs').style.display = 'none';
-      $('customer').style.display = 'none';
-      $('ads').style.display = 'none';
-      $('captain').style.display = 'none';
-      $('admin').style.display = 'none';
-      $('auth').style.display = 'flex';
-      $('who').textContent = '';
+      await stopDriverTracking(false); localStorage.removeItem('wz_me'); state.me = null;
+      $('tabs').style.display = 'none'; $('customer').style.display = 'none'; $('ads').style.display = 'none';
+      $('captain').style.display = 'none'; $('admin').style.display = 'none'; $('auth').style.display = 'flex'; $('who').textContent = '';
     };
 
-    $('btn-sound').onclick = () => {
-      state.sound = !state.sound;
-      $('btn-sound').textContent = state.sound ? '🔔 صوت' : '🔕 صامت';
-    };
-
+    $('btn-sound').onclick = () => { state.sound = !state.sound; $('btn-sound').textContent = state.sound ? '🔔 صوت' : '🔕 صامت'; };
     document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.t));
-
-    $('mode-pickup').onclick = () => {
-      state.pickMode = 'pickup';
-      $('mode-pickup').classList.add('active');
-      $('mode-drop').classList.remove('active');
-    };
-    $('mode-drop').onclick = () => {
-      state.pickMode = 'drop';
-      $('mode-drop').classList.add('active');
-      $('mode-pickup').classList.remove('active');
-    };
+    $('mode-pickup').onclick = () => { state.pickMode = 'pickup'; $('mode-pickup').classList.add('active'); $('mode-drop').classList.remove('active'); };
+    $('mode-drop').onclick = () => { state.pickMode = 'drop'; $('mode-drop').classList.add('active'); $('mode-pickup').classList.remove('active'); };
     $('btn-my-gps').onclick = () => {
       if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', true);
       navigator.geolocation.getCurrentPosition(pos => {
         const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setPoint(state.pickMode, pt);
-        map && map.setView([pt.lat, pt.lng], 15);
+        setPoint(state.pickMode, pt); map && map.setView([pt.lat, pt.lng], 15);
       }, err => toast('تعذر تحديد الموقع: ' + err.message, true));
     };
     $('btn-clear-route').onclick = () => {
-      state.pickupCoords = null;
-      state.dropCoords = null;
-      $('pickup').value = '';
-      $('drop').value = '';
+      state.pickupCoords = null; state.dropCoords = null; $('pickup').value = ''; $('drop').value = '';
       if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
       if (dropMarker) { map.removeLayer(dropMarker); dropMarker = null; }
       if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
@@ -863,110 +684,51 @@
     $('pickup').onchange = () => { state.pickupCoords = parseCoords($('pickup').value); computeRouteMetrics(); };
     $('drop').onchange = () => { state.dropCoords = parseCoords($('drop').value); computeRouteMetrics(); };
     $('btn-calc-route').onclick = computeRouteMetrics;
-
-    $('btn-toggle-gps').onclick = () => {
-      if (state.tracking) stopDriverTracking(false);
-      else startDriverTracking(state.activeOrderId);
-    };
-
-    $('kind-taxi').onclick = () => {
-      state.kind = 'taxi';
-      $('kind-taxi').classList.add('active');
-      $('kind-delivery').classList.remove('active');
-    };
-    $('kind-delivery').onclick = () => {
-      state.kind = 'delivery';
-      $('kind-delivery').classList.add('active');
-      $('kind-taxi').classList.remove('active');
-    };
+    $('btn-toggle-gps').onclick = () => { if (state.tracking) stopDriverTracking(false); else startDriverTracking(state.activeOrderId); };
+    $('kind-taxi').onclick = () => { state.kind = 'taxi'; $('kind-taxi').classList.add('active'); $('kind-delivery').classList.remove('active'); };
+    $('kind-delivery').onclick = () => { state.kind = 'delivery'; $('kind-delivery').classList.add('active'); $('kind-taxi').classList.remove('active'); };
 
     $('btn-order').onclick = async () => {
       if (!state.me || !sb) return toast('سجّل الدخول أولاً', true);
-      const pickup = $('pickup').value.trim();
-      const drop = $('drop').value.trim();
+      const pickup = $('pickup').value.trim(), drop = $('drop').value.trim();
       const price = Number($('price').value || state.seat?.price || 0);
       if (!pickup || !drop) return toast('حدد نقطة الانطلاق والوجهة', true);
-
-      const order = {
-        id: uid(),
-        kind: state.kind,
+      const { error } = await sb.from('wz_orders').insert({
+        id: uid(), kind: state.kind,
         seat_label: state.kind === 'delivery' ? 'توصيل دليفري' : (state.seat?.label || 'سيارة كاملة'),
-        name: state.me.name || state.me.phone,
-        phone: state.me.phone,
-        pickup,
-        drop_loc: drop,
-        price,
-        status: 'pending',
-        captain: null
-      };
-
-      const { error } = await sb.from('wz_orders').insert(order);
+        name: state.me.name || state.me.phone, phone: state.me.phone,
+        pickup, drop_loc: drop, price, status: 'pending', captain: null
+      });
       if (error) return toast('فشل حفظ الطلب: ' + formatErr(error), true);
-      toast('تم نشر الطلب في قاعدة البيانات');
-      await loadCloud();
+      toast('تم نشر الطلب'); await loadCloud();
     };
 
     $('btn-topup').onclick = async () => {
       if (!state.me || !sb) return;
-      const card = $('top-card').value.trim();
-      const ref = $('top-ref').value.trim();
-      const amount = Number($('top-amt').value || 0);
+      const card = $('top-card').value.trim(), ref = $('top-ref').value.trim(), amount = Number($('top-amt').value || 0);
       if (amount <= 0) return toast('أدخل مبلغاً صحيحاً', true);
-
-      const { error } = await sb.from('wz_topups').insert({
-        id: uid(),
-        phone: state.me.phone,
-        card_last4: card.slice(-4),
-        ref,
-        amount,
-        status: 'pending'
-      });
-      if (error) return toast('فشل إرسال طلب الشحن: ' + formatErr(error), true);
-      $('top-card').value = '';
-      $('top-ref').value = '';
-      toast('تم إرسال طلب الشحن للإدارة');
-      await loadCloud();
+      const { error } = await sb.from('wz_topups').insert({ id: uid(), phone: state.me.phone, card_last4: card.slice(-4), ref, amount, status: 'pending' });
+      if (error) return toast('فشل إرسال الشحن: ' + formatErr(error), true);
+      $('top-card').value = ''; $('top-ref').value = ''; toast('تم إرسال طلب الشحن'); await loadCloud();
     };
 
     $('btn-ad').onclick = async () => {
       if (!state.me || !sb) return;
-      const owner = $('ad-owner').value.trim() || state.me.name;
-      const phone = $('ad-phone').value.trim() || state.me.phone;
-      const title = $('ad-title').value.trim();
-      const body = $('ad-body').value.trim();
-      const days = Number($('ad-days').value || 1);
+      const owner = $('ad-owner').value.trim() || state.me.name, phone = $('ad-phone').value.trim() || state.me.phone;
+      const title = $('ad-title').value.trim(), body = $('ad-body').value.trim(), days = Number($('ad-days').value || 1);
       const fee = days === 7 ? 10000 : days === 3 ? 5000 : 2000;
-      const card = $('ad-card').value.trim();
-      const ref = $('ad-ref').value.trim();
       if (!title || !body) return toast('أدخل عنوان وتفاصيل الإعلان', true);
-
       const { error } = await sb.from('wz_ads').insert({
-        id: uid(),
-        owner,
-        phone,
-        title,
-        body,
-        days,
-        expires_at: null,
-        card_last4: card.slice(-4),
-        ref,
-        fee,
-        status: 'pending'
+        id: uid(), owner, phone, title, body, days, expires_at: null,
+        card_last4: $('ad-card').value.trim().slice(-4), ref: $('ad-ref').value.trim(), fee, status: 'pending'
       });
       if (error) return toast('فشل حفظ الإعلان: ' + formatErr(error), true);
-      $('ad-title').value = '';
-      $('ad-body').value = '';
-      toast('تم إرسال الإعلان للمراجعة');
-      await loadCloud();
+      $('ad-title').value = ''; $('ad-body').value = ''; toast('تم إرسال الإعلان'); await loadCloud();
     };
 
     $('btn-copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(ADMIN_WALLET);
-        toast('تم نسخ رقم المحفظة: ' + ADMIN_WALLET);
-      } catch (_) {
-        toast('رقم المحفظة: ' + ADMIN_WALLET);
-      }
+      try { await navigator.clipboard.writeText(ADMIN_WALLET); toast('تم نسخ الرقم: ' + ADMIN_WALLET); }
+      catch (_) { toast('رقم المحفظة: ' + ADMIN_WALLET); }
     };
 
     $('btn-check-conn').onclick = checkConnection;
@@ -974,21 +736,14 @@
     $('btn-cap-refresh').onclick = loadCloud;
 
     (async () => {
-      renderSeats();
-      $('price').value = state.seat.price;
-      await checkConnection();
+      renderSeats(); $('price').value = state.seat.price; await checkConnection();
       const saved = localStorage.getItem('wz_me');
       if (saved) {
         try {
-          state.me = JSON.parse(saved);
-          $('auth').style.display = 'none';
-          $('tabs').style.display = 'flex';
-          subscribeRealtime();
-          await loadCloud();
+          state.me = JSON.parse(saved); $('auth').style.display = 'none'; $('tabs').style.display = 'flex';
+          subscribeRealtime(); await loadCloud();
           switchTab(state.me.role === 'admin' ? 'admin' : state.me.role === 'captain' ? 'captain' : 'customer');
-        } catch (_) {
-          localStorage.removeItem('wz_me');
-        }
+        } catch (_) { localStorage.removeItem('wz_me'); }
       }
     })();
   </script>
