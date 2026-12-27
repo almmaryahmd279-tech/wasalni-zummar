@@ -29,14 +29,18 @@
     .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #4B5563; padding:10px; border-radius:11px; font-weight:700; cursor:pointer; }
     #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; font-size:.82rem; margin-bottom:10px; text-align:center; }
     #customer { display:none; flex:1; flex-direction:column; }
-    #map { height:38dvh; min-height:210px; width:100%; }
+    #map { height:35dvh; min-height:200px; width:100%; }
     .sheet { background:var(--card); border-top:1px solid var(--bd); padding:12px 14px 16px; flex:1; }
     .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
     .seg button { padding:9px; border-radius:10px; border:1px solid var(--bd); background:#1F2937; color:#fff; font-weight:800; cursor:pointer; }
     .seg button.active { background:var(--primary); color:#000; border-color:var(--primary); }
+    .seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:6px; margin-bottom:8px; }
+    .seat { background:#1F2937; border:1px solid var(--bd); color:#fff; border-radius:9px; padding:7px 4px; text-align:center; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .seat.active { background:rgba(250,204,21,.18); border-color:var(--primary); color:var(--primary); }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .panel { display:none; flex:1; padding:14px; overflow:auto; }
     .box { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .pay-box { background:#0F172A; border:1px solid rgba(250,204,21,.55); border-radius:12px; padding:10px; margin-bottom:9px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     .sm { border:none; border-radius:8px; padding:6px 10px; font-weight:800; font-size:.78rem; cursor:pointer; }
     .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.45); border-radius:12px; padding:10px; margin-bottom:8px; }
@@ -82,6 +86,10 @@
         <button type="button" class="active" data-kind="ride">🚕 طلب كروة</button>
         <button type="button" data-kind="mail">📦 توصيل بريد</button>
       </div>
+      <div id="seat-wrap">
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:5px;">اختر نوع الكروة / عدد الأنفار:</div>
+        <div class="seats" id="seats-grid"></div>
+      </div>
       <div class="grid2">
         <button type="button" class="btn2" id="btn-gps" style="margin-bottom:9px;">📍 موقعي GPS</button>
         <button type="button" class="btn2" id="btn-pick-mode" style="margin-bottom:9px;">🎯 تحديد الوصول</button>
@@ -98,9 +106,17 @@
   <div id="ads" class="panel">
     <div class="box">
       <div class="row"><strong>أضف إعلانك</strong><span style="color:var(--primary);font-size:.8rem;">يُراجع من الإدارة عبر الماستر</span></div>
+      <div class="pay-box">
+        <div style="font-size:.8rem;color:var(--muted);">حوّل أجرة الإعلان إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
+        <div class="row" style="margin-top:4px;margin-bottom:0;">
+          <strong dir="ltr" style="color:var(--primary);font-size:1rem;">6359362693</strong>
+          <button type="button" class="sm copy-dest" style="background:var(--primary);color:#000;">نسخ الرقم</button>
+        </div>
+      </div>
       <input id="ad-title" class="inp" placeholder="عنوان الإعلان">
       <textarea id="ad-body" class="txt" rows="2" placeholder="تفاصيل الإعلان ورقم التواصل"></textarea>
-      <input id="ad-card" class="inp" placeholder="آخر 4 أرقام أو رقم ماستر كارد الدفع" dir="ltr" style="text-align:right;">
+      <input id="ad-card" class="inp" placeholder="رقم البطاقة أو آخر 4 أرقام المحوّل منها" dir="ltr" style="text-align:right;">
+      <input id="ad-ref" class="inp" placeholder="رقم العملية / الإيصال (للمطابقة)">
       <input id="ad-fee" class="inp" type="number" value="5000" placeholder="أجرة الإعلان بالدينار">
       <button type="button" class="btn" id="btn-ad-submit" style="margin-bottom:0;">إرسال طلب الإعلان للإدارة</button>
     </div>
@@ -110,7 +126,15 @@
   <div id="captain" class="panel">
     <div class="box">
       <div class="row"><strong>رصيد المحفظة:</strong><strong id="cap-bal" style="color:var(--primary)">0 د.ع</strong></div>
-      <input id="inp-card" class="inp" placeholder="رقم ماستر كارد (16 رقم)" dir="ltr" style="text-align:right;">
+      <div class="pay-box">
+        <div style="font-size:.8rem;color:var(--muted);">حوّل مبلغ الشحن إلى محفظة ماستر (ينزل مباشرة للبطاقة):</div>
+        <div class="row" style="margin-top:4px;margin-bottom:0;">
+          <strong dir="ltr" style="color:var(--primary);font-size:1rem;">6359362693</strong>
+          <button type="button" class="sm copy-dest" style="background:var(--primary);color:#000;">نسخ الرقم</button>
+        </div>
+      </div>
+      <input id="inp-card" class="inp" placeholder="رقم البطاقة أو المحفظة المحوّل منها" dir="ltr" style="text-align:right;">
+      <input id="inp-ref" class="inp" placeholder="رقم العملية / الإيصال (للمطابقة)">
       <input id="inp-amt" class="inp" type="number" value="10000" placeholder="مبلغ الشحن">
       <button type="button" class="btn" id="btn-topup" style="margin-bottom:0;">إرسال طلب شحن</button>
     </div>
@@ -118,6 +142,7 @@
   </div>
 
   <div id="admin" class="panel">
+    <div class="box" id="adm-seats"></div>
     <div class="box" id="adm-ads"></div>
     <div class="box" id="adm-topups"></div>
     <div class="box" id="adm-users"></div>
@@ -128,9 +153,19 @@
     (function () {
       const ADMINS = ['07878690236', '07500632717'];
       const OWNER_NAME = 'احمد المعماري', OWNER_PHONE = '07878690236', OWNER_PASS = '2532044';
-      const K = { users:'wz_u_v8', ses:'wz_s_v8', orders:'wz_o_v8', topups:'wz_t_v8', ads:'wz_a_v8' };
+      const PAY_DEST = '6359362693';
+      const K = { users:'wz_u_v9', ses:'wz_s_v9', orders:'wz_o_v9', topups:'wz_t_v9', ads:'wz_a_v9', seats:'wz_seat_v9' };
+
+      const DEFAULT_SEATS = [
+        { id:'1', label:'نفر واحد', price:5000, enabled:true },
+        { id:'2', label:'2 نفر', price:10000, enabled:true },
+        { id:'3', label:'3 أنفار', price:15000, enabled:true },
+        { id:'4', label:'4 أنفار', price:20000, enabled:true },
+        { id:'full', label:'سيارة كاملة', price:20000, enabled:true }
+      ];
+
       let me = null, map = null, kind = 'ride', pickTarget = 'pickup', pickupPt = null, dropPt = null, line = null, mPick = null, mDrop = null;
-      let lastOrderCount = 0, audioCtx = null;
+      let selSeatId = '1', lastOrderCount = 0, audioCtx = null;
 
       const errBox = document.getElementById('err-box');
       const showErr = (m) => { errBox.textContent = m || ''; errBox.style.display = m ? 'block' : 'none'; };
@@ -139,6 +174,15 @@
       const read = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(_){return d;} };
       const write = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));}catch(_){} };
       const toast = (m,bad) => { const t=document.getElementById('toast'); t.textContent=m; t.style.background=bad?'#EF4444':'#10B981'; t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none',2800); };
+
+      if (!read(K.seats, null)) write(K.seats, DEFAULT_SEATS);
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.copy-dest')) {
+          navigator.clipboard?.writeText(PAY_DEST).catch(()=>{});
+          toast('تم نسخ رقم المحفظة: ' + PAY_DEST);
+        }
+      });
 
       function playAlert(title, body) {
         try {
@@ -170,8 +214,7 @@
         if (phone === OWNER_PHONE) {
           if (pass !== OWNER_PASS) return showErr('الرمز غير صحيح (2532044)');
           u = { name: rawName || OWNER_NAME, phone, pass: OWNER_PASS, role: 'admin', balance: u?.balance ?? 10000, active: true };
-          users.splice(0, users.length, ...users.filter(x => x.phone !== phone), u);
-          write(K.users, users);
+          write(K.users, [...users.filter(x => x.phone !== phone), u]);
           return login(u);
         }
         if (isSignup && u) return showErr('الرقم مسجل مسبقاً');
@@ -196,12 +239,34 @@
         lastOrderCount = read(K.orders, []).filter(o => o.status === 'pending').length;
       }
 
+      function renderSeats() {
+        const seats = (read(K.seats, DEFAULT_SEATS) || DEFAULT_SEATS).filter(s => s.enabled !== false);
+        if (!seats.some(s => s.id === selSeatId) && seats.length) selSeatId = seats[0].id;
+        document.getElementById('seats-grid').innerHTML = seats.map(s =>
+          `<button type="button" class="seat ${s.id===selSeatId?'active':''}" data-seat="${s.id}">${s.label}<br><span style="font-size:.72rem;color:var(--primary)">${Number(s.price||0).toLocaleString()}</span></button>`
+        ).join('') || '<div style="color:var(--muted);font-size:.82rem;">لا توجد خيارات مفعّلة</div>';
+        const cur = seats.find(s => s.id === selSeatId);
+        if (cur && !document.getElementById('inp-price').value) {
+          document.getElementById('inp-price').value = cur.price || '';
+        }
+      }
+
+      document.getElementById('seats-grid').onclick = (e) => {
+        const b = e.target.closest('[data-seat]');
+        if (!b) return;
+        selSeatId = b.dataset.seat;
+        const seats = read(K.seats, DEFAULT_SEATS);
+        const cur = seats.find(s => s.id === selSeatId);
+        if (cur && cur.price) document.getElementById('inp-price').value = cur.price;
+        renderSeats();
+      };
+
       function switchTab(t) {
         document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
         ['customer','ads','captain','admin'].forEach(id => document.getElementById(id).style.display = 'none');
         if (t === 'customer') {
           document.getElementById('customer').style.display = 'flex';
-          initMap(); renderMyOrder();
+          initMap(); renderSeats(); renderMyOrder();
         } else if (t === 'ads') {
           document.getElementById('ads').style.display = 'block'; renderAds();
         } else if (t === 'captain') {
@@ -257,13 +322,11 @@
         if (!navigator.geolocation) return toast('GPS غير مدعوم', true);
         navigator.geolocation.getCurrentPosition((pos) => {
           pickupPt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          initMap();
-          map.setView(pickupPt, 15);
+          initMap(); map.setView(pickupPt, 15);
           if (mPick) map.removeLayer(mPick);
           mPick = L.marker(pickupPt).addTo(map).bindPopup('موقعي GPS').openPopup();
           document.getElementById('inp-pickup').value = `${pickupPt.lat.toFixed(4)}, ${pickupPt.lng.toFixed(4)}`;
-          updateRoute();
-          toast('تم تحديد موقعك');
+          updateRoute(); toast('تم تحديد موقعك');
         }, () => toast('تعذر جلب GPS', true), { enableHighAccuracy:true });
       };
 
@@ -272,6 +335,7 @@
       document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
         kind = b.dataset.kind;
         document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('seat-wrap').style.display = kind === 'ride' ? 'block' : 'none';
         document.getElementById('inp-drop').placeholder = kind === 'mail' ? 'عنوان استلام/تسليم البريد ووصف الطرد' : 'موقع الوصول / الوجهة';
       });
 
@@ -280,11 +344,12 @@
         const drop = document.getElementById('inp-drop').value.trim();
         const price = Number(toAscii(document.getElementById('inp-price').value));
         if (!drop || !price) return toast('أدخل الوجهة والسعر المقترح', true);
+        const seats = read(K.seats, DEFAULT_SEATS);
+        const seatLabel = kind === 'ride' ? (seats.find(s => s.id === selSeatId)?.label || 'نفر واحد') : 'توصيل بريد';
         const orders = read(K.orders, []);
-        orders.unshift({ id:Date.now()+'', kind, name:me.name, phone:me.phone, pickup, drop, price, status:'pending', captain:null });
-        write(K.orders, orders);
-        renderMyOrder();
-        playAlert('طلب جديد في وصلني زمار', `${kind==='mail'?'توصيل بريد':'كروة'} بسعر ${price.toLocaleString()} د.ع`);
+        orders.unshift({ id:Date.now()+'', kind, seatLabel, name:me.name, phone:me.phone, pickup, drop, price, status:'pending', captain:null });
+        write(K.orders, orders); renderMyOrder();
+        playAlert('طلب جديد في وصلني زمار', `${seatLabel} بسعر ${price.toLocaleString()} د.ع`);
         toast('تم نشر الطلب لجميع الكباتن');
       };
 
@@ -293,7 +358,7 @@
         const box = document.getElementById('my-order');
         if (!act) { box.style.display = 'none'; return; }
         box.style.display = 'block';
-        box.innerHTML = `<div class="row"><strong>${act.kind==='mail'?'📦 بريد':'🚕 كروة'} • ${Number(act.price).toLocaleString()} د.ع</strong><button class="sm" style="background:var(--err);color:#fff;" id="btn-cancel-my">إلغاء</button></div><div>${act.pickup} → ${act.drop}</div>`;
+        box.innerHTML = `<div class="row"><strong>${act.kind==='mail'?'📦 بريد':'🚕 '+act.seatLabel} • ${Number(act.price).toLocaleString()} د.ع</strong><button class="sm" style="background:var(--err);color:#fff;" id="btn-cancel-my">إلغاء</button></div><div>${act.pickup} → ${act.drop}</div>`;
         document.getElementById('btn-cancel-my').onclick = () => {
           write(K.orders, read(K.orders, []).map(o => o.id===act.id ? {...o, status:'cancel'} : o));
           renderMyOrder(); toast('تم إلغاء الطلب', true);
@@ -304,7 +369,7 @@
         const u = read(K.users, []).find(x => x.phone === me.phone) || me;
         document.getElementById('cap-bal').textContent = Number(u.balance || 0).toLocaleString() + ' د.ع';
         const orders = read(K.orders, []).filter(o => o.status === 'pending');
-        document.getElementById('cap-orders').innerHTML = orders.map(o => `<div class="box"><div class="row"><strong>${o.kind==='mail'?'📦 توصيل بريد':'🚕 طلب كروة'} — ${Number(o.price).toLocaleString()} د.ع</strong><span>${o.phone}</span></div><div style="margin-bottom:8px;">${o.pickup} → ${o.drop}</div><button class="sm" style="background:var(--ok);color:#fff;" data-acc="${o.id}">موافقة وإخفاء الطلب (خصم 1000)</button></div>`).join('') || '<div class="box" style="color:var(--muted)">لا توجد طلبات متاحة حالياً</div>';
+        document.getElementById('cap-orders').innerHTML = orders.map(o => `<div class="box"><div class="row"><strong>${o.kind==='mail'?'📦 توصيل بريد':'🚕 '+(o.seatLabel||'طلب كروة')} — ${Number(o.price).toLocaleString()} د.ع</strong><span>${o.phone}</span></div><div style="margin-bottom:8px;">${o.pickup} → ${o.drop}</div><button class="sm" style="background:var(--ok);color:#fff;" data-acc="${o.id}">موافقة وإخفاء الطلب (خصم 1000)</button></div>`).join('') || '<div class="box" style="color:var(--muted)">لا توجد طلبات متاحة حالياً</div>';
       }
 
       document.getElementById('cap-orders').onclick = (e) => {
@@ -317,21 +382,20 @@
         const cap = users.find(x => x.phone === me.phone);
         if (!cap || (cap.balance || 0) < 1000) return toast('الرصيد غير كافٍ (يلزم 1000 د.ع)', true);
         cap.balance -= 1000;
-        target.status = 'accepted';
-        target.captain = me.phone;
-        write(K.users, users);
-        write(K.orders, orders);
-        renderCaptain();
-        toast('تمت الموافقة واختفى الطلب من الكل');
+        target.status = 'accepted'; target.captain = me.phone;
+        write(K.users, users); write(K.orders, orders);
+        renderCaptain(); toast('تمت الموافقة واختفى الطلب من الكل');
       };
 
       document.getElementById('btn-topup').onclick = () => {
         const card = phoneNorm(document.getElementById('inp-card').value);
+        const ref = (document.getElementById('inp-ref').value || '').trim();
         const amt = Number(toAscii(document.getElementById('inp-amt').value));
-        if (card.length < 12 || !amt) return toast('أدخل بيانات ماستر كارد صحيحة', true);
+        if (card.length < 4 || !amt) return toast('أدخل بيانات البطاقة والمبلغ', true);
         const tps = read(K.topups, []);
-        tps.unshift({ id:Date.now()+'', phone:me.phone, cardLast4:card.slice(-4), amt, status:'pending' });
-        write(K.topups, tps); document.getElementById('inp-card').value = '';
+        tps.unshift({ id:Date.now()+'', phone:me.phone, cardLast4:card.slice(-4), ref, amt, status:'pending' });
+        write(K.topups, tps);
+        document.getElementById('inp-card').value=''; document.getElementById('inp-ref').value='';
         toast('تم إرسال طلب الشحن للإدارة');
       };
 
@@ -339,12 +403,13 @@
         const title = document.getElementById('ad-title').value.trim();
         const body = document.getElementById('ad-body').value.trim();
         const card = phoneNorm(document.getElementById('ad-card').value);
+        const ref = (document.getElementById('ad-ref').value || '').trim();
         const fee = Number(toAscii(document.getElementById('ad-fee').value)) || 5000;
         if (!title || !body || card.length < 4) return toast('أكمل بيانات الإعلان والماستر', true);
         const ads = read(K.ads, []);
-        ads.unshift({ id:Date.now()+'', owner:me.name, phone:me.phone, title, body, cardLast4:card.slice(-4), fee, status:'pending' });
+        ads.unshift({ id:Date.now()+'', owner:me.name, phone:me.phone, title, body, cardLast4:card.slice(-4), ref, fee, status:'pending' });
         write(K.ads, ads);
-        document.getElementById('ad-title').value=''; document.getElementById('ad-body').value=''; document.getElementById('ad-card').value='';
+        document.getElementById('ad-title').value=''; document.getElementById('ad-body').value=''; document.getElementById('ad-card').value=''; document.getElementById('ad-ref').value='';
         playAlert('طلب إعلان جديد', title);
         toast('تم إرسال الإعلان للإدارة لتأكيد الماستر والنشر');
       };
@@ -355,22 +420,41 @@
       }
 
       function renderAdmin() {
+        const seats = read(K.seats, DEFAULT_SEATS);
         const ads = read(K.ads, []);
         const tps = read(K.topups, []);
         const users = read(K.users, []);
         const orders = read(K.orders, []);
-        document.getElementById('adm-ads').innerHTML = '<strong>طلبات الإعلانات (الماستر)</strong>' + (ads.map(a => `<div class="row"><span>${a.title} • ${a.fee} د.ع • ماستر *${a.cardLast4} (${a.status})</span>${a.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-adpub="${a.id}">موافقة ونشر</button><button class="sm" style="background:var(--err);color:#fff;" data-adrej="${a.id}">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-topups').innerHTML = '<strong>طلبات شحن الكباتن</strong>' + (tps.map(t => `<div class="row"><span>${t.phone} • ${t.amt} • *${t.cardLast4} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
+
+        document.getElementById('adm-seats').innerHTML = '<strong>إعدادات الكروة (نفر إلى 4 / سيارة كاملة)</strong>' +
+          seats.map(s => `<div class="row" style="margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-stog="${s.id}" ${s.enabled!==false?'checked':''}> ${s.label}</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input class="inp" style="width:92px;margin:0;padding:6px 8px;" type="number" data-spr="${s.id}" value="${s.price||0}">
+              <button class="sm" style="background:var(--primary);color:#000;" data-ssave="${s.id}">حفظ</button>
+            </div>
+          </div>`).join('');
+
+        document.getElementById('adm-ads').innerHTML = '<strong>طلبات الإعلانات (محفظة 6359362693)</strong>' + (ads.map(a => `<div class="row"><span>${a.title} • ${a.fee} د.ع • *${a.cardLast4}${a.ref?' • إيصال: '+a.ref:''} (${a.status})</span>${a.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-adpub="${a.id}">موافقة ونشر</button><button class="sm" style="background:var(--err);color:#fff;" data-adrej="${a.id}">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-topups').innerHTML = '<strong>طلبات شحن الكباتن (محفظة 6359362693)</strong>' + (tps.map(t => `<div class="row"><span>${t.phone} • ${t.amt} د.ع • *${t.cardLast4}${t.ref?' • إيصال: '+t.ref:''} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
         document.getElementById('adm-users').innerHTML = '<strong>المستخدمون</strong>' + (users.map(u => `<div class="row"><span>${u.name} (${u.phone}) • ${u.role} • ${u.balance||0}</span><div><button class="sm" style="background:var(--primary);color:#000;" data-prom="${u.phone}">تبديل كابتن</button><button class="sm" style="background:var(--ok);color:#fff;" data-addb="${u.phone}">+10k</button></div></div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (orders.map(o => `<div class="row"><span>${o.kind==='mail'?'بريد':'كروة'}: ${o.pickup} → ${o.drop} (${o.price})</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (orders.map(o => `<div class="row"><span>${o.kind==='mail'?'بريد':(o.seatLabel||'كروة')}: ${o.pickup} → ${o.drop} (${o.price})</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
       }
 
       document.getElementById('admin').onclick = (e) => {
+        const ssave = e.target.closest('[data-ssave]')?.dataset.ssave;
         const adPub = e.target.closest('[data-adpub]')?.dataset.adpub;
         const adRej = e.target.closest('[data-adrej]')?.dataset.adrej;
         const tp = e.target.closest('[data-tp]');
         const prom = e.target.closest('[data-prom]')?.dataset.prom;
         const addb = e.target.closest('[data-addb]')?.dataset.addb;
+        if (ssave) {
+          const seats = read(K.seats, DEFAULT_SEATS);
+          const item = seats.find(s => s.id === ssave);
+          const pr = document.querySelector(`[data-spr="${ssave}"]`);
+          const cb = document.querySelector(`[data-stog="${ssave}"]`);
+          if (item) { item.price = Number(toAscii(pr.value)) || 0; item.enabled = !!cb.checked; write(K.seats, seats); renderSeats(); toast('تم حفظ خيار الكروة'); }
+        }
         if (adPub || adRej) {
           const ads = read(K.ads, []);
           const item = ads.find(x => x.id === (adPub || adRej));
