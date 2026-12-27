@@ -1,0 +1,26 @@
+{
+  "name": "وصلني زمار - كراوي داخل وخارج",
+  "short_name": "وصلني زمار",
+  "description": "تطبيق طلب سيارات الأجرة والكراوي داخل ناحية زمار وإلى الموصل",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#FACC15",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
