@@ -72,4 +72,641 @@
     .pay-opt { background:#0F172A; border:1px solid var(--bd); color:#fff; border-radius:12px; padding:9px; font-size:.82rem; font-weight:800; cursor:pointer; text-align:center; }
     .pay-opt.active { border-color:var(--accent); background:rgba(37,99,235,.18); }
 
-    .searching-box { display:none; background:#0F172A; border:1px solid rgba(250,204,21,.6); border-radius:16px; padding:14px; margin-bottom:
+    .searching-box { display:none; background:#0F172A; border:1px solid rgba(250,204,21,.6); border-radius:16px; padding:14px; margin-bottom:12px; }
+    .bar-track { height:6px; background:#1F2937; border-radius:999px; overflow:hidden; margin:10px 0; }
+    .bar-fill { width:45%; height:100%; background:var(--primary); border-radius:999px; animation:slideBar 1.4s infinite ease-in-out; }
+    @keyframes slideBar { 0%{transform:translateX(140%)} 100%{transform:translateX(-160%)} }
+
+    .panel { display:none; flex:1; padding:14px; overflow:auto; }
+    .box { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:13px; margin-bottom:12px; }
+    .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.35); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .sm { border:none; border-radius:9px; padding:7px 11px; font-weight:800; font-size:.79rem; cursor:pointer; text-decoration:none; display:inline-block; }
+    .muted { color:var(--muted); font-size:.84rem; }
+    .badge { padding:3px 9px; border-radius:999px; font-size:.72rem; font-weight:800; background:#1F2937; color:var(--primary); }
+    .pay-box { background:#0F172A; border:1px solid rgba(250,204,21,.55); border-radius:12px; padding:12px; margin-bottom:10px; }
+
+    .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; z-index:700; background:#090D16; border-top:1px solid var(--bd); padding:6px 4px; gap:4px; }
+    .nav-btn { flex:1; background:transparent; color:var(--muted); border:none; border-radius:11px; padding:6px 4px; font-size:.72rem; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .nav-btn.active { background:rgba(250,204,21,.15); color:var(--primary); }
+
+    #toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); background:var(--ok); color:#fff; padding:10px 16px; border-radius:12px; font-weight:800; display:none; z-index:9999; max-width:94vw; text-align:center; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>🚕 وصلني زمار</strong><span class="ver-pill">v14</span></div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="who" style="font-size:.76rem;font-weight:800;"></span>
+      <button type="button" class="hdr-btn" id="btn-sound">🔔</button>
+    </div>
+  </header>
+
+  <div id="diag-bar">
+    <span id="conn-status">جاري فحص الاتصال...</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-check-conn">فحص</button>
+      <button type="button" class="sm" style="background:#B45309;color:#fff;" id="btn-force-update">تحديث v14</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="auth">
+    <div class="card">
+      <h1>وصلني زمار</h1>
+      <div class="sub">تكسي، دليفري، وتتبع مباشر في زمار</div>
+      <div id="err-box"></div>
+      <input class="inp" id="auth-name" placeholder="الاسم الكامل (عند إنشاء حساب)" />
+      <input class="inp" id="auth-phone" placeholder="رقم الهاتف (مثال 07878690236)" />
+      <input class="inp" id="auth-pass" type="password" placeholder="كلمة المرور" />
+      <button type="button" class="btn" id="btn-login">دخول</button>
+      <button type="button" class="btn2" id="btn-reg">إنشاء حساب جديد</button>
+    </div>
+  </div>
+
+  <div id="home">
+    <div class="map-stage">
+      <div id="map"></div>
+      <div class="map-top-pills">
+        <button type="button" class="pill-btn active" id="mode-pickup">📍 الانطلاق</button>
+        <button type="button" class="pill-btn" id="mode-drop">🏁 الوجهة</button>
+        <button type="button" class="pill-btn" id="btn-confirm-pin">✓ تأكيد الدبوس</button>
+      </div>
+      <div class="center-pin">
+        <div class="pin-bubble" id="pin-label">اسحب الخريطة لتحديد الانطلاق</div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="map-fab-col">
+        <button type="button" class="map-fab" id="btn-my-gps" title="موقعي الحالي">🛰️</button>
+        <button type="button" class="map-fab" id="btn-clear-route" title="مسح المسار">🗑️</button>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="handle"></div>
+
+      <div class="searching-box" id="searching-box">
+        <div class="row" style="margin-bottom:2px;">
+          <strong style="color:var(--primary);">جار البحث عن كابتن...</strong>
+          <span class="badge" id="active-trip-status">رحلة نشطة</span>
+        </div>
+        <div class="muted" id="active-trip-desc">سيصلك إشعار فور قبول الكابتن لطلبك</div>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+        <div class="row" style="margin-bottom:0;">
+          <a class="sm" style="background:#1D4ED8;color:#fff;" id="active-gmaps-link" href="#" target="_blank" rel="noopener">Google Maps</a>
+          <button type="button" class="sm" style="background:var(--err);color:#fff;" id="btn-cancel-trip">إلغاء الطلب</button>
+        </div>
+      </div>
+
+      <div class="seg">
+        <button type="button" class="active" id="kind-taxi">🚖 تكسي</button>
+        <button type="button" id="kind-delivery">📦 دليفري</button>
+      </div>
+      <div class="seats" id="seats"></div>
+
+      <div class="route-card">
+        <div class="route-row">
+          <span class="dot-g"></span>
+          <input class="route-inp" id="pickup" placeholder="نقطة الانطلاق (أو اضغط تأكيد الدبوس)" />
+        </div>
+        <div class="route-row" style="margin-bottom:0;">
+          <span class="dot-r"></span>
+          <input class="route-inp" id="drop" placeholder="الوجهة (أو إحداثيات / رابط)" />
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="kpi"><div class="v" id="route-km">-- كم</div><div class="l">المسافة</div></div>
+        <div class="kpi"><div class="v" id="route-eta">-- د</div><div class="l">الوقت</div></div>
+        <div class="kpi"><div class="v" id="route-fare">--</div><div class="l">التقدير</div></div>
+      </div>
+
+      <div class="pay-seg">
+        <button type="button" class="pay-opt active" id="pay-cash">💵 نقداً للكابتن</button>
+        <button type="button" class="pay-opt" id="pay-wallet">💳 المحفظة (<span id="home-bal">0</span>)</button>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <input class="inp" id="price" type="number" placeholder="الأجرة بالدينار" style="margin-bottom:0;flex:1;" />
+        <a class="sm" style="background:#1E293B;color:#93C5FD;border:1px solid #334155;padding:10px 12px;" id="gmaps-route-link" href="#" target="_blank" rel="noopener">Google Maps</a>
+      </div>
+
+      <button type="button" class="btn-blue" id="btn-order">اطلب الآن</button>
+    </div>
+  </div>
+
+  <div class="panel" id="trips">
+    <div class="box">
+      <div class="row"><strong>رحلاتي والتتبع المباشر</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-refresh-orders">تحديث</button></div>
+      <div id="my-orders" class="muted">لا توجد رحلات بعد.</div>
+    </div>
+  </div>
+
+  <div class="panel" id="ads">
+    <div class="box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">نشر إعلان جديد</h3>
+      <input class="inp" id="ad-owner" placeholder="اسم المحل أو النشاط" />
+      <input class="inp" id="ad-phone" placeholder="رقم للتواصل" />
+      <input class="inp" id="ad-title" placeholder="عنوان الإعلان" />
+      <textarea class="txt" id="ad-body" rows="3" placeholder="تفاصيل العرض أو الإعلان"></textarea>
+      <div class="row">
+        <select class="sel" id="ad-days" style="flex:1;margin-bottom:0;">
+          <option value="1">يوم واحد (2,000 د.ع)</option>
+          <option value="3">3 أيام (5,000 د.ع)</option>
+          <option value="7">7 أيام (10,000 د.ع)</option>
+        </select>
+        <input class="inp" id="ad-card" placeholder="آخر 4 أرقام" style="width:130px;margin-bottom:0;" />
+      </div>
+      <input class="inp" id="ad-ref" placeholder="رقم الإيصال / التحويل" style="margin-top:10px;" />
+      <button type="button" class="btn" id="btn-ad">إرسال طلب الإعلان</button>
+    </div>
+    <div id="ads-list"></div>
+  </div>
+
+  <div class="panel" id="captain">
+    <div class="box">
+      <div class="row"><strong>رصيد المحفظة:</strong><strong id="cap-bal" style="color:var(--primary);font-size:1.15rem;">0 د.ع</strong></div>
+      <div class="row" style="margin-bottom:10px;">
+        <span class="badge" id="gps-badge">📡 التتبع متوقف</span>
+        <button type="button" class="sm" style="background:var(--ok);color:#fff;" id="btn-toggle-gps">تشغيل التتبع الحي</button>
+      </div>
+      <div class="pay-box">
+        <div class="muted" style="margin-bottom:6px;">حوّل مبلغ الشحن إلى محفظة ماستر:</div>
+        <div class="row" style="margin-bottom:0;">
+          <strong style="font-size:1.1rem;letter-spacing:1px;">6359362693</strong>
+          <button type="button" class="sm" style="background:var(--primary);color:#000;" id="btn-copy">نسخ</button>
+        </div>
+      </div>
+      <input class="inp" id="top-card" placeholder="رقم البطاقة أو المحفظة المحوّل منها" />
+      <input class="inp" id="top-ref" placeholder="رقم العملية / الإيصال" />
+      <input class="inp" id="top-amt" type="number" value="10000" placeholder="المبلغ بالدينار" />
+      <button type="button" class="btn" id="btn-topup">إرسال طلب شحن</button>
+    </div>
+
+    <div class="box">
+      <div class="row"><strong>رحلتي النشطة</strong></div>
+      <div id="cap-active-order" class="muted">لا توجد رحلة نشطة حالياً.</div>
+    </div>
+
+    <div class="box">
+      <div class="row"><strong>الطلبات المتاحة</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-cap-refresh">تحديث</button></div>
+      <div id="cap-orders"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="admin">
+    <div class="box">
+      <div class="row"><h3 style="color:var(--primary);margin:0;">المقاعد</h3><button type="button" class="sm" style="background:var(--primary);color:#000;" id="btn-seed-seats">تعبئة المقاعد</button></div>
+      <div class="muted">يُستخدم لملء جدول <code>wz_seats</code> إذا كان فارغاً.</div>
+    </div>
+    <div class="box"><h3 style="color:var(--primary);margin-bottom:8px;">طلبات شحن المحافظ</h3><div id="adm-topups"></div></div>
+    <div class="box"><h3 style="color:var(--primary);margin-bottom:8px;">طلبات الإعلانات</h3><div id="adm-ads"></div></div>
+    <div class="box"><h3 style="color:var(--primary);margin-bottom:8px;">المستخدمون والأرصدة</h3><div id="adm-users"></div></div>
+  </div>
+
+  <div class="panel" id="account">
+    <div class="box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">حسابي</h3>
+      <div id="acc-info" class="muted" style="margin-bottom:12px;"></div>
+      <a class="btn2" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;" href="./privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+      <button type="button" class="btn2" style="background:rgba(239,68,68,.18);border-color:var(--err);color:#FECACA;" id="btn-logout">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button type="button" class="nav-btn active" data-t="home">🏠<span>الرئيسية</span></button>
+    <button type="button" class="nav-btn" data-t="trips">🧾<span>رحلاتي</span></button>
+    <button type="button" class="nav-btn" data-t="ads">📢<span>الإعلانات</span></button>
+    <button type="button" class="nav-btn" data-t="captain" id="nav-cap" style="display:none;">🚕<span>الكابتن</span></button>
+    <button type="button" class="nav-btn" data-t="admin" id="nav-adm" style="display:none;">🛡️<span>الإدارة</span></button>
+    <button type="button" class="nav-btn" data-t="account">👤<span>حسابي</span></button>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const ADMIN_WALLET = '6359362693';
+    const COMMISSION = 1000;
+
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+      : null;
+
+    const DEFAULT_SEATS = [
+      { id:'1', label:'نفر واحد', price:5000 },
+      { id:'2', label:'نفر 2', price:10000 },
+      { id:'3', label:'أنفار 3', price:15000 },
+      { id:'4', label:'أنفار 4', price:20000 },
+      { id:'full', label:'سيارة كاملة', price:20000 }
+    ];
+
+    let state = {
+      me: null, kind: 'taxi', payMethod: 'cash',
+      seat: DEFAULT_SEATS[4], seats: [...DEFAULT_SEATS],
+      orders: [], ads: [], topups: [], users: [], locations: {},
+      sound: true, pickMode: 'pickup', pickupCoords: null, dropCoords: null,
+      activeOrderId: null, watchId: null, tracking: false
+    };
+
+    let map, pickMarker, dropMarker, driverMarker, routeLine, rtChannel;
+    const $ = id => document.getElementById(id);
+    const fmt = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
+    const uid = () => 'wz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const formatErr = err => !err ? 'خطأ غير معروف' : [err.code, err.message, err.details, err.hint].filter(Boolean).join(' | ');
+
+    function toast(msg, isErr = false) {
+      const el = $('toast');
+      el.textContent = msg; el.style.background = isErr ? 'var(--err)' : 'var(--ok)'; el.style.display = 'block';
+      clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+    function showAuthErr(msg) { $('err-box').textContent = msg; $('err-box').style.display = msg ? 'block' : 'none'; }
+
+    function playBeep() {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.08;
+        o.connect(g); g.connect(ctx.destination); o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 180);
+      } catch (_) {}
+    }
+
+    function parseCoords(text) {
+      if (!text) return null;
+      const m = String(text).match(/(-?\d{1,2}\.\d+)\s*[,/\s@]+\s*(-?\d{1,3}\.\d+)/);
+      if (!m) return null;
+      const lat = Number(m[1]), lng = Number(m[2]);
+      return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? { lat, lng } : null;
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+    }
+
+    function buildGmapsUrl(origin, dest, waypoint) {
+      const p = new URLSearchParams({ api: '1', travelmode: 'driving' });
+      if (origin) p.set('origin', `${origin.lat},${origin.lng}`);
+      if (dest) p.set('destination', `${dest.lat},${dest.lng}`);
+      if (waypoint) p.set('waypoints', `${waypoint.lat},${waypoint.lng}`);
+      return `https://www.google.com/maps/dir/?${p.toString()}`;
+    }
+
+    async function computeRouteMetrics() {
+      const p = state.pickupCoords || parseCoords($('pickup').value);
+      const d = state.dropCoords || parseCoords($('drop').value);
+      $('gmaps-route-link').href = buildGmapsUrl(p, d, null);
+      if (!p || !d) { $('route-km').textContent = '-- كم'; $('route-eta').textContent = '-- د'; $('route-fare').textContent = '--'; return; }
+      let km = haversineKm(p, d) * 1.25, mins = Math.max(2, Math.round((km / 45) * 60)), coords = [[p.lat, p.lng], [d.lat, d.lng]];
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const j = await res.json(), rt = j.routes && j.routes[0];
+          if (rt) { km = rt.distance / 1000; mins = Math.max(1, Math.round(rt.duration / 60)); coords = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]); }
+        }
+      } catch (_) {}
+      const suggested = Math.max(1500, Math.round((1500 + km * 600) / 500) * 500);
+      $('route-km').textContent = `${km.toFixed(1)} كم`;
+      $('route-eta').textContent = `${mins} د`;
+      $('route-fare').textContent = fmt(suggested);
+      if (map) {
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline(coords, { color: '#2563EB', weight: 4 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [26, 26] });
+      }
+    }
+
+    function setPoint(type, latlng, labelText) {
+      initMap();
+      if (type === 'pickup') {
+        state.pickupCoords = latlng;
+        $('pickup').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        if (pickMarker) pickMarker.setLatLng([latlng.lat, latlng.lng]);
+        else pickMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#10B981', fillOpacity: 1 }).addTo(map).bindPopup('الانطلاق');
+      } else {
+        state.dropCoords = latlng;
+        $('drop').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        if (dropMarker) dropMarker.setLatLng([latlng.lat, latlng.lng]);
+        else dropMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#EF4444', fillOpacity: 1 }).addTo(map).bindPopup('الوجهة');
+      }
+      computeRouteMetrics();
+    }
+
+    function updateDriverMarker(loc) {
+      if (!map || !loc) return;
+      const pos = [loc.lat, loc.lng];
+      if (!driverMarker) driverMarker = L.circleMarker(pos, { radius: 10, color: '#000', weight: 2, fillColor: '#FACC15', fillOpacity: 1 }).addTo(map).bindPopup('الكابتن');
+      else driverMarker.setLatLng(pos);
+    }
+    function clearDriverMarker() { if (map && driverMarker) { map.removeLayer(driverMarker); driverMarker = null; } }
+
+    function initMap() {
+      if (map || !window.L) return;
+      map = L.map('map', { zoomControl: false }).setView([36.6565, 42.6072], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+      map.on('moveend', () => {
+        const c = map.getCenter();
+        $('pin-label').textContent = `${state.pickMode === 'pickup' ? 'الانطلاق' : 'الوجهة'}: ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+      });
+    }
+
+    async function checkConnection() {
+      const el = $('conn-status');
+      if (!sb) { el.textContent = '❌ SDK غير محمّل'; el.style.color = '#FCA5A5'; return false; }
+      const { data, error } = await sb.from('wz_seats').select('id').limit(5);
+      if (error) { el.textContent = `❌ ${formatErr(error)}`; el.style.color = '#FCA5A5'; return false; }
+      el.textContent = `✅ متصل (v14) • المقاعد: ${data ? data.length : 0}`;
+      el.style.color = '#6EE7B7'; return true;
+    }
+
+    function switchTab(t) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      $('home').style.display = t === 'home' ? 'flex' : 'none';
+      $('trips').style.display = t === 'trips' ? 'block' : 'none';
+      $('ads').style.display = t === 'ads' ? 'block' : 'none';
+      $('captain').style.display = t === 'captain' ? 'block' : 'none';
+      $('admin').style.display = t === 'admin' ? 'block' : 'none';
+      $('account').style.display = t === 'account' ? 'block' : 'none';
+      if (t === 'home') { initMap(); setTimeout(() => map && map.invalidateSize(), 120); }
+      renderAll();
+    }
+
+    async function loadCloud() {
+      if (!sb) return;
+      const [uRes, sRes, oRes, aRes, tRes, lRes] = await Promise.all([
+        sb.from('wz_users').select('*'),
+        sb.from('wz_seats').select('*'),
+        sb.from('wz_orders').select('*').order('created_at', { ascending: false }),
+        sb.from('wz_ads').select('*').order('created_at', { ascending: false }),
+        sb.from('wz_topups').select('*').order('created_at', { ascending: false }),
+        sb.from('wz_driver_locations').select('*')
+      ]);
+      if (uRes.data) state.users = uRes.data;
+      if (sRes.data && sRes.data.length) {
+        state.seats = sRes.data;
+        if (!state.seat || !state.seats.some(x => x.id === state.seat.id)) state.seat = state.seats[state.seats.length - 1];
+      }
+      if (oRes.data) state.orders = oRes.data;
+      if (aRes.data) state.ads = aRes.data;
+      if (tRes.data) state.topups = tRes.data;
+      if (lRes.data) { const m = {}; lRes.data.forEach(r => m[r.captain_phone] = r); state.locations = m; }
+      if (state.me) {
+        const fresh = state.users.find(x => x.phone === state.me.phone);
+        if (fresh) { state.me = fresh; localStorage.setItem('wz_me', JSON.stringify(fresh)); }
+      }
+      renderAll();
+    }
+
+    function subscribeRealtime() {
+      if (!sb || rtChannel) return;
+      rtChannel = sb.channel('wz-live-v14')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_orders' }, p => {
+          if (p.eventType === 'INSERT' && p.new?.status === 'pending') playBeep();
+          loadCloud();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_driver_locations' }, p => {
+          if (p.eventType === 'DELETE' && p.old?.captain_phone) { delete state.locations[p.old.captain_phone]; clearDriverMarker(); }
+          else if (p.new?.captain_phone) { state.locations[p.new.captain_phone] = p.new; updateDriverMarker(p.new); }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_users' }, loadCloud)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_ads' }, loadCloud)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_topups' }, loadCloud)
+        .subscribe();
+    }
+
+    function startDriverTracking(orderId = null) {
+      if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', true);
+      state.activeOrderId = orderId || state.activeOrderId;
+      if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
+      state.watchId = navigator.geolocation.watchPosition(async pos => {
+        const loc = { captain_phone: state.me.phone, order_id: state.activeOrderId, lat: pos.coords.latitude, lng: pos.coords.longitude, heading: pos.coords.heading || 0, speed: pos.coords.speed || 0, updated_at: new Date().toISOString() };
+        state.locations[state.me.phone] = loc; updateDriverMarker(loc);
+        if (sb && state.me) await sb.from('wz_driver_locations').upsert(loc, { onConflict: 'captain_phone' });
+      }, err => toast('GPS: ' + err.message, true), { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
+      state.tracking = true; $('gps-badge').textContent = '🟢 التتبع مباشر'; $('btn-toggle-gps').textContent = 'إيقاف التتبع';
+    }
+
+    async function stopDriverTracking(removeRemote = false) {
+      if (state.watchId !== null) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+      state.tracking = false; $('gps-badge').textContent = '📡 التتبع متوقف'; $('btn-toggle-gps').textContent = 'تشغيل التتبع الحي';
+      if (removeRemote && sb && state.me) {
+        delete state.locations[state.me.phone]; clearDriverMarker();
+        try { await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone); } catch (_) {}
+      }
+    }
+
+    async function completeOrder(orderId) {
+      const { error } = await sb.from('wz_orders').update({ status: 'completed' }).eq('id', orderId).eq('captain', state.me.phone);
+      if (error) return toast(formatErr(error), true);
+      if (state.activeOrderId === orderId) state.activeOrderId = null;
+      await stopDriverTracking(true); toast('تم إتمام الرحلة'); await loadCloud();
+    }
+
+    async function cancelOrder(orderId) {
+      const { error } = await sb.from('wz_orders').update({ status: 'cancelled' }).eq('id', orderId).eq('phone', state.me.phone);
+      if (error) return toast(formatErr(error), true);
+      toast('تم إلغاء الطلب'); await loadCloud();
+    }
+
+    function trackOrderOnMap(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      switchTab('home');
+      const p = parseCoords(o.pickup), d = parseCoords(o.drop_loc);
+      if (p) setPoint('pickup', p, o.pickup);
+      if (d) setPoint('drop', d, o.drop_loc);
+      const loc = o.status === 'accepted' && o.captain && state.locations[o.captain];
+      if (loc) { updateDriverMarker(loc); map && map.setView([loc.lat, loc.lng], 15); }
+      else clearDriverMarker();
+    }
+
+    function renderSeats() {
+      const wrap = $('seats'); wrap.innerHTML = '';
+      state.seats.forEach(s => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'seat' + (state.seat?.id === s.id ? ' active' : '');
+        b.innerHTML = `${s.label}<br><span style="color:var(--primary)">${fmt(s.price)}</span>`;
+        b.onclick = () => { state.seat = s; $('price').value = s.price; renderSeats(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderAll() {
+      renderSeats();
+      if (!state.me) return;
+      const isCapOrAdm = state.me.role === 'captain' || state.me.role === 'admin';
+      $('nav-cap').style.display = isCapOrAdm ? 'flex' : 'none';
+      $('nav-adm').style.display = state.me.role === 'admin' ? 'flex' : 'none';
+      $('who').textContent = state.me.name || state.me.phone;
+      $('cap-bal').textContent = fmt(state.me.balance);
+      $('home-bal').textContent = Number(state.me.balance || 0).toLocaleString('en-US');
+      $('acc-info').innerHTML = `الاسم: <strong>${state.me.name || '-'}</strong><br>الهاتف: <strong>${state.me.phone}</strong><br>الدور: <strong>${state.me.role}</strong><br>الرصيد: <strong>${fmt(state.me.balance)}</strong>`;
+
+      const openTrip = state.orders.find(o => o.phone === state.me.phone && (o.status === 'pending' || o.status === 'accepted'));
+      if (openTrip) {
+        $('searching-box').style.display = 'block';
+        $('active-trip-status').textContent = openTrip.status === 'accepted' ? 'الكابتن في الطريق' : 'رحلة نشطة';
+        $('active-trip-desc').textContent = `${openTrip.pickup} ← ${openTrip.drop_loc} • ${fmt(openTrip.price)}`;
+        $('active-gmaps-link').href = buildGmapsUrl(parseCoords(openTrip.pickup), parseCoords(openTrip.drop_loc), openTrip.captain ? state.locations[openTrip.captain] : null);
+        $('btn-cancel-trip').onclick = () => cancelOrder(openTrip.id);
+      } else $('searching-box').style.display = 'none';
+
+      const mine = state.orders.filter(o => o.phone === state.me.phone);
+      $('my-orders').innerHTML = mine.length ? mine.map(o => {
+        const gUrl = buildGmapsUrl(parseCoords(o.pickup), parseCoords(o.drop_loc), o.status === 'accepted' && o.captain ? state.locations[o.captain] : null);
+        return `<div class="ad-card"><div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span class="badge">${o.status}</span></div><div class="muted" style="margin-bottom:8px;">${o.pickup} ← ${o.drop_loc}</div><div class="row" style="margin-bottom:0;"><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${o.id}')">تتبع</button><a class="sm" style="background:var(--accent);color:#fff;" href="${gUrl}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
+      }).join('') : 'لا توجد رحلات بعد.';
+
+      const myActive = state.orders.find(o => o.captain === state.me.phone && o.status === 'accepted');
+      if (myActive) {
+        state.activeOrderId = myActive.id;
+        const navUrl = buildGmapsUrl(state.locations[state.me.phone] || parseCoords(myActive.pickup), parseCoords(myActive.drop_loc), parseCoords(myActive.pickup));
+        $('cap-active-order').innerHTML = `<div class="ad-card" style="margin-bottom:0;"><div class="row"><strong>${myActive.name || myActive.phone} – ${fmt(myActive.price)}</strong><span class="badge">نشطة</span></div><div class="muted" style="margin-bottom:8px;">${myActive.pickup} ← ${myActive.drop_loc}</div><div class="row" style="margin-bottom:0;"><a class="sm" style="background:var(--accent);color:#fff;" href="${navUrl}" target="_blank" rel="noopener">توجيه</a><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="trackOrderOnMap('${myActive.id}')">الخريطة</button><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="completeOrder('${myActive.id}')">إتمام الرحلة</button></div></div>`;
+      } else $('cap-active-order').innerHTML = '<div class="muted">لا توجد رحلة نشطة حالياً.</div>';
+
+      const pending = state.orders.filter(o => o.status === 'pending');
+      $('cap-orders').innerHTML = pending.length ? pending.map(o => {
+        const navUrl = buildGmapsUrl(null, parseCoords(o.drop_loc), parseCoords(o.pickup));
+        return `<div class="ad-card"><div class="row"><strong>${o.seat_label || o.kind} – ${fmt(o.price)}</strong><span>${o.phone}</span></div><div class="muted" style="margin-bottom:8px;">${o.pickup} ← ${o.drop_loc}</div><div class="row" style="margin-bottom:0;"><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="acceptOrder('${o.id}')">موافقة (-${COMMISSION})</button><a class="sm" style="background:var(--accent);color:#fff;" href="${navUrl}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
+      }).join('') : '<div class="muted">لا توجد طلبات متاحة.</div>';
+
+      const activeAds = state.ads.filter(a => a.status === 'approved');
+      $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `<div class="ad-card"><div class="row"><strong style="color:var(--primary);">${a.title}</strong><span class="muted">${a.owner}</span></div><div style="margin-bottom:6px;">${a.body}</div><div class="muted">تواصل: ${a.phone}</div></div>`).join('') : '<div class="muted">لا توجد إعلانات فعالة.</div>';
+
+      if (state.me.role === 'admin') {
+        const pTops = state.topups.filter(t => t.status === 'pending');
+        $('adm-topups').innerHTML = pTops.length ? pTops.map(t => `<div class="ad-card"><div class="row"><strong>${t.phone} – ${fmt(t.amount)}</strong><span>${t.ref || '-'}</span></div><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveTopup('${t.id}','${t.phone}',${t.amount})">اعتماد</button><button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectTopup('${t.id}')">رفض</button></div>`).join('') : '<div class="muted">لا توجد طلبات.</div>';
+        const pAds = state.ads.filter(a => a.status === 'pending');
+        $('adm-ads').innerHTML = pAds.length ? pAds.map(a => `<div class="ad-card"><div class="row"><strong>${a.title}</strong><span>${fmt(a.fee)}</span></div><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveAd('${a.id}')">نشر</button><button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectAd('${a.id}')">رفض</button></div>`).join('') : '<div class="muted">لا توجد إعلانات.</div>';
+        $('adm-users').innerHTML = state.users.map(u => `<div class="row" style="border-bottom:1px solid var(--bd);padding:6px 0;"><div><strong>${u.name || u.phone}</strong> <span class="muted">(${u.role})</span></div><div><strong style="color:var(--primary);margin-left:8px;">${fmt(u.balance)}</strong><button type="button" class="sm" style="background:var(--primary);color:#000;" onclick="addBalance('${u.phone}',10000)">+10,000</button></div></div>`).join('');
+      }
+    }
+
+    async function acceptOrder(id) {
+      const { data, error } = await sb.rpc('accept_order', { p_order_id: id, p_captain_phone: state.me.phone });
+      if (error) return toast(formatErr(error), true);
+      if (data === 'NO_BALANCE') return toast('رصيد المحفظة غير كافٍ', true);
+      if (data === 'ALREADY_TAKEN') { toast('تم قبول الطلب مسبقاً', true); return loadCloud(); }
+      state.activeOrderId = id; startDriverTracking(id); toast('تم قبول الطلب وبدء التتبع'); await loadCloud();
+    }
+    async function approveTopup(id, phone, amount) {
+      const t = state.users.find(u => u.phone === phone);
+      await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + Number(amount || 0) }).eq('phone', phone);
+      await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id); toast('تم الشحن'); loadCloud();
+    }
+    async function rejectTopup(id) { await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id); loadCloud(); }
+    async function approveAd(id) { await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id); loadCloud(); }
+    async function rejectAd(id) { await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id); loadCloud(); }
+    async function addBalance(phone, delta) {
+      const t = state.users.find(u => u.phone === phone);
+      await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + delta }).eq('phone', phone); loadCloud();
+    }
+
+    $('btn-seed-seats').onclick = async () => {
+      const { error } = await sb.from('wz_seats').upsert(DEFAULT_SEATS, { onConflict: 'id' });
+      if (error) return toast(formatErr(error), true);
+      toast('تمت تعبئة المقاعد'); await checkConnection(); await loadCloud();
+    };
+    $('btn-force-update').onclick = async () => {
+      try {
+        if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+        if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
+      } catch (_) {}
+      const u = new URL(location.href); u.searchParams.set('v', '14_' + Date.now()); location.replace(u.toString());
+    };
+
+    $('btn-login').onclick = async () => {
+      showAuthErr('');
+      const phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
+      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
+      const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
+      if (error) return showAuthErr(formatErr(error));
+      if (!data) return showAuthErr('الحساب غير موجود');
+      if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
+      state.me = data; localStorage.setItem('wz_me', JSON.stringify(data));
+      $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
+      subscribeRealtime(); await loadCloud(); switchTab('home');
+    };
+    $('btn-reg').onclick = async () => {
+      showAuthErr('');
+      const name = $('auth-name').value.trim() || 'مستخدم', phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
+      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
+      const role = phone === '07878690236' ? 'admin' : 'customer';
+      const payload = { phone, name, pass, role, balance: role === 'admin' ? 10000 : 0, active: true };
+      const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
+      if (error) return showAuthErr(formatErr(error));
+      state.me = payload; localStorage.setItem('wz_me', JSON.stringify(payload));
+      $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
+      subscribeRealtime(); await loadCloud(); switchTab('home');
+    };
+    $('btn-logout').onclick = async () => {
+      await stopDriverTracking(false); localStorage.removeItem('wz_me'); state.me = null;
+      $('bottom-nav').style.display = 'none'; ['home','trips','ads','captain','admin','account'].forEach(id => $(id).style.display = 'none');
+      $('auth').style.display = 'flex'; $('who').textContent = '';
+    };
+
+    $('btn-sound').onclick = () => { state.sound = !state.sound; $('btn-sound').textContent = state.sound ? '🔔' : '🔕'; };
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.t));
+    $('mode-pickup').onclick = () => { state.pickMode = 'pickup'; $('mode-pickup').classList.add('active'); $('mode-drop').classList.remove('active'); };
+    $('mode-drop').onclick = () => { state.pickMode = 'drop'; $('mode-drop').classList.add('active'); $('mode-pickup').classList.remove('active'); };
+    $('btn-confirm-pin').onclick = () => { if (!map) return; const c = map.getCenter(); setPoint(state.pickMode, { lat: c.lat, lng: c.lng }); toast('تم تأكيد الموقع'); };
+    $('btn-my-gps').onclick = () => {
+      navigator.geolocation?.getCurrentPosition(pos => { const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude }; map?.setView([pt.lat, pt.lng], 15); setPoint(state.pickMode, pt); }, e => toast(e.message, true));
+    };
+    $('btn-clear-route').onclick = () => { state.pickupCoords = null; state.dropCoords = null; $('pickup').value = ''; $('drop').value = ''; [pickMarker, dropMarker, routeLine].forEach(l => l && map?.removeLayer(l)); pickMarker = dropMarker = routeLine = null; computeRouteMetrics(); };
+    $('pickup').onchange = () => { state.pickupCoords = parseCoords($('pickup').value); computeRouteMetrics(); };
+    $('drop').onchange = () => { state.dropCoords = parseCoords($('drop').value); computeRouteMetrics(); };
+    $('pay-cash').onclick = () => { state.payMethod = 'cash'; $('pay-cash').classList.add('active'); $('pay-wallet').classList.remove('active'); };
+    $('pay-wallet').onclick = () => { state.payMethod = 'wallet'; $('pay-wallet').classList.add('active'); $('pay-cash').classList.remove('active'); };
+    $('btn-toggle-gps').onclick = () => state.tracking ? stopDriverTracking(false) : startDriverTracking(state.activeOrderId);
+    $('kind-taxi').onclick = () => { state.kind = 'taxi'; $('kind-taxi').classList.add('active'); $('kind-delivery').classList.remove('active'); };
+    $('kind-delivery').onclick = () => { state.kind = 'delivery'; $('kind-delivery').classList.add('active'); $('kind-taxi').classList.remove('active'); };
+
+    $('btn-order').onclick = async () => {
+      if (!state.me || !sb) return toast('سجّل الدخول أولاً', true);
+      const pickup = $('pickup').value.trim(), drop = $('drop').value.trim();
+      const price = Number($('price').value || state.seat?.price || 0);
+      if (!pickup || !drop) return toast('حدد الانطلاق والوجهة', true);
+      const { error } = await sb.from('wz_orders').insert({
+        id: uid(), kind: state.kind, seat_label: state.kind === 'delivery' ? 'توصيل دليفري' : (state.seat?.label || 'سيارة كاملة'),
+        name: state.me.name || state.me.phone, phone: state.me.phone, pickup, drop_loc: drop, price, status: 'pending', captain: null
+      });
+      if (error) return toast(formatErr(error), true);
+      toast('تم نشر الطلب'); await loadCloud();
+    };
+    $('btn-topup').onclick = async () => {
+      const amount = Number($('top-amt').value || 0);
+      if (amount <= 0) return toast('أدخل مبلغاً صحيحاً', true);
+      await sb.from('wz_topups').insert({ id: uid(), phone: state.me.phone, card_last4: $('top-card').value.trim().slice(-4), ref: $('top-ref').value.trim(), amount, status: 'pending' });
+      $('top-card').value = ''; $('top-ref').value = ''; toast('تم إرسال طلب الشحن'); loadCloud();
+    };
+    $('btn-ad').onclick = async () => {
+      const title = $('ad-title').value.trim(), body = $('ad-body').value.trim(), days = Number($('ad-days').value || 1);
+      if (!title || !body) return toast('أدخل العنوان والتفاصيل', true);
+      await sb.from('wz_ads').insert({ id: uid(), owner: $('ad-owner').value.trim() || state.me.name, phone: $('ad-phone').value.trim() || state.me.phone, title, body, days, expires_at: null, card_last4: $('ad-card').value.trim().slice(-4), ref: $('ad-ref').value.trim(), fee: days === 7 ? 10000 : days === 3 ? 5000 : 2000, status: 'pending' });
+      $('ad-title').value = ''; $('ad-body').value = ''; toast('تم إرسال الإعلان'); loadCloud();
+    };
+    $('btn-copy').onclick = async () => { try { await navigator.clipboard.writeText(ADMIN_WALLET); toast('تم نسخ الرقم'); } catch (_) { toast(ADMIN_WALLET); } };
+    $('btn-check-conn').onclick = checkConnection;
+    $('btn-refresh-orders').onclick = loadCloud;
+    $('btn-cap-refresh').onclick = loadCloud;
+
+    (async () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
+      }
+      renderSeats(); $('price').value = state.seat.price; await checkConnection();
+      const saved = localStorage.getItem('wz_me');
+      if (saved) {
+        try {
+          state.me = JSON.parse(saved); $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
+          subscribeRealtime(); await loadCloud(); switchTab('home');
+        } catch (_) { localStorage.removeItem('wz_me'); }
+      }
+    })();
+  </script>
+</body>
+</html>
