@@ -63,8 +63,8 @@
       <h1>أهلاً بك في وصلني زمار</h1>
       <div class="sub">سجّل دخولك أو أنشئ حساباً جديداً</div>
       <div id="err-box"></div>
-      <input id="inp-name" class="inp" placeholder="الاسم الكامل">
-      <input id="inp-phone" class="inp" type="tel" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
+      <input id="inp-name" class="inp" placeholder="الاسم الكامل" value="احمد المعماري">
+      <input id="inp-phone" class="inp" type="tel" placeholder="رقم الهاتف (07XXXXXXXXX)" value="07878690236" dir="ltr" style="text-align:right;">
       <input id="inp-pass" class="inp" type="password" placeholder="كلمة المرور">
       <button type="button" class="btn" id="btn-login">دخول</button>
       <button type="button" class="btn2" id="btn-signup">إنشاء حساب جديد</button>
@@ -112,7 +112,11 @@
   <script>
     (function () {
       const ADMINS = ['07878690236', '07500632717'];
-      const K = { users:'wz_u_v6', ses:'wz_s_v6', orders:'wz_o_v6', rides:'wz_r_v6', topups:'wz_t_v6' };
+      const ADMIN_PASS = '2532044';
+      const OWNER_NAME = 'احمد المعماري';
+      const OWNER_PHONE = '07878690236';
+
+      const K = { users:'wz_u_v7', ses:'wz_s_v7', orders:'wz_o_v7', rides:'wz_r_v7', topups:'wz_t_v7' };
       const DEF_RIDES = [
         { id:'1', name:'داخل زمار', price:3000 },
         { id:'2', name:'كروة نفر', price:5000 },
@@ -134,16 +138,41 @@
 
       function auth(isSignup) {
         showErr('');
-        const name = document.getElementById('inp-name').value.trim() || 'مستخدم';
+        const rawName = document.getElementById('inp-name').value.trim();
         const phone = phoneNorm(document.getElementById('inp-phone').value);
         const pass = document.getElementById('inp-pass').value.trim();
+
         if (phone.length < 10 || !pass) return showErr('أدخل رقم الهاتف وكلمة المرور');
+
+        const isOwner = phone === OWNER_PHONE;
+        const isAdminPhone = ADMINS.includes(phone);
+
+        if (isOwner) {
+          if (pass !== ADMIN_PASS) return showErr('الرمز غير صحيح، الرمز المطلوب هو 2532044');
+          const name = rawName || OWNER_NAME;
+          const users = read(K.users, []);
+          let u = users.find(x => x.phone === phone);
+          if (!u) {
+            u = { name, phone, pass: ADMIN_PASS, role: 'admin', balance: 0, active: true };
+            users.push(u);
+          } else {
+            u.name = name;
+            u.pass = ADMIN_PASS;
+            u.role = 'admin';
+            u.active = true;
+          }
+          write(K.users, users);
+          return login(u);
+        }
+
+        const name = rawName || 'مستخدم';
         const users = read(K.users, []);
         let u = users.find(x => x.phone === phone);
         if (isSignup && u) return showErr('الرقم مسجل مسبقاً');
         if (!u) {
-          u = { name, phone, pass, role: ADMINS.includes(phone) ? 'admin' : 'customer', balance: 0, active: true };
-          users.push(u); write(K.users, users);
+          u = { name, phone, pass, role: isAdminPhone ? 'admin' : 'customer', balance: 0, active: true };
+          users.push(u);
+          write(K.users, users);
         } else if (u.pass !== pass) {
           return showErr('كلمة المرور غير صحيحة');
         }
@@ -162,7 +191,7 @@
         document.getElementById('tab-adm').style.display = isAdm ? 'block' : 'none';
         document.getElementById('who').textContent = me.name + (isAdm ? ' • إدارة' : (me.role === 'captain' ? ' • كابتن' : ''));
         switchTab(isAdm ? 'admin' : (me.role === 'captain' ? 'captain' : 'customer'));
-        toast('أهلاً بك');
+        toast('أهلاً بك ' + me.name);
       }
 
       function switchTab(t) {
@@ -191,7 +220,15 @@
       function renderRides() {
         const rides = read(K.rides, DEF_RIDES);
         if (!rides.some(r => r.id === selRide.id)) selRide = rides[0] || DEF_RIDES[0];
-        document.getElementById('rides-wrap').innerHTML = rides.map(r => `<div class="ride ${r.id===selRide.id?'active':''}" data-rid="${r.id}"><div><strong>${r.name}</strong></div><div style="color:var(--primary);font-size:.8rem;">${Number(r.price).toLocaleString()} د.ع</div></div>`).join(''); document.getElementById('price-lbl').textContent = Number(selRide.price).toLocaleString() + ' د.ع'; }  function renderCustomerOrder() { const act = read(K.orders, []).find(o => o.phone === me.phone && o.status !== 'done' && o.status !== 'cancel'); document.getElementById('btn-order').style.display = act ? 'none' : 'block'; document.getElementById('active-order').style.display = act ? 'block' : 'none'; if (act) document.getElementById('active-txt').textContent = `${act.ride} → ${act.drop} (${act.status})`;
+        document.getElementById('rides-wrap').innerHTML = rides.map(r => `<div class="ride ${r.id===selRide.id?'active':''}" data-rid="${r.id}"><div><strong>${r.name}</strong></div><div style="color:var(--primary);font-size:.8rem;">${Number(r.price).toLocaleString()} د.ع</div></div>`).join('');
+        document.getElementById('price-lbl').textContent = Number(selRide.price).toLocaleString() + ' د.ع';
+      }
+
+      function renderCustomerOrder() {
+        const act = read(K.orders, []).find(o => o.phone === me.phone && o.status !== 'done' && o.status !== 'cancel');
+        document.getElementById('btn-order').style.display = act ? 'none' : 'block';
+        document.getElementById('active-order').style.display = act ? 'block' : 'none';
+        if (act) document.getElementById('active-txt').textContent = `${act.ride} → ${act.drop} (${act.status})`;
       }
 
       function renderCaptain() {
@@ -206,4 +243,71 @@
         const topups = read(K.topups, []);
         const users = read(K.users, []).filter(u => !ADMINS.includes(u.phone));
         const orders = read(K.orders, []);
-        document.getElementById('adm-rides').innerHTML = '<strong>الأسعار</strong>' + rides.map(r => `<div class="row"><span>${r.name} —${Number(r.price).toLocaleString()}</span><button class="
+        document.getElementById('adm-rides').innerHTML = '<strong>الأسعار</strong>' + rides.map(r => `<div class="row"><span>${r.name} — ${Number(r.price).toLocaleString()}</span><button class="sm" style="background:var(--err);color:#fff;" data-delr="${r.id}">حذف</button></div>`).join('');
+        document.getElementById('adm-topups').innerHTML = '<strong>طلبات الشحن</strong>' + (topups.map(t => `<div class="row"><span>${t.phone} • ${t.amt} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-users').innerHTML = '<strong>المستخدمون</strong>' + (users.map(u => `<div class="row"><span>${u.name} (${u.phone}) • ${u.role} • ${u.balance||0}</span><div><button class="sm" style="background:var(--primary);color:#000;" data-prom="${u.phone}">تبديل كابتن</button><button class="sm" style="background:var(--ok);color:#fff;" data-addb="${u.phone}">+10k</button></div></div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (orders.map(o => `<div class="row"><span>${o.name} → ${o.drop}</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
+      }
+
+      document.getElementById('btn-login').onclick = () => auth(false);
+      document.getElementById('btn-signup').onclick = () => auth(true);
+      document.getElementById('btn-logout').onclick = () => { try{localStorage.removeItem(K.ses);}catch(_){} location.reload(); };
+      document.getElementById('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.t); };
+      document.getElementById('rides-wrap').onclick = (e) => { const d = e.target.closest('.ride'); if (!d) return; selRide = read(K.rides, DEF_RIDES).find(r=>r.id===d.dataset.rid) || selRide; renderRides(); };
+      document.getElementById('btn-order').onclick = () => {
+        const drop = document.getElementById('inp-drop').value.trim() || 'وجهة محددة';
+        const orders = read(K.orders, []);
+        orders.unshift({ id:Date.now()+'', name:me.name, phone:me.phone, ride:selRide.name, price:selRide.price, drop, status:'pending' });
+        write(K.orders, orders); renderCustomerOrder(); toast('تم إرسال الطلب');
+      };
+      document.getElementById('btn-cancel').onclick = () => {
+        write(K.orders, read(K.orders, []).map(o => (o.phone===me.phone && o.status!=='done') ? {...o, status:'cancel'} : o));
+        renderCustomerOrder(); toast('تم الإلغاء', true);
+      };
+      document.getElementById('btn-topup').onclick = () => {
+        const card = phoneNorm(document.getElementById('inp-card').value);
+        const amt = Number(document.getElementById('inp-amt').value);
+        if (card.length < 12 || !amt) return toast('بيانات غير صحيحة', true);
+        const tps = read(K.topups, []); tps.unshift({ id:Date.now()+'', phone:me.phone, amt, status:'pending' });
+        write(K.topups, tps); document.getElementById('inp-card').value=''; toast('تم إرسال طلب الشحن');
+      };
+      document.getElementById('cap-orders').onclick = (e) => {
+        const id = e.target.closest('[data-acc]')?.dataset.acc; if (!id) return;
+        const users = read(K.users, []); const u = users.find(x=>x.phone===me.phone);
+        if ((u.balance||0) < 1000) return toast('الرصيد غير كافٍ', true);
+        u.balance -= 1000; write(K.users, users);
+        write(K.orders, read(K.orders, []).map(o => o.id===id ? {...o, status:'accepted'} : o));
+        renderCaptain(); toast('تم قبول الرحلة');
+      };
+      document.getElementById('btn-add-ride').onclick = () => {
+        const name = document.getElementById('r-name').value.trim(), price = Number(document.getElementById('r-price').value);
+        if (!name || !price) return toast('أدخل الاسم والسعر', true);
+        const r = read(K.rides, DEF_RIDES); r.push({ id:Date.now()+'', name, price }); write(K.rides, r);
+        document.getElementById('r-name').value=''; document.getElementById('r-price').value=''; renderAdmin(); toast('تمت الإضافة');
+      };
+      document.getElementById('admin').onclick = (e) => {
+        const delr = e.target.closest('[data-delr]')?.dataset.delr;
+        const tp = e.target.closest('[data-tp]');
+        const prom = e.target.closest('[data-prom]')?.dataset.prom;
+        const addb = e.target.closest('[data-addb]')?.dataset.addb;
+        if (delr) { write(K.rides, read(K.rides, DEF_RIDES).filter(r=>r.id!==delr)); renderAdmin(); }
+        if (tp) {
+          const tps = read(K.topups, []); const item = tps.find(x=>x.id===tp.dataset.tp);
+          item.status = tp.dataset.ok==='1' ? 'approved' : 'rejected'; write(K.topups, tps);
+          if (item.status==='approved') { const users = read(K.users, []); const u = users.find(x=>x.phone===item.phone); if (u){ u.balance=(u.balance||0)+Number(item.amt); write(K.users, users); } }
+          renderAdmin();
+        }
+        if (prom) { const users = read(K.users, []); const u = users.find(x=>x.phone===prom); u.role = u.role==='captain'?'customer':'captain'; if(u.role==='captain'&&!u.balance) u.balance=10000; write(K.users, users); renderAdmin(); }
+        if (addb) { const users = read(K.users, []); const u = users.find(x=>x.phone===addb); u.balance=(u.balance||0)+10000; write(K.users, users); renderAdmin(); }
+      };
+
+      const saved = read(K.ses, null);
+      if (saved && saved.phone) {
+        document.getElementById('inp-name').value = saved.name || OWNER_NAME;
+        document.getElementById('inp-phone').value = saved.phone;
+        login(saved);
+      }
+    })();
+  </script>
+</body>
+</html>
