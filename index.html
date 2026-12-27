@@ -91,7 +91,7 @@
         .panel-view { display: none; flex: 1; overflow-y: auto; padding: 14px; }
         .card-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 13px; margin-bottom: 11px; }
         .card-title { font-size: 0.95rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; flex-wrap: wrap; }
         .badge-green { background: rgba(16,185,129,0.2); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
         .badge-yellow { background: rgba(250,204,21,0.2); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
         .badge-red { background: rgba(239,68,68,0.2); color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
@@ -100,51 +100,49 @@
         .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--primary); display: block; margin-top: 3px; }
         .small-btn { border: none; padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
         .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
+        .price-inline-input { width: 110px; background: var(--input-bg); border: 1px solid #4B5563; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 0.82rem; }
 
         .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; z-index: 3000; display: none; text-align: center; width: 90%; max-width: 400px; }
     </style>
 </head>
 <body>
-
     <header>
         <div class="brand">
             <img src="./icon.png" alt="شعار" style="width:26px;height:26px;border-radius:6px;" onerror="this.style.display='none'">
             <span>وصلني زمار</span>
         </div>
         <div class="header-actions" id="header-btns">
-            <span id="user-badge" style="font-size:0.76rem;font-weight:800;"></span>
-            <button type="button" class="menu-btn" onclick="resetMap()">إعادة ضبط</button>
-            <button type="button" class="menu-btn" onclick="logoutUser()">خروج</button>
+            <span id="user-badge" style="font-size:0.75rem;font-weight:800;"></span>
+            <button type="button" class="menu-btn" id="btn-reset-map">إعادة ضبط</button>
+            <button type="button" class="menu-btn" id="btn-logout">خروج</button>
         </div>
     </header>
 
     <div class="mode-tabs" id="mode-tabs">
-        <button type="button" class="mode-tab active" id="tab-customer" onclick="switchTab('customer')">🚕 الزبون</button>
-        <button type="button" class="mode-tab" id="tab-captain" style="display:none;" onclick="switchTab('captain')">🚘 الكابتن</button>
-        <button type="button" class="mode-tab" id="tab-admin" style="display:none;" onclick="switchTab('admin')">👑 الإدارة</button>
+        <button type="button" class="mode-tab active" id="tab-customer" data-tab="customer">🚕 الزبون</button>
+        <button type="button" class="mode-tab" id="tab-captain" data-tab="captain" style="display:none;">🚘 الكابتن</button>
+        <button type="button" class="mode-tab" id="tab-admin" data-tab="admin" style="display:none;">👑 الإدارة</button>
     </div>
 
     <div id="toast" class="toast"></div>
 
-    <!-- شاشة الدخول الموحدة -->
     <div id="auth-screen">
         <div class="auth-card">
             <div class="auth-title">أهلاً بك في وصلني زمار 🚕</div>
             <div class="auth-sub">سجل الدخول أو أنشئ حسابك لمتابعة رحلتك</div>
             <div id="auth-error" class="auth-error"></div>
-            <input type="text" id="user-name" class="auth-input" placeholder="الاسم الكامل (للحساب الجديد)">
-            <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
-            <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور">
-            <button type="button" class="btn-primary" id="btn-login" onclick="handleLogin()">دخول</button>
-            <button type="button" class="btn-secondary" id="btn-signup" onclick="handleSignup()">إنشاء حساب جديد</button>
+            <input type="text" id="user-name" class="auth-input" placeholder="الاسم الكامل (للحساب الجديد)" autocomplete="name">
+            <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;" autocomplete="tel">
+            <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور" autocomplete="current-password">
+            <button type="button" class="btn-primary" id="btn-login">دخول</button>
+            <button type="button" class="btn-secondary" id="btn-signup">إنشاء حساب جديد</button>
         </div>
     </div>
 
-    <!-- واجهة الزبون -->
     <div id="customer-view">
         <div id="map-container">
             <div id="map"></div>
-            <button type="button" class="gps-float-btn" onclick="locateUser()">
+            <button type="button" class="gps-float-btn" id="btn-gps-float">
                 <i class="fa-solid fa-location-crosshairs"></i>
                 <span>موقعي GPS</span>
             </button>
@@ -158,12 +156,12 @@
                     <div class="input-group">
                         <i class="fa-solid fa-circle-dot" style="color: #10B981; margin-left: 8px;"></i>
                         <input type="text" id="pickup-input" placeholder="نقطة الانطلاق" readonly>
-                        <button type="button" class="gps-inline-btn" onclick="locateUser()">GPS</button>
+                        <button type="button" class="gps-inline-btn" id="btn-gps-inline">GPS</button>
                     </div>
                     <div class="input-group">
                         <i class="fa-solid fa-magnifying-glass" style="color: #9CA3AF; margin-left: 8px;"></i>
-                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (ابن الأثير، الجامعة، النبي يونس...)" oninput="handleSearchTyping()" onkeydown="if(event.key==='Enter') searchPlaceNow()">
-                        <button type="button" class="search-inline-btn" onclick="searchPlaceNow()">بحث</button>
+                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (ابن الأثير، الجامعة، النبي يونس...)">
+                        <button type="button" class="search-inline-btn" id="btn-search-place">بحث</button>
                     </div>
                 </div>
 
@@ -172,9 +170,9 @@
                 <div class="seats-selector" id="seats-box">
                     <span>عدد النفرات</span>
                     <div class="seats-btns">
-                        <button type="button" class="seat-btn" onclick="changeSeats(-1)">-</button>
+                        <button type="button" class="seat-btn" id="btn-seat-minus">-</button>
                         <span id="seats-count">1</span>
-                        <button type="button" class="seat-btn" onclick="changeSeats(1)">+</button>
+                        <button type="button" class="seat-btn" id="btn-seat-plus">+</button>
                     </div>
                 </div>
 
@@ -183,18 +181,17 @@
                     <strong id="total-price">0 د.ع</strong>
                 </div>
 
-                <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="requestRide()">تأكيد وطلب الرحلة</button>
+                <button type="button" class="btn-primary" id="btn-request-ride" style="margin-bottom:0;">تأكيد وطلب الرحلة</button>
             </div>
 
             <div id="active-order-panel">
                 <div class="status-badge" id="order-status-text">جاري البحث عن كابتن...</div>
                 <div id="order-details" style="font-size:0.88rem;color:#D1D5DB;"></div>
-                <button type="button" class="cancel-btn" onclick="cancelOrder()">إلغاء الطلب</button>
+                <button type="button" class="cancel-btn" id="btn-cancel-order">إلغاء الطلب</button>
             </div>
         </div>
     </div>
 
-    <!-- واجهة الكابتن -->
     <div id="captain-view" class="panel-view">
         <div class="stat-grid">
             <div class="stat-card"><span>رصيدي الحالي</span><span class="stat-num" id="cap-wallet">0 د.ع</span></div>
@@ -205,7 +202,7 @@
             <div class="card-title">💳 شحن الرصيد عبر ماستر كارد</div>
             <input type="text" id="card-number" class="field-input" placeholder="رقم الماستر كارد (16 رقم)" dir="ltr" style="text-align:right;">
             <input type="number" id="topup-amount" class="field-input" placeholder="مبلغ الشحن بالدينار" value="10000">
-            <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="submitTopupRequest()">إرسال طلب شحن للمراجعة</button>
+            <button type="button" class="btn-primary" id="btn-submit-topup" style="margin-bottom:0;">إرسال طلب شحن للمراجعة</button>
         </div>
 
         <div class="card-box">
@@ -217,7 +214,6 @@
         <div id="captain-orders-list"></div>
     </div>
 
-    <!-- لوحة الإدارة الكاملة -->
     <div id="admin-view" class="panel-view">
         <div class="stat-grid">
             <div class="stat-card"><span>إجمالي الطلبات</span><span class="stat-num" id="adm-total-orders">0</span></div>
@@ -232,11 +228,11 @@
                 <option value="false">سعر ثابت للرحلة</option>
                 <option value="true">سعر لكل نفر</option>
             </select>
-            <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="addRideOption()">حفظ الخيار</button>
+            <button type="button" class="btn-primary" id="btn-add-ride" style="margin-bottom:0;">حفظ الخيار</button>
         </div>
 
         <div class="card-box">
-            <div class="card-title">📋 الخيارات والأسعار الحالية</div>
+            <div class="card-title">📋 الخيارات والأسعار الحالية (تعديل مباشر)</div>
             <div id="admin-rides-list"></div>
         </div>
 
@@ -246,566 +242,3 @@
         </div>
 
         <div class="card-box">
-            <div class="card-title">🚘 إدارة الكباتن والرصيد</div>
-            <div id="admin-captains-list"></div>
-        </div>
-
-        <div class="card-box">
-            <div class="card-title">📦 سجل جميع الطلبات</div>
-            <div id="admin-orders-list"></div>
-        </div>
-    </div>
-
-    <script>
-        const ADMIN_PHONES = ['07878690236', '07500632717'];
-        const CAPTAIN_STARTER_BALANCE = 10000;
-        const RIDE_COMMISSION = 1000;
-
-        const DEFAULT_RIDES = [
-            { id: 'r1', name: 'داخل زمار', price: 3000, isPerSeat: false },
-            { id: 'r2', name: 'كروة نفر', price: 5000, isPerSeat: true },
-            { id: 'r3', name: 'خصوصي موصل', price: 20000, isPerSeat: false }
-        ];
-
-        const PLACES = [
-            { name: 'مركز قضاء زمار', lat: 36.678, lng: 42.634 },
-            { name: 'مستشفى ابن الأثير - الموصل', lat: 36.356, lng: 43.153 },
-            { name: 'جامعة الموصل', lat: 36.378, lng: 43.146 },
-            { name: 'النبي يونس - الموصل', lat: 36.359, lng: 43.175 },
-            { name: 'المجموعة الثقافية - الموصل', lat: 36.348, lng: 43.133 }
-        ];
-
-        const KEYS = {
-            users: 'wz_users_v3',
-            session: 'wz_session_v3',
-            orders: 'wz_orders_v3',
-            rides: 'wz_rides_v3',
-            topups: 'wz_topups_v3'
-        };
-
-        const memoryFallback = {};
-        let map, pickupMarker, dropoffMarker, routeLine;
-        let pickupCoords = { lat: 36.678, lng: 42.634 };
-        let dropoffCoords = null;
-        let selectedRide = null;
-        let seatsCount = 1;
-        let currentUser = null;
-
-        function readStore(k, fallback) {
-            try {
-                const raw = localStorage.getItem(k);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (_) {
-                return memoryFallback[k] ?? fallback;
-            }
-        }
-
-        function writeStore(k, v) {
-            try {
-                localStorage.setItem(k, JSON.stringify(v));
-            } catch (_) {
-                memoryFallback[k] = v;
-            }
-        }
-
-        function showAuthError(msg) {
-            const el = document.getElementById('auth-error');
-            el.textContent = msg;
-            el.style.display = msg ? 'block' : 'none';
-        }
-
-        function showToast(msg, isError = false) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.style.background = isError ? '#EF4444' : '#10B981';
-            el.style.display = 'block';
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
-        }
-
-        function normalizePhone(p) {
-            return String(p || '').replace(/\D+/g, '').trim();
-        }
-
-        function ensureSeedRides() {
-            if (!readStore(KEYS.rides, null)) writeStore(KEYS.rides, DEFAULT_RIDES);
-        }
-
-        function handleSignup() {
-            showAuthError('');
-            try {
-                const name = document.getElementById('user-name').value.trim();
-                const phone = normalizePhone(document.getElementById('user-phone').value);
-                const pass = document.getElementById('user-pass').value.trim();
-
-                if (!name || phone.length < 10 || pass.length < 4) {
-                    showAuthError('أدخل الاسم ورقم الهاتف الصحيح وكلمة مرور (4 رموز فأكثر)');
-                    return;
-                }
-
-                const users = readStore(KEYS.users, []);
-                if (users.some(u => u.phone === phone)) {
-                    showAuthError('هذا الرقم مسجل مسبقاً، اضغط دخول');
-                    return;
-                }
-
-                const isAdmin = ADMIN_PHONES.includes(phone);
-                const user = { name, phone, pass, role: isAdmin ? 'admin' : 'customer', balance: 0, active: true };
-                users.push(user);
-                writeStore(KEYS.users, users);
-                loginSuccess(user, 'تم إنشاء الحساب بنجاح');
-            } catch (err) {
-                showAuthError('تعذر إنشاء الحساب: ' + (err.message || 'خطأ غير متوقع'));
-            }
-        }
-
-        function handleLogin() {
-            showAuthError('');
-            try {
-                const phone = normalizePhone(document.getElementById('user-phone').value);
-                const pass = document.getElementById('user-pass').value.trim();
-
-                if (phone.length < 10 || !pass) {
-                    showAuthError('أدخل رقم الهاتف وكلمة المرور');
-                    return;
-                }
-
-                const users = readStore(KEYS.users, []);
-                let user = users.find(u => u.phone === phone && u.pass === pass);
-
-                if (!user) {
-                    const existingByPhone = users.find(u => u.phone === phone);
-                    if (existingByPhone) {
-                        showAuthError('كلمة المرور غير صحيحة');
-                        return;
-                    }
-                    const isAdmin = ADMIN_PHONES.includes(phone);
-                    user = {
-                        name: document.getElementById('user-name').value.trim() || (isAdmin ? 'الإدارة' : 'مستخدم وصلني زمار'),
-                        phone,
-                        pass,
-                        role: isAdmin ? 'admin' : 'customer',
-                        balance: 0,
-                        active: true
-                    };
-                    users.push(user);
-                    writeStore(KEYS.users, users);
-                }
-
-                if (user.active === false) {
-                    showAuthError('الحساب موقوف من الإدارة');
-                    return;
-                }
-
-                loginSuccess(user, 'أهلاً بك في وصلني زمار');
-            } catch (err) {
-                showAuthError('تعذر الدخول: ' + (err.message || 'خطأ غير متوقع'));
-            }
-        }
-
-        function loginSuccess(user, msg) {
-            const users = readStore(KEYS.users, []);
-            const fresh = users.find(u => u.phone === user.phone) || user;
-            currentUser = fresh;
-            writeStore(KEYS.session, fresh);
-
-            document.getElementById('auth-screen').style.display = 'none';
-            document.getElementById('header-btns').style.display = 'flex';
-            document.getElementById('mode-tabs').style.display = 'flex';
-
-            const isAdmin = fresh.role === 'admin' || ADMIN_PHONES.includes(fresh.phone);
-            const isCaptain = fresh.role === 'captain';
-
-            document.getElementById('tab-customer').style.display = 'block';
-            document.getElementById('tab-captain').style.display = (isCaptain || isAdmin) ? 'block' : 'none';
-            document.getElementById('tab-admin').style.display = isAdmin ? 'block' : 'none';
-
-            const roleLabel = isAdmin ? 'إدارة' : (isCaptain ? `كابتن (${(fresh.balance || 0).toLocaleString()} د.ع)` : 'زبون');
-            document.getElementById('user-badge').textContent = `${fresh.name} • ${roleLabel}`;
-
-            ensureSeedRides();
-            renderRideOptions();
-            renderActiveOrder();
-
-            if (isAdmin) switchTab('admin');
-            else if (isCaptain) switchTab('captain');
-            else switchTab('customer');
-
-            showToast(msg);
-        }
-
-        function logoutUser() {
-            try { localStorage.removeItem(KEYS.session); } catch (_) {}
-            currentUser = null;
-            document.getElementById('header-btns').style.display = 'none';
-            document.getElementById('mode-tabs').style.display = 'none';
-            document.getElementById('customer-view').style.display = 'none';
-            document.getElementById('captain-view').style.display = 'none';
-            document.getElementById('admin-view').style.display = 'none';
-            document.getElementById('auth-screen').style.display = 'flex';
-        }
-
-        function switchTab(tab) {
-            document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
-            document.getElementById('customer-view').style.display = 'none';
-            document.getElementById('captain-view').style.display = 'none';
-            document.getElementById('admin-view').style.display = 'none';
-
-            if (tab === 'customer') {
-                document.getElementById('tab-customer').classList.add('active');
-                document.getElementById('customer-view').style.display = 'flex';
-                initMapOnce();
-                setTimeout(() => { if (map) map.invalidateSize(); }, 150);
-            } else if (tab === 'captain') {
-                document.getElementById('tab-captain').classList.add('active');
-                document.getElementById('captain-view').style.display = 'block';
-                renderCaptainPanel();
-            } else if (tab === 'admin') {
-                document.getElementById('tab-admin').classList.add('active');
-                document.getElementById('admin-view').style.display = 'block';
-                renderAdminPanel();
-            }
-        }
-
-        function renderRideOptions() {
-            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
-            const wrap = document.getElementById('ride-options-list');
-            if (!rides.length) { wrap.innerHTML = ''; return; }
-            if (!selectedRide || !rides.some(r => r.id === selectedRide.id)) selectedRide = rides[0];
-            seatsCount = 1;
-            document.getElementById('seats-count').textContent = '1';
-            document.getElementById('seats-box').style.display = selectedRide.isPerSeat ? 'flex' : 'none';
-
-            wrap.innerHTML = rides.map(r => `
-                <div class="ride-card ${r.id === selectedRide.id ? 'active' : ''}" onclick="pickRide('${r.id}')">
-                    <span class="ride-name">${r.name}</span>
-                    <span class="ride-price">${Number(r.price).toLocaleString()} د.ع</span>
-                </div>
-            `).join('');
-            updateTotal();
-        }
-
-        function pickRide(id) {
-            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
-            const r = rides.find(x => x.id === id);
-            if (!r) return;
-            selectedRide = r;
-            renderRideOptions();
-        }
-
-        function changeSeats(d) {
-            seatsCount = Math.min(4, Math.max(1, seatsCount + d));
-            document.getElementById('seats-count').textContent = seatsCount;
-            updateTotal();
-        }
-
-        function updateTotal() {
-            if (!selectedRide) return;
-            const total = selectedRide.isPerSeat ? selectedRide.price * seatsCount : selectedRide.price;
-            document.getElementById('total-price').textContent = total.toLocaleString() + ' د.ع';
-        }
-
-        function initMapOnce() {
-            if (map || !window.L) return;
-            map = L.map('map').setView([pickupCoords.lat, pickupCoords.lng], 13);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-            pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng]).addTo(map).bindPopup('نقطة الانطلاق');
-            document.getElementById('pickup-input').value = 'مركز قضاء زمار';
-            map.on('click', (e) => {
-                dropoffCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
-                if (dropoffMarker) map.removeLayer(dropoffMarker);
-                dropoffMarker = L.marker([dropoffCoords.lat, dropoffCoords.lng]).addTo(map).bindPopup('الوجهة');
-                document.getElementById('dropoff-input').value = `${dropoffCoords.lat.toFixed(4)}, ${dropoffCoords.lng.toFixed(4)}`;
-                drawRoute();
-            });
-        }
-
-        function locateUser() {
-            initMapOnce();
-            if (!navigator.geolocation) return showToast('GPS غير مدعوم', true);
-            navigator.geolocation.getCurrentPosition(pos => {
-                pickupCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                map.setView([pickupCoords.lat, pickupCoords.lng], 15);
-                if (pickupMarker) map.removeLayer(pickupMarker);
-                pickupMarker = L.marker([pickupCoords.lat, pickupCoords.lng]).addTo(map).bindPopup('موقعي').openPopup();
-                document.getElementById('pickup-input').value = 'موقعي الحالي (GPS)';
-                drawRoute();
-            }, () => showToast('تعذر تحديد الموقع', true));
-        }
-
-        function handleSearchTyping() {
-            const q = document.getElementById('dropoff-input').value.trim();
-            const box = document.getElementById('suggestions');
-            if (!q) { box.style.display = 'none'; return; }
-            const matches = PLACES.filter(p => p.name.includes(q));
-            if (!matches.length) { box.style.display = 'none'; return; }
-            box.innerHTML = matches.map(p => `<div class="suggestion-item" onclick="pickPlace('${p.name}',${p.lat},${p.lng})"><span>${p.name}</span></div>`).join('');
-            box.style.display = 'block';
-        }
-
-        function pickPlace(name, lat, lng) {
-            document.getElementById('dropoff-input').value = name;
-            document.getElementById('suggestions').style.display = 'none';
-            dropoffCoords = { lat, lng };
-            initMapOnce();
-            if (dropoffMarker) map.removeLayer(dropoffMarker);
-            dropoffMarker = L.marker([lat, lng]).addTo(map).bindPopup(name).openPopup();
-            drawRoute();
-        }
-
-        function searchPlaceNow() {
-            const q = document.getElementById('dropoff-input').value.trim();
-            if (!q) return;
-            const m = PLACES.find(p => p.name.includes(q));
-            if (m) pickPlace(m.name, m.lat, m.lng);
-            else { document.getElementById('suggestions').style.display = 'none'; showToast('تم تحديد الوجهة: ' + q); }
-        }
-
-        function drawRoute() {
-            if (!map || !dropoffCoords) return;
-            if (routeLine) map.removeLayer(routeLine);
-            routeLine = L.polyline([[pickupCoords.lat, pickupCoords.lng], [dropoffCoords.lat, dropoffCoords.lng]], { color: '#FACC15', weight: 4 }).addTo(map);
-            map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
-        }
-
-        function resetMap() {
-            dropoffCoords = null;
-            document.getElementById('dropoff-input').value = '';
-            if (dropoffMarker && map) { map.removeLayer(dropoffMarker); dropoffMarker = null; }
-            if (routeLine && map) { map.removeLayer(routeLine); routeLine = null; }
-            if (map) map.setView([pickupCoords.lat, pickupCoords.lng], 13);
-        }
-
-        function requestRide() {
-            if (!currentUser || !selectedRide) return;
-            const dropoff = document.getElementById('dropoff-input').value.trim() || 'وجهة محددة على الخريطة';
-            const total = selectedRide.isPerSeat ? selectedRide.price * seatsCount : selectedRide.price;
-            const orders = readStore(KEYS.orders, []);
-            orders.unshift({
-                id: 'WZ-' + Date.now().toString().slice(-5),
-                customerName: currentUser.name,
-                customerPhone: currentUser.phone,
-                pickup: document.getElementById('pickup-input').value || 'GPS',
-                dropoff,
-                rideType: selectedRide.name,
-                seats: seatsCount,
-                total,
-                status: 'pending'
-            });
-            writeStore(KEYS.orders, orders);
-            renderActiveOrder();
-            showToast('تم إرسال طلب الرحلة');
-        }
-
-        function renderActiveOrder() {
-            if (!currentUser) return;
-            const active = readStore(KEYS.orders, []).find(o => o.customerPhone === currentUser.phone && o.status !== 'completed' && o.status !== 'cancelled');
-            document.getElementById('new-order-panel').style.display = active ? 'none' : 'block';
-            document.getElementById('active-order-panel').style.display = active ? 'block' : 'none';
-            if (!active) return;
-            document.getElementById('order-status-text').textContent = active.status === 'accepted' ? 'قبل الكابتن رحلتك ✅' : 'جاري البحث عن كابتن...';
-            document.getElementById('order-details').textContent = `${active.rideType} • إلى: ${active.dropoff} • ${active.total.toLocaleString()} د.ع`;
-        }
-
-        function cancelOrder() {
-            if (!currentUser) return;
-            const orders = readStore(KEYS.orders, []).map(o => (o.customerPhone === currentUser.phone && o.status !== 'completed') ? { ...o, status: 'cancelled' } : o);
-            writeStore(KEYS.orders, orders);
-            renderActiveOrder();
-            showToast('تم إلغاء الطلب', true);
-        }
-
-        function submitTopupRequest() {
-            const card = document.getElementById('card-number').value.replace(/\D+/g, '');
-            const amount = Number(document.getElementById('topup-amount').value);
-            if (card.length < 12 || amount < 1000) return showToast('أدخل رقم ماستر كارد صحيح ومبلغاً مناسباً', true);
-            const topups = readStore(KEYS.topups, []);
-            topups.unshift({
-                id: 'TP-' + Date.now().toString().slice(-5),
-                captainPhone: currentUser.phone,
-                captainName: currentUser.name,
-                cardLast4: card.slice(-4),
-                amount,
-                status: 'pending'
-            });
-            writeStore(KEYS.topups, topups);
-            document.getElementById('card-number').value = '';
-            renderCaptainPanel();
-            showToast('تم إرسال طلب الشحن للإدارة');
-        }
-
-        function renderCaptainPanel() {
-            const users = readStore(KEYS.users, []);
-            const me = users.find(u => u.phone === currentUser.phone) || currentUser;
-            currentUser = me;
-            document.getElementById('cap-wallet').textContent = (me.balance || 0).toLocaleString() + ' د.ع';
-
-            const orders = readStore(KEYS.orders, []);
-            document.getElementById('cap-done-count').textContent = orders.filter(o => o.captainPhone === me.phone && o.status === 'completed').length;
-
-            const myTopups = readStore(KEYS.topups, []).filter(t => t.captainPhone === me.phone);
-            document.getElementById('captain-topups-list').innerHTML = myTopups.length ? myTopups.map(t => `
-                <div class="card-header" style="font-size:0.84rem;padding:6px 0;border-bottom:1px solid #374151;">
-                    <span>بطاقة •••• ${t.cardLast4} — ${Number(t.amount).toLocaleString()} د.ع</span>
-                    <span class="${t.status === 'approved' ? 'badge-green' : (t.status === 'rejected' ? 'badge-red' : 'badge-yellow')}">${t.status}</span>
-                </div>
-            `).join('') : '<div style="color:#9CA3AF;font-size:0.84rem;">لا توجد طلبات شحن</div>';
-
-            const pending = orders.filter(o => o.status === 'pending');
-            document.getElementById('captain-orders-list').innerHTML = pending.length ? pending.map(o => `
-                <div class="card-box">
-                    <div class="card-header"><strong>${o.customerName} (${o.customerPhone})</strong><span class="badge-yellow">${o.total.toLocaleString()} د.ع</span></div>
-                    <div style="font-size:0.85rem;color:#D1D5DB;margin-bottom:8px;">من: ${o.pickup}<br>إلى: ${o.dropoff} (${o.rideType})</div>
-                    <div class="row-flex">
-                        <button type="button" class="small-btn" style="background:var(--success);color:#fff;flex:1;" onclick="captainAccept('${o.id}')">قبول (خصم ${RIDE_COMMISSION} د.ع)</button>
-                        <button type="button" class="small-btn" style="background:var(--primary);color:#000;flex:1;" onclick="captainComplete('${o.id}')">إكمال</button>
-                    </div>
-                </div>
-            `).join('') : '<div class="card-box" style="text-align:center;color:#9CA3AF;">لا توجد طلبات متاحة</div>';
-        }
-
-        function captainAccept(orderId) {
-            const users = readStore(KEYS.users, []);
-            const capIdx = users.findIndex(u => u.phone === currentUser.phone);
-            if (capIdx === -1) return;
-            if ((users[capIdx].balance || 0) < RIDE_COMMISSION) return showToast('رصيدك غير كافٍ، اشحن عبر ماستر كارد', true);
-            users[capIdx].balance -= RIDE_COMMISSION;
-            writeStore(KEYS.users, users);
-            const orders = readStore(KEYS.orders, []).map(o => o.id === orderId ? { ...o, status: 'accepted', captainPhone: currentUser.phone } : o);
-            writeStore(KEYS.orders, orders);
-            loginSuccess(users[capIdx], 'تم قبول الرحلة');
-        }
-
-        function captainComplete(orderId) {
-            const orders = readStore(KEYS.orders, []).map(o => o.id === orderId ? { ...o, status: 'completed', captainPhone: o.captainPhone || currentUser.phone } : o);
-            writeStore(KEYS.orders, orders);
-            renderCaptainPanel();
-            showToast('تم إكمال الرحلة');
-        }
-
-        function addRideOption() {
-            const name = document.getElementById('new-ride-name').value.trim();
-            const price = Number(document.getElementById('new-ride-price').value);
-            const isPerSeat = document.getElementById('new-ride-per-seat').value === 'true';
-            if (!name || !price) return showToast('أدخل اسم الخيار والسعر', true);
-            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
-            rides.push({ id: 'r_' + Date.now(), name, price, isPerSeat });
-            writeStore(KEYS.rides, rides);
-            document.getElementById('new-ride-name').value = '';
-            document.getElementById('new-ride-price').value = '';
-            renderRideOptions();
-            renderAdminPanel();
-            showToast('تمت إضافة الخيار');
-        }
-
-        function deleteRideOption(id) {
-            const rides = readStore(KEYS.rides, DEFAULT_RIDES).filter(r => r.id !== id);
-            writeStore(KEYS.rides, rides);
-            renderRideOptions();
-            renderAdminPanel();
-            showToast('تم حذف الخيار');
-        }
-
-        function handleTopupDecision(id, approve) {
-            const topups = readStore(KEYS.topups, []);
-            const tp = topups.find(t => t.id === id);
-            if (!tp || tp.status !== 'pending') return;
-            tp.status = approve ? 'approved' : 'rejected';
-            writeStore(KEYS.topups, topups);
-            if (approve) {
-                const users = readStore(KEYS.users, []);
-                const u = users.find(x => x.phone === tp.captainPhone);
-                if (u) {
-                    u.balance = (u.balance || 0) + Number(tp.amount);
-                    writeStore(KEYS.users, users);
-                }
-            }
-            renderAdminPanel();
-            showToast(approve ? 'تمت الموافقة وإضافة الرصيد' : 'تم رفض طلب الشحن');
-        }
-
-        function toggleCaptainRole(phone) {
-            const users = readStore(KEYS.users, []);
-            const u = users.find(x => x.phone === phone);
-            if (!u || ADMIN_PHONES.includes(phone)) return;
-            if (u.role === 'captain') u.role = 'customer';
-            else {
-                u.role = 'captain';
-                if (!u.balance) u.balance = CAPTAIN_STARTER_BALANCE;
-            }
-            writeStore(KEYS.users, users);
-            renderAdminPanel();
-            showToast('تم تحديث دور الحساب');
-        }
-
-        function adjustBalance(phone, delta) {
-            const users = readStore(KEYS.users, []);
-            const u = users.find(x => x.phone === phone);
-            if (!u) return;
-            u.balance = Math.max(0, (u.balance || 0) + delta);
-            writeStore(KEYS.users, users);
-            renderAdminPanel();
-            showToast('تم تحديث الرصيد');
-        }
-
-        function renderAdminPanel() {
-            const users = readStore(KEYS.users, []);
-            const orders = readStore(KEYS.orders, []);
-            const rides = readStore(KEYS.rides, DEFAULT_RIDES);
-            const topups = readStore(KEYS.topups, []);
-
-            document.getElementById('adm-total-orders').textContent = orders.length;
-            document.getElementById('adm-total-captains').textContent = users.filter(u => u.role === 'captain').length;
-
-            document.getElementById('admin-rides-list').innerHTML = rides.map(r => `
-                <div class="card-header" style="font-size:0.85rem;padding:6px 0;border-bottom:1px solid #374151;">
-                    <span>${r.name} — <strong>${Number(r.price).toLocaleString()} د.ع</strong> (${r.isPerSeat ? 'نفر' : 'ثابت'})</span>
-                    <button type="button" class="small-btn" style="background:var(--danger);color:#fff;" onclick="deleteRideOption('${r.id}')">حذف</button>
-                </div>
-            `).join('');
-
-            document.getElementById('admin-topups-list').innerHTML = topups.length ? topups.map(t => `
-                <div class="card-box" style="margin-bottom:8px;">
-                    <div class="card-header"><strong>${t.captainName} (${t.captainPhone})</strong><span class="badge-yellow">${Number(t.amount).toLocaleString()} د.ع</span></div>
-                    <div style="font-size:0.82rem;color:#9CA3AF;margin-bottom:8px;">بطاقة •••• ${t.cardLast4} • الحالة: ${t.status}</div>
-                    ${t.status === 'pending' ? `<div class="row-flex">
-                        <button type="button" class="small-btn" style="background:var(--success);color:#fff;flex:1;" onclick="handleTopupDecision('${t.id}',true)">موافقة وشحن</button>
-                        <button type="button" class="small-btn" style="background:var(--danger);color:#fff;flex:1;" onclick="handleTopupDecision('${t.id}',false)">رفض</button>
-                    </div>` : ''}
-                </div>
-            `).join('') : '<div style="color:#9CA3AF;font-size:0.84rem;">لا توجد طلبات شحن</div>';
-
-            document.getElementById('admin-captains-list').innerHTML = users.filter(u => !ADMIN_PHONES.includes(u.phone)).map(u => `
-                <div class="card-box" style="margin-bottom:8px;">
-                    <div class="card-header"><strong>${u.name} (${u.phone})</strong><span class="badge-green">${u.role} • ${(u.balance || 0).toLocaleString()} د.ع</span></div>
-                    <div class="row-flex">
-                        <button type="button" class="small-btn" style="background:var(--primary);color:#000;" onclick="toggleCaptainRole('${u.phone}')">${u.role === 'captain' ? 'إلغاء الكابتن' : 'ترقية لكابتن (+10k)'}</button>
-                        <button type="button" class="small-btn" style="background:var(--success);color:#fff;" onclick="adjustBalance('${u.phone}',10000)">+10,000</button>
-                        <button type="button" class="small-btn" style="background:#374151;color:#fff;" onclick="adjustBalance('${u.phone}',-5000)">-5,000</button>
-                    </div>
-                </div>
-            `).join('') || '<div style="color:#9CA3AF;font-size:0.84rem;">لا يوجد مستخدمون بعد</div>';
-
-            document.getElementById('admin-orders-list').innerHTML = orders.length ? orders.map(o => `
-                <div class="card-header" style="font-size:0.83rem;padding:6px 0;border-bottom:1px solid #374151;">
-                    <span>${o.id} • ${o.customerName} → ${o.dropoff}</span>
-                    <span class="badge-yellow">${o.status}</span>
-                </div>
-            `).join('') : '<div style="color:#9CA3AF;font-size:0.84rem;">لا توجد طلبات</div>';
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            ensureSeedRides();
-            const saved = readStore(KEYS.session, null);
-            if (saved && saved.phone) {
-                document.getElementById('user-name').value = saved.name || '';
-                document.getElementById('user-phone').value = saved.phone || '';
-                loginSuccess(saved, 'مرحباً بعودتك');
-            }
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
-            }
-        });
-    </script>
-</body>
-</html>
