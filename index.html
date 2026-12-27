@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>وصلني زمار • v14</title>
+  <title>وصلني زمار • v15</title>
   <meta name="theme-color" content="#FACC15" />
-  <link rel="manifest" href="./manifest.json?v=14" />
-  <link rel="icon" type="image/png" href="./icon.png?v=14" />
+  <link rel="manifest" href="./manifest.json?v=15" />
+  <link rel="icon" type="image/png" href="./icon.png?v=15" />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -26,24 +26,34 @@
 
     #diag-bar { background:#0F172A; border-bottom:1px solid var(--bd); padding:6px 12px; font-size:.76rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 
-    #auth { flex:1; display:flex; align-items:center; justify-content:center; padding:18px; }
-    .card { width:100%; max-width:430px; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:20px; }
-    h1 { color:var(--primary); font-size:1.35rem; text-align:center; margin-bottom:6px; }
-    .sub { color:var(--muted); font-size:.86rem; text-align:center; margin-bottom:14px; }
+    #auth { flex:1; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:18px; }
+    h1 { color:var(--primary); font-size:1.35rem; text-align:center; margin-bottom:4px; }
+    .sub { color:var(--muted); font-size:.85rem; text-align:center; margin-bottom:12px; }
+    .auth-mode { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .auth-mode button { padding:9px; border-radius:11px; border:1px solid var(--bd); background:#1F2937; color:#fff; font-weight:800; cursor:pointer; }
+    .auth-mode button.active { background:var(--primary); color:#000; border-color:var(--primary); }
+    .role-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .role-pick button { padding:9px; border-radius:11px; border:1px solid var(--bd); background:#0F172A; color:#fff; font-weight:800; cursor:pointer; }
+    .role-pick button.active { border-color:var(--accent); background:rgba(37,99,235,.22); color:#93C5FD; }
+
     .inp, .sel, .txt { width:100%; background:var(--input); border:1px solid #475569; color:#fff; padding:11px 12px; border-radius:12px; margin-bottom:10px; font-size:.94rem; }
     .btn { width:100%; background:var(--primary); color:#000; border:none; padding:12px; border-radius:13px; font-weight:800; font-size:.98rem; cursor:pointer; }
     .btn-blue { width:100%; background:var(--accent); color:#fff; border:none; padding:12px; border-radius:13px; font-weight:800; font-size:.98rem; cursor:pointer; }
     .btn2 { width:100%; background:#1F2937; color:#fff; border:1px solid #475569; padding:11px; border-radius:13px; font-weight:700; cursor:pointer; margin-top:8px; }
     #err-box { display:none; background:rgba(239,68,68,.18); border:1px solid var(--err); color:#FECACA; padding:9px; border-radius:10px; margin-bottom:10px; font-size:.85rem; white-space:pre-wrap; }
 
+    .avatar-pick { display:flex; align-items:center; gap:12px; background:#0F172A; border:1px dashed #475569; border-radius:14px; padding:10px; margin-bottom:10px; }
+    .avatar-prev { width:56px; height:56px; border-radius:50%; object-fit:cover; background:#1F2937; border:2px solid var(--primary); }
+
     #home { display:none; flex:1; flex-direction:column; }
-    .map-stage { position:relative; height:44dvh; min-height:255px; width:100%; overflow:hidden; }
+    .map-stage { position:relative; height:43dvh; min-height:250px; width:100%; overflow:hidden; }
     #map { height:100%; width:100%; }
     .center-pin { position:absolute; left:50%; top:50%; transform:translate(-50%,-88%); z-index:450; pointer-events:none; display:flex; flex-direction:column; align-items:center; }
-    .pin-bubble { background:#0B1120; color:#fff; border:2px solid var(--primary); border-radius:999px; padding:3px 10px; font-size:.74rem; font-weight:800; white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,.45); }
-    .pin-dot { width:18px; height:18px; border-radius:50%; background:var(--accent); border:3px solid #fff; margin-top:4px; box-shadow:0 4px 12px rgba(0,0,0,.5); }
+    .pin-bubble { background:#0B1120; color:#fff; border:2px solid var(--primary); border-radius:999px; padding:3px 10px; font-size:.74rem; font-weight:800; white-space:nowrap; }
+    .pin-dot { width:18px; height:18px; border-radius:50%; background:var(--accent); border:3px solid #fff; margin-top:4px; }
     .map-fab-col { position:absolute; left:12px; bottom:14px; z-index:460; display:flex; flex-direction:column; gap:8px; }
-    .map-fab { width:42px; height:42px; border-radius:50%; border:1px solid var(--bd); background:rgba(15,23,42,.95); color:#fff; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+    .map-fab { width:42px; height:42px; border-radius:50%; border:1px solid var(--bd); background:rgba(15,23,42,.95); color:#fff; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .map-top-pills { position:absolute; top:10px; right:10px; left:10px; z-index:460; display:flex; gap:6px; justify-content:space-between; pointer-events:none; }
     .pill-btn { pointer-events:auto; background:rgba(11,17,32,.92); color:#fff; border:1px solid var(--bd); border-radius:999px; padding:6px 11px; font-size:.76rem; font-weight:800; cursor:pointer; }
     .pill-btn.active { background:var(--primary); color:#000; border-color:var(--primary); }
@@ -56,22 +66,18 @@
     .seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:6px; margin-bottom:10px; }
     .seat { background:#1F2937; border:1px solid var(--bd); color:#fff; border-radius:10px; padding:8px 5px; text-align:center; font-size:.8rem; font-weight:700; cursor:pointer; }
     .seat.active { background:rgba(250,204,21,.16); border-color:var(--primary); color:var(--primary); }
-
     .route-card { background:var(--surface); border:1px solid var(--bd); border-radius:15px; padding:10px 12px; margin-bottom:10px; }
     .route-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
     .dot-g { width:10px; height:10px; border-radius:50%; background:var(--ok); flex:none; }
     .dot-r { width:10px; height:10px; border-radius:50%; background:var(--err); flex:none; }
     .route-inp { flex:1; background:var(--input); border:1px solid #3B4B63; color:#fff; padding:9px 11px; border-radius:10px; font-size:.9rem; }
-
     .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
     .kpi { background:#0F172A; border:1px solid var(--bd); border-radius:12px; padding:8px; text-align:center; }
     .kpi .v { color:var(--primary); font-weight:800; font-size:.94rem; }
     .kpi .l { color:var(--muted); font-size:.72rem; }
-
     .pay-seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
     .pay-opt { background:#0F172A; border:1px solid var(--bd); color:#fff; border-radius:12px; padding:9px; font-size:.82rem; font-weight:800; cursor:pointer; text-align:center; }
     .pay-opt.active { border-color:var(--accent); background:rgba(37,99,235,.18); }
-
     .searching-box { display:none; background:#0F172A; border:1px solid rgba(250,204,21,.6); border-radius:16px; padding:14px; margin-bottom:12px; }
     .bar-track { height:6px; background:#1F2937; border-radius:999px; overflow:hidden; margin:10px 0; }
     .bar-fill { width:45%; height:100%; background:var(--primary); border-radius:999px; animation:slideBar 1.4s infinite ease-in-out; }
@@ -79,6 +85,10 @@
 
     .panel { display:none; flex:1; padding:14px; overflow:auto; }
     .box { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:13px; margin-bottom:12px; }
+    .cap-hero { display:flex; align-items:center; gap:12px; background:#0F172A; border:1px solid var(--bd); border-radius:16px; padding:12px; margin-bottom:12px; }
+    .cap-avatar { width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid var(--primary); background:#1F2937; }
+    .menu-item { display:flex; justify-content:space-between; align-items:center; background:#0F172A; border:1px solid var(--bd); border-radius:13px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+    .menu-item strong { font-size:.95rem; }
     .ad-card { background:#0F172A; border:1px solid rgba(250,204,21,.35); border-radius:14px; padding:12px; margin-bottom:10px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     .sm { border:none; border-radius:9px; padding:7px 11px; font-weight:800; font-size:.79rem; cursor:pointer; text-decoration:none; display:inline-block; }
@@ -95,7 +105,7 @@
 </head>
 <body>
   <header>
-    <div><strong>🚕 وصلني زمار</strong><span class="ver-pill">v14</span></div>
+    <div><strong>🚕 وصلني زمار</strong><span class="ver-pill">v15</span></div>
     <div style="display:flex;gap:6px;align-items:center;">
       <span id="who" style="font-size:.76rem;font-weight:800;"></span>
       <button type="button" class="hdr-btn" id="btn-sound">🔔</button>
@@ -106,7 +116,7 @@
     <span id="conn-status">جاري فحص الاتصال...</span>
     <div style="display:flex;gap:6px;">
       <button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-check-conn">فحص</button>
-      <button type="button" class="sm" style="background:#B45309;color:#fff;" id="btn-force-update">تحديث v14</button>
+      <button type="button" class="sm" style="background:#B45309;color:#fff;" id="btn-force-update">تحديث v15</button>
     </div>
   </div>
 
@@ -115,13 +125,36 @@
   <div id="auth">
     <div class="card">
       <h1>وصلني زمار</h1>
-      <div class="sub">تكسي، دليفري، وتتبع مباشر في زمار</div>
+      <div class="sub">تسجيل دخول أو إنشاء حساب بدون تكرار</div>
       <div id="err-box"></div>
-      <input class="inp" id="auth-name" placeholder="الاسم الكامل (عند إنشاء حساب)" />
-      <input class="inp" id="auth-phone" placeholder="رقم الهاتف (مثال 07878690236)" />
-      <input class="inp" id="auth-pass" type="password" placeholder="كلمة المرور" />
-      <button type="button" class="btn" id="btn-login">دخول</button>
-      <button type="button" class="btn2" id="btn-reg">إنشاء حساب جديد</button>
+
+      <div class="auth-mode">
+        <button type="button" class="active" id="mode-login">تسجيل دخول</button>
+        <button type="button" id="mode-signup">إنشاء حساب</button>
+      </div>
+
+      <div id="signup-fields" style="display:none;">
+        <div class="role-pick">
+          <button type="button" class="active" id="role-customer">🙋 زبون</button>
+          <button type="button" id="role-captain">🚕 كابتن تكسي</button>
+        </div>
+        <input class="inp" id="reg-name" placeholder="الاسم الكامل" />
+        <div id="captain-fields" style="display:none;">
+          <div class="avatar-pick">
+            <img id="reg-photo-prev" class="avatar-prev" alt="صورة الكابتن" />
+            <div style="flex:1;">
+              <div style="font-size:.82rem;font-weight:800;margin-bottom:4px;">صورة الكابتن (إجبارية)</div>
+              <input type="file" id="reg-photo" accept="image/*" style="font-size:.78rem;color:#CBD5E1;width:100%;" />
+            </div>
+          </div>
+          <input class="inp" id="reg-car-type" placeholder="نوع السيارة (مثال: تويوتا كورولا / هيونداي إلنترا)" />
+          <input class="inp" id="reg-car-plate" placeholder="رقم السيارة (مثال: نينوى 45123)" />
+        </div>
+      </div>
+
+      <input class="inp" id="auth-phone" placeholder="رقم الموبايل (مثال 07878690236)" />
+      <input class="inp" id="auth-pass" type="password" placeholder="رمز الدخول" />
+      <button type="button" class="btn" id="btn-auth-submit">دخول</button>
     </div>
   </div>
 
@@ -138,14 +171,13 @@
         <div class="pin-dot"></div>
       </div>
       <div class="map-fab-col">
-        <button type="button" class="map-fab" id="btn-my-gps" title="موقعي الحالي">🛰️</button>
-        <button type="button" class="map-fab" id="btn-clear-route" title="مسح المسار">🗑️</button>
+        <button type="button" class="map-fab" id="btn-my-gps">🛰️</button>
+        <button type="button" class="map-fab" id="btn-clear-route">🗑️</button>
       </div>
     </div>
 
     <div class="sheet">
       <div class="handle"></div>
-
       <div class="searching-box" id="searching-box">
         <div class="row" style="margin-bottom:2px;">
           <strong style="color:var(--primary);">جار البحث عن كابتن...</strong>
@@ -166,14 +198,8 @@
       <div class="seats" id="seats"></div>
 
       <div class="route-card">
-        <div class="route-row">
-          <span class="dot-g"></span>
-          <input class="route-inp" id="pickup" placeholder="نقطة الانطلاق (أو اضغط تأكيد الدبوس)" />
-        </div>
-        <div class="route-row" style="margin-bottom:0;">
-          <span class="dot-r"></span>
-          <input class="route-inp" id="drop" placeholder="الوجهة (أو إحداثيات / رابط)" />
-        </div>
+        <div class="route-row"><span class="dot-g"></span><input class="route-inp" id="pickup" placeholder="نقطة الانطلاق" /></div>
+        <div class="route-row" style="margin-bottom:0;"><span class="dot-r"></span><input class="route-inp" id="drop" placeholder="الوجهة" /></div>
       </div>
 
       <div class="grid3">
@@ -191,7 +217,6 @@
         <input class="inp" id="price" type="number" placeholder="الأجرة بالدينار" style="margin-bottom:0;flex:1;" />
         <a class="sm" style="background:#1E293B;color:#93C5FD;border:1px solid #334155;padding:10px 12px;" id="gmaps-route-link" href="#" target="_blank" rel="noopener">Google Maps</a>
       </div>
-
       <button type="button" class="btn-blue" id="btn-order">اطلب الآن</button>
     </div>
   </div>
@@ -225,12 +250,30 @@
   </div>
 
   <div class="panel" id="captain">
-    <div class="box">
-      <div class="row"><strong>رصيد المحفظة:</strong><strong id="cap-bal" style="color:var(--primary);font-size:1.15rem;">0 د.ع</strong></div>
-      <div class="row" style="margin-bottom:10px;">
-        <span class="badge" id="gps-badge">📡 التتبع متوقف</span>
-        <button type="button" class="sm" style="background:var(--ok);color:#fff;" id="btn-toggle-gps">تشغيل التتبع الحي</button>
+    <div class="cap-hero">
+      <img id="cap-avatar" class="cap-avatar" alt="الكابتن" />
+      <div style="flex:1;">
+        <div style="font-size:1.05rem;font-weight:800;" id="cap-name">الكابتن</div>
+        <div class="muted" id="cap-meta">ID: -- • ⭐ 5.0</div>
+        <div class="muted" id="cap-car">السيارة: --</div>
       </div>
+      <span class="badge" id="gps-badge">📡 متوقف</span>
+    </div>
+
+    <div class="menu-item" onclick="openCapSection('cap-sec-trips')"><strong>🚗 رحلاتي والطلبات المتاحة</strong><span>›</span></div>
+    <div class="menu-item" onclick="openCapSection('cap-sec-wallet')"><strong>💳 محفظتي وشحن الرصيد</strong><strong style="color:var(--primary);" id="cap-bal">0 د.ع</strong></div>
+    <div class="menu-item" onclick="openCapSection('cap-sec-rating')"><strong>⭐ التقييم والانضباط</strong><span>›</span></div>
+    <div class="menu-item" onclick="openCapSection('cap-sec-settings')"><strong>⚙️ الإعدادات</strong><span>›</span></div>
+    <div class="menu-item" onclick="openCapSection('cap-sec-help')"><strong>🎧 مركز المساعدة</strong><span>›</span></div>
+
+    <div class="box" id="cap-sec-trips">
+      <div class="row"><strong>رحلتي النشطة</strong><button type="button" class="sm" style="background:var(--ok);color:#fff;" id="btn-toggle-gps">تشغيل التتبع الحي</button></div>
+      <div id="cap-active-order" class="muted" style="margin-bottom:10px;">لا توجد رحلة نشطة حالياً.</div>
+      <div class="row"><strong>الطلبات المتاحة</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-cap-refresh">تحديث</button></div>
+      <div id="cap-orders"></div>
+    </div>
+
+    <div class="box" id="cap-sec-wallet" style="display:none;">
       <div class="pay-box">
         <div class="muted" style="margin-bottom:6px;">حوّل مبلغ الشحن إلى محفظة ماستر:</div>
         <div class="row" style="margin-bottom:0;">
@@ -244,14 +287,21 @@
       <button type="button" class="btn" id="btn-topup">إرسال طلب شحن</button>
     </div>
 
-    <div class="box">
-      <div class="row"><strong>رحلتي النشطة</strong></div>
-      <div id="cap-active-order" class="muted">لا توجد رحلة نشطة حالياً.</div>
+    <div class="box" id="cap-sec-rating" style="display:none;">
+      <h3 style="color:var(--primary);margin-bottom:6px;">التقييم والانضباط</h3>
+      <div class="muted">الالتزام بتشغيل التتبع الحي أثناء الرحلة وإتمام الرحلات يرفع تقييمك ويحافظ على أولوية الطلبات.</div>
     </div>
 
-    <div class="box">
-      <div class="row"><strong>الطلبات المتاحة</strong><button type="button" class="sm" style="background:#334155;color:#fff;" id="btn-cap-refresh">تحديث</button></div>
-      <div id="cap-orders"></div>
+    <div class="box" id="cap-sec-settings" style="display:none;">
+      <h3 style="color:var(--primary);margin-bottom:8px;">إعدادات الكابتن</h3>
+      <input class="inp" id="edit-car-type" placeholder="تحديث نوع السيارة" />
+      <input class="inp" id="edit-car-plate" placeholder="تحديث رقم السيارة" />
+      <button type="button" class="btn" id="btn-save-car">حفظ بيانات السيارة</button>
+    </div>
+
+    <div class="box" id="cap-sec-help" style="display:none;">
+      <h3 style="color:var(--primary);margin-bottom:6px;">مركز المساعدة</h3>
+      <div class="muted">للدعم الفني وتأكيد الشحن: <strong>07878690236</strong> / <strong>07500632717</strong>.</div>
     </div>
   </div>
 
@@ -288,6 +338,7 @@
     const SUPABASE_KEY = 'sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
     const ADMIN_WALLET = '6359362693';
     const COMMISSION = 1000;
+    const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1F2937"/><circle cx="60" cy="46" r="22" fill="#FACC15"/><path d="M22 108c6-22 24-34 38-34s32 12 38 34" fill="#FACC15"/></svg>');
 
     const sb = (window.supabase && window.supabase.createClient)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -302,8 +353,8 @@
     ];
 
     let state = {
-      me: null, kind: 'taxi', payMethod: 'cash',
-      seat: DEFAULT_SEATS[4], seats: [...DEFAULT_SEATS],
+      me: null, authMode: 'login', regRole: 'customer', regPhotoData: '',
+      kind: 'taxi', payMethod: 'cash', seat: DEFAULT_SEATS[4], seats: [...DEFAULT_SEATS],
       orders: [], ads: [], topups: [], users: [], locations: {},
       sound: true, pickMode: 'pickup', pickupCoords: null, dropCoords: null,
       activeOrderId: null, watchId: null, tracking: false
@@ -316,21 +367,46 @@
     const formatErr = err => !err ? 'خطأ غير معروف' : [err.code, err.message, err.details, err.hint].filter(Boolean).join(' | ');
 
     function toast(msg, isErr = false) {
-      const el = $('toast');
-      el.textContent = msg; el.style.background = isErr ? 'var(--err)' : 'var(--ok)'; el.style.display = 'block';
+      const el = $('toast'); el.textContent = msg; el.style.background = isErr ? 'var(--err)' : 'var(--ok)'; el.style.display = 'block';
       clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
     }
     function showAuthErr(msg) { $('err-box').textContent = msg; $('err-box').style.display = msg ? 'block' : 'none'; }
 
-    function playBeep() {
-      if (!state.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.08;
-        o.connect(g); g.connect(ctx.destination); o.start();
-        setTimeout(() => { o.stop(); ctx.close(); }, 180);
-      } catch (_) {}
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 240;
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject; img.src = reader.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    function openCapSection(secId) {
+      ['cap-sec-trips','cap-sec-wallet','cap-sec-rating','cap-sec-settings','cap-sec-help'].forEach(id => $(id).style.display = id === secId ? 'block' : 'none');
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode; showAuthErr('');
+      $('mode-login').classList.toggle('active', mode === 'login');
+      $('mode-signup').classList.toggle('active', mode === 'signup');
+      $('signup-fields').style.display = mode === 'signup' ? 'block' : 'none';
+      $('btn-auth-submit').textContent = mode === 'login' ? 'دخول' : 'تسجيل الحساب';
+    }
+    function setRegRole(role) {
+      state.regRole = role;
+      $('role-customer').classList.toggle('active', role === 'customer');
+      $('role-captain').classList.toggle('active', role === 'captain');
+      $('captain-fields').style.display = role === 'captain' ? 'block' : 'none';
     }
 
     function parseCoords(text) {
@@ -340,13 +416,11 @@
       const lat = Number(m[1]), lng = Number(m[2]);
       return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? { lat, lng } : null;
     }
-
     function haversineKm(a, b) {
       const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
       const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
     }
-
     function buildGmapsUrl(origin, dest, waypoint) {
       const p = new URLSearchParams({ api: '1', travelmode: 'driving' });
       if (origin) p.set('origin', `${origin.lat},${origin.lng}`);
@@ -363,34 +437,23 @@
       let km = haversineKm(p, d) * 1.25, mins = Math.max(2, Math.round((km / 45) * 60)), coords = [[p.lat, p.lng], [d.lat, d.lng]];
       try {
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`);
-        if (res.ok) {
-          const j = await res.json(), rt = j.routes && j.routes[0];
-          if (rt) { km = rt.distance / 1000; mins = Math.max(1, Math.round(rt.duration / 60)); coords = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]); }
-        }
+        if (res.ok) { const j = await res.json(), rt = j.routes?.[0]; if (rt) { km = rt.distance / 1000; mins = Math.max(1, Math.round(rt.duration / 60)); coords = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]); } }
       } catch (_) {}
       const suggested = Math.max(1500, Math.round((1500 + km * 600) / 500) * 500);
-      $('route-km').textContent = `${km.toFixed(1)} كم`;
-      $('route-eta').textContent = `${mins} د`;
-      $('route-fare').textContent = fmt(suggested);
-      if (map) {
-        if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(coords, { color: '#2563EB', weight: 4 }).addTo(map);
-        map.fitBounds(routeLine.getBounds(), { padding: [26, 26] });
-      }
+      $('route-km').textContent = `${km.toFixed(1)} كم`; $('route-eta').textContent = `${mins} د`; $('route-fare').textContent = fmt(suggested);
+      if (map) { if (routeLine) map.removeLayer(routeLine); routeLine = L.polyline(coords, { color: '#2563EB', weight: 4 }).addTo(map); map.fitBounds(routeLine.getBounds(), { padding: [26, 26] }); }
     }
 
     function setPoint(type, latlng, labelText) {
       initMap();
       if (type === 'pickup') {
-        state.pickupCoords = latlng;
-        $('pickup').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        state.pickupCoords = latlng; $('pickup').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
         if (pickMarker) pickMarker.setLatLng([latlng.lat, latlng.lng]);
-        else pickMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#10B981', fillOpacity: 1 }).addTo(map).bindPopup('الانطلاق');
+        else pickMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#10B981', fillOpacity: 1 }).addTo(map);
       } else {
-        state.dropCoords = latlng;
-        $('drop').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
+        state.dropCoords = latlng; $('drop').value = labelText || `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
         if (dropMarker) dropMarker.setLatLng([latlng.lat, latlng.lng]);
-        else dropMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#EF4444', fillOpacity: 1 }).addTo(map).bindPopup('الوجهة');
+        else dropMarker = L.circleMarker([latlng.lat, latlng.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#EF4444', fillOpacity: 1 }).addTo(map);
       }
       computeRouteMetrics();
     }
@@ -398,7 +461,7 @@
     function updateDriverMarker(loc) {
       if (!map || !loc) return;
       const pos = [loc.lat, loc.lng];
-      if (!driverMarker) driverMarker = L.circleMarker(pos, { radius: 10, color: '#000', weight: 2, fillColor: '#FACC15', fillOpacity: 1 }).addTo(map).bindPopup('الكابتن');
+      if (!driverMarker) driverMarker = L.circleMarker(pos, { radius: 10, color: '#000', weight: 2, fillColor: '#FACC15', fillOpacity: 1 }).addTo(map);
       else driverMarker.setLatLng(pos);
     }
     function clearDriverMarker() { if (map && driverMarker) { map.removeLayer(driverMarker); driverMarker = null; } }
@@ -407,29 +470,20 @@
       if (map || !window.L) return;
       map = L.map('map', { zoomControl: false }).setView([36.6565, 42.6072], 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-      map.on('moveend', () => {
-        const c = map.getCenter();
-        $('pin-label').textContent = `${state.pickMode === 'pickup' ? 'الانطلاق' : 'الوجهة'}: ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
-      });
+      map.on('moveend', () => { const c = map.getCenter(); $('pin-label').textContent = `${state.pickMode === 'pickup' ? 'الانطلاق' : 'الوجهة'}: ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`; });
     }
 
     async function checkConnection() {
       const el = $('conn-status');
-      if (!sb) { el.textContent = '❌ SDK غير محمّل'; el.style.color = '#FCA5A5'; return false; }
+      if (!sb) { el.textContent = '❌ SDK غير محمّل'; return false; }
       const { data, error } = await sb.from('wz_seats').select('id').limit(5);
-      if (error) { el.textContent = `❌ ${formatErr(error)}`; el.style.color = '#FCA5A5'; return false; }
-      el.textContent = `✅ متصل (v14) • المقاعد: ${data ? data.length : 0}`;
-      el.style.color = '#6EE7B7'; return true;
+      if (error) { el.textContent = `❌ ${formatErr(error)}`; return false; }
+      el.textContent = `✅ متصل (v15) • المقاعد: ${data ? data.length : 0}`; el.style.color = '#6EE7B7'; return true;
     }
 
     function switchTab(t) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.t === t));
-      $('home').style.display = t === 'home' ? 'flex' : 'none';
-      $('trips').style.display = t === 'trips' ? 'block' : 'none';
-      $('ads').style.display = t === 'ads' ? 'block' : 'none';
-      $('captain').style.display = t === 'captain' ? 'block' : 'none';
-      $('admin').style.display = t === 'admin' ? 'block' : 'none';
-      $('account').style.display = t === 'account' ? 'block' : 'none';
+      ['home','trips','ads','captain','admin','account'].forEach(id => $(id).style.display = id === t ? (id === 'home' ? 'flex' : 'block') : 'none');
       if (t === 'home') { initMap(); setTimeout(() => map && map.invalidateSize(), 120); }
       renderAll();
     }
@@ -437,18 +491,14 @@
     async function loadCloud() {
       if (!sb) return;
       const [uRes, sRes, oRes, aRes, tRes, lRes] = await Promise.all([
-        sb.from('wz_users').select('*'),
-        sb.from('wz_seats').select('*'),
+        sb.from('wz_users').select('*'), sb.from('wz_seats').select('*'),
         sb.from('wz_orders').select('*').order('created_at', { ascending: false }),
         sb.from('wz_ads').select('*').order('created_at', { ascending: false }),
         sb.from('wz_topups').select('*').order('created_at', { ascending: false }),
         sb.from('wz_driver_locations').select('*')
       ]);
       if (uRes.data) state.users = uRes.data;
-      if (sRes.data && sRes.data.length) {
-        state.seats = sRes.data;
-        if (!state.seat || !state.seats.some(x => x.id === state.seat.id)) state.seat = state.seats[state.seats.length - 1];
-      }
+      if (sRes.data?.length) { state.seats = sRes.data; if (!state.seats.some(x => x.id === state.seat?.id)) state.seat = state.seats[state.seats.length - 1]; }
       if (oRes.data) state.orders = oRes.data;
       if (aRes.data) state.ads = aRes.data;
       if (tRes.data) state.topups = tRes.data;
@@ -462,11 +512,8 @@
 
     function subscribeRealtime() {
       if (!sb || rtChannel) return;
-      rtChannel = sb.channel('wz-live-v14')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_orders' }, p => {
-          if (p.eventType === 'INSERT' && p.new?.status === 'pending') playBeep();
-          loadCloud();
-        })
+      rtChannel = sb.channel('wz-live-v15')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_orders' }, loadCloud)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'wz_driver_locations' }, p => {
           if (p.eventType === 'DELETE' && p.old?.captain_phone) { delete state.locations[p.old.captain_phone]; clearDriverMarker(); }
           else if (p.new?.captain_phone) { state.locations[p.new.captain_phone] = p.new; updateDriverMarker(p.new); }
@@ -486,16 +533,13 @@
         state.locations[state.me.phone] = loc; updateDriverMarker(loc);
         if (sb && state.me) await sb.from('wz_driver_locations').upsert(loc, { onConflict: 'captain_phone' });
       }, err => toast('GPS: ' + err.message, true), { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
-      state.tracking = true; $('gps-badge').textContent = '🟢 التتبع مباشر'; $('btn-toggle-gps').textContent = 'إيقاف التتبع';
+      state.tracking = true; $('gps-badge').textContent = '🟢 مباشر'; $('btn-toggle-gps').textContent = 'إيقاف التتبع';
     }
 
     async function stopDriverTracking(removeRemote = false) {
       if (state.watchId !== null) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
-      state.tracking = false; $('gps-badge').textContent = '📡 التتبع متوقف'; $('btn-toggle-gps').textContent = 'تشغيل التتبع الحي';
-      if (removeRemote && sb && state.me) {
-        delete state.locations[state.me.phone]; clearDriverMarker();
-        try { await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone); } catch (_) {}
-      }
+      state.tracking = false; $('gps-badge').textContent = '📡 متوقف'; $('btn-toggle-gps').textContent = 'تشغيل التتبع الحي';
+      if (removeRemote && sb && state.me) { delete state.locations[state.me.phone]; clearDriverMarker(); try { await sb.from('wz_driver_locations').delete().eq('captain_phone', state.me.phone); } catch (_) {} }
     }
 
     async function completeOrder(orderId) {
@@ -512,15 +556,12 @@
     }
 
     function trackOrderOnMap(orderId) {
-      const o = state.orders.find(x => x.id === orderId);
-      if (!o) return;
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
       switchTab('home');
       const p = parseCoords(o.pickup), d = parseCoords(o.drop_loc);
-      if (p) setPoint('pickup', p, o.pickup);
-      if (d) setPoint('drop', d, o.drop_loc);
+      if (p) setPoint('pickup', p, o.pickup); if (d) setPoint('drop', d, o.drop_loc);
       const loc = o.status === 'accepted' && o.captain && state.locations[o.captain];
-      if (loc) { updateDriverMarker(loc); map && map.setView([loc.lat, loc.lng], 15); }
-      else clearDriverMarker();
+      if (loc) { updateDriverMarker(loc); map?.setView([loc.lat, loc.lng], 15); } else clearDriverMarker();
     }
 
     function renderSeats() {
@@ -537,12 +578,20 @@
     function renderAll() {
       renderSeats();
       if (!state.me) return;
-      const isCapOrAdm = state.me.role === 'captain' || state.me.role === 'admin';
-      $('nav-cap').style.display = isCapOrAdm ? 'flex' : 'none';
-      $('nav-adm').style.display = state.me.role === 'admin' ? 'flex' : 'none';
+      const isCap = state.me.role === 'captain', isAdm = state.me.role === 'admin';
+      $('nav-cap').style.display = (isCap || isAdm) ? 'flex' : 'none';
+      $('nav-adm').style.display = isAdm ? 'flex' : 'none';
       $('who').textContent = state.me.name || state.me.phone;
       $('cap-bal').textContent = fmt(state.me.balance);
       $('home-bal').textContent = Number(state.me.balance || 0).toLocaleString('en-US');
+
+      $('cap-avatar').src = state.me.avatar_url || DEFAULT_AVATAR;
+      $('cap-name').textContent = state.me.name || state.me.phone;
+      $('cap-meta').textContent = `ID: ${state.me.phone} • ⭐ 5.0`;
+      $('cap-car').textContent = `السيارة: ${state.me.car_type || '-'} • ${state.me.car_plate || '-'}`;
+      $('edit-car-type').value = state.me.car_type || '';
+      $('edit-car-plate').value = state.me.car_plate || '';
+
       $('acc-info').innerHTML = `الاسم: <strong>${state.me.name || '-'}</strong><br>الهاتف: <strong>${state.me.phone}</strong><br>الدور: <strong>${state.me.role}</strong><br>الرصيد: <strong>${fmt(state.me.balance)}</strong>`;
 
       const openTrip = state.orders.find(o => o.phone === state.me.phone && (o.status === 'pending' || o.status === 'accepted'));
@@ -576,7 +625,7 @@
       const activeAds = state.ads.filter(a => a.status === 'approved');
       $('ads-list').innerHTML = activeAds.length ? activeAds.map(a => `<div class="ad-card"><div class="row"><strong style="color:var(--primary);">${a.title}</strong><span class="muted">${a.owner}</span></div><div style="margin-bottom:6px;">${a.body}</div><div class="muted">تواصل: ${a.phone}</div></div>`).join('') : '<div class="muted">لا توجد إعلانات فعالة.</div>';
 
-      if (state.me.role === 'admin') {
+      if (isAdm) {
         const pTops = state.topups.filter(t => t.status === 'pending');
         $('adm-topups').innerHTML = pTops.length ? pTops.map(t => `<div class="ad-card"><div class="row"><strong>${t.phone} – ${fmt(t.amount)}</strong><span>${t.ref || '-'}</span></div><button type="button" class="sm" style="background:var(--ok);color:#fff;" onclick="approveTopup('${t.id}','${t.phone}',${t.amount})">اعتماد</button><button type="button" class="sm" style="background:var(--err);color:#fff;" onclick="rejectTopup('${t.id}')">رفض</button></div>`).join('') : '<div class="muted">لا توجد طلبات.</div>';
         const pAds = state.ads.filter(a => a.status === 'pending');
@@ -592,70 +641,88 @@
       if (data === 'ALREADY_TAKEN') { toast('تم قبول الطلب مسبقاً', true); return loadCloud(); }
       state.activeOrderId = id; startDriverTracking(id); toast('تم قبول الطلب وبدء التتبع'); await loadCloud();
     }
-    async function approveTopup(id, phone, amount) {
-      const t = state.users.find(u => u.phone === phone);
-      await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + Number(amount || 0) }).eq('phone', phone);
-      await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id); toast('تم الشحن'); loadCloud();
-    }
+    async function approveTopup(id, phone, amount) { const t = state.users.find(u => u.phone === phone); await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + Number(amount || 0) }).eq('phone', phone); await sb.from('wz_topups').update({ status: 'approved' }).eq('id', id); toast('تم الشحن'); loadCloud(); }
     async function rejectTopup(id) { await sb.from('wz_topups').update({ status: 'rejected' }).eq('id', id); loadCloud(); }
     async function approveAd(id) { await sb.from('wz_ads').update({ status: 'approved' }).eq('id', id); loadCloud(); }
     async function rejectAd(id) { await sb.from('wz_ads').update({ status: 'rejected' }).eq('id', id); loadCloud(); }
-    async function addBalance(phone, delta) {
-      const t = state.users.find(u => u.phone === phone);
-      await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + delta }).eq('phone', phone); loadCloud();
-    }
+    async function addBalance(phone, delta) { const t = state.users.find(u => u.phone === phone); await sb.from('wz_users').update({ balance: Number(t?.balance || 0) + delta }).eq('phone', phone); loadCloud(); }
 
-    $('btn-seed-seats').onclick = async () => {
-      const { error } = await sb.from('wz_seats').upsert(DEFAULT_SEATS, { onConflict: 'id' });
-      if (error) return toast(formatErr(error), true);
-      toast('تمت تعبئة المقاعد'); await checkConnection(); await loadCloud();
-    };
-    $('btn-force-update').onclick = async () => {
-      try {
-        if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
-        if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
-      } catch (_) {}
-      const u = new URL(location.href); u.searchParams.set('v', '14_' + Date.now()); location.replace(u.toString());
+    $('mode-login').onclick = () => setAuthMode('login');
+    $('mode-signup').onclick = () => setAuthMode('signup');
+    $('role-customer').onclick = () => setRegRole('customer');
+    $('role-captain').onclick = () => setRegRole('captain');
+    $('reg-photo').onchange = async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.regPhotoData = await compressImage(f); $('reg-photo-prev').src = state.regPhotoData; } catch (_) { toast('تعذر قراءة الصورة', true); }
     };
 
-    $('btn-login').onclick = async () => {
+    $('btn-auth-submit').onclick = async () => {
       showAuthErr('');
       const phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
-      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
-      const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
-      if (error) return showAuthErr(formatErr(error));
-      if (!data) return showAuthErr('الحساب غير موجود');
-      if (String(data.pass || '') !== pass) return showAuthErr('كلمة المرور غير صحيحة');
-      state.me = data; localStorage.setItem('wz_me', JSON.stringify(data));
-      $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
-      subscribeRealtime(); await loadCloud(); switchTab('home');
+      if (!phone || !pass) return showAuthErr('أدخل رقم الموبايل ورمز الدخول');
+      if (!sb) return showAuthErr('تعذر الاتصال بقاعدة البيانات');
+
+      if (state.authMode === 'login') {
+        const { data, error } = await sb.from('wz_users').select('*').eq('phone', phone).maybeSingle();
+        if (error) return showAuthErr(formatErr(error));
+        if (!data) return showAuthErr('الحساب غير موجود، اختر إنشاء حساب');
+        if (String(data.pass || '') !== pass) return showAuthErr('رمز الدخول غير صحيح');
+        state.me = data; localStorage.setItem('wz_me', JSON.stringify(data));
+        $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
+        subscribeRealtime(); await loadCloud();
+        switchTab(data.role === 'captain' ? 'captain' : data.role === 'admin' ? 'admin' : 'home');
+      } else {
+        const name = $('reg-name').value.trim();
+        if (!name) return showAuthErr('أدخل الاسم الكامل');
+        const { data: existing } = await sb.from('wz_users').select('phone').eq('phone', phone).maybeSingle();
+        if (existing) return showAuthErr('رقم الموبايل مسجل مسبقاً، لا يمكن تكرار التسجيل');
+
+        const role = phone === '07878690236' ? 'admin' : state.regRole;
+        const payload = {
+          phone, name, pass, role,
+          balance: role === 'admin' ? 10000 : 0,
+          active: true,
+          avatar_url: role === 'captain' ? state.regPhotoData : '',
+          car_type: role === 'captain' ? $('reg-car-type').value.trim() : '',
+          car_plate: role === 'captain' ? $('reg-car-plate').value.trim() : ''
+        };
+        if (role === 'captain' && (!payload.avatar_url || !payload.car_type || !payload.car_plate)) {
+          return showAuthErr('للكابتن: الصورة الشخصية ونوع السيارة ورقم السيارة مطلوبة');
+        }
+        const { error } = await sb.from('wz_users').insert(payload);
+        if (error) return showAuthErr('فشل إنشاء الحساب: ' + formatErr(error));
+        state.me = payload; localStorage.setItem('wz_me', JSON.stringify(payload));
+        $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
+        toast('تم إنشاء الحساب بنجاح'); subscribeRealtime(); await loadCloud();
+        switchTab(role === 'captain' ? 'captain' : role === 'admin' ? 'admin' : 'home');
+      }
     };
-    $('btn-reg').onclick = async () => {
-      showAuthErr('');
-      const name = $('auth-name').value.trim() || 'مستخدم', phone = $('auth-phone').value.trim(), pass = $('auth-pass').value.trim();
-      if (!phone || !pass) return showAuthErr('أدخل رقم الهاتف وكلمة المرور');
-      const role = phone === '07878690236' ? 'admin' : 'customer';
-      const payload = { phone, name, pass, role, balance: role === 'admin' ? 10000 : 0, active: true };
-      const { error } = await sb.from('wz_users').upsert(payload, { onConflict: 'phone' });
-      if (error) return showAuthErr(formatErr(error));
-      state.me = payload; localStorage.setItem('wz_me', JSON.stringify(payload));
-      $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
-      subscribeRealtime(); await loadCloud(); switchTab('home');
+
+    $('btn-save-car').onclick = async () => {
+      if (!state.me || !sb) return;
+      const car_type = $('edit-car-type').value.trim(), car_plate = $('edit-car-plate').value.trim();
+      const { error } = await sb.from('wz_users').update({ car_type, car_plate }).eq('phone', state.me.phone);
+      if (error) return toast(formatErr(error), true);
+      toast('تم تحديث بيانات السيارة'); await loadCloud();
     };
+
     $('btn-logout').onclick = async () => {
       await stopDriverTracking(false); localStorage.removeItem('wz_me'); state.me = null;
       $('bottom-nav').style.display = 'none'; ['home','trips','ads','captain','admin','account'].forEach(id => $(id).style.display = 'none');
       $('auth').style.display = 'flex'; $('who').textContent = '';
     };
 
+    $('btn-seed-seats').onclick = async () => { const { error } = await sb.from('wz_seats').upsert(DEFAULT_SEATS, { onConflict: 'id' }); if (error) return toast(formatErr(error), true); toast('تمت تعبئة المقاعد'); await checkConnection(); await loadCloud(); };
+    $('btn-force-update').onclick = async () => {
+      try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch (_) {}
+      const u = new URL(location.href); u.searchParams.set('v', '15_' + Date.now()); location.replace(u.toString());
+    };
     $('btn-sound').onclick = () => { state.sound = !state.sound; $('btn-sound').textContent = state.sound ? '🔔' : '🔕'; };
     document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.t));
     $('mode-pickup').onclick = () => { state.pickMode = 'pickup'; $('mode-pickup').classList.add('active'); $('mode-drop').classList.remove('active'); };
     $('mode-drop').onclick = () => { state.pickMode = 'drop'; $('mode-drop').classList.add('active'); $('mode-pickup').classList.remove('active'); };
     $('btn-confirm-pin').onclick = () => { if (!map) return; const c = map.getCenter(); setPoint(state.pickMode, { lat: c.lat, lng: c.lng }); toast('تم تأكيد الموقع'); };
-    $('btn-my-gps').onclick = () => {
-      navigator.geolocation?.getCurrentPosition(pos => { const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude }; map?.setView([pt.lat, pt.lng], 15); setPoint(state.pickMode, pt); }, e => toast(e.message, true));
-    };
+    $('btn-my-gps').onclick = () => { navigator.geolocation?.getCurrentPosition(pos => { const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude }; map?.setView([pt.lat, pt.lng], 15); setPoint(state.pickMode, pt); }, e => toast(e.message, true)); };
     $('btn-clear-route').onclick = () => { state.pickupCoords = null; state.dropCoords = null; $('pickup').value = ''; $('drop').value = ''; [pickMarker, dropMarker, routeLine].forEach(l => l && map?.removeLayer(l)); pickMarker = dropMarker = routeLine = null; computeRouteMetrics(); };
     $('pickup').onchange = () => { state.pickupCoords = parseCoords($('pickup').value); computeRouteMetrics(); };
     $('drop').onchange = () => { state.dropCoords = parseCoords($('drop').value); computeRouteMetrics(); };
@@ -667,43 +734,27 @@
 
     $('btn-order').onclick = async () => {
       if (!state.me || !sb) return toast('سجّل الدخول أولاً', true);
-      const pickup = $('pickup').value.trim(), drop = $('drop').value.trim();
-      const price = Number($('price').value || state.seat?.price || 0);
+      const pickup = $('pickup').value.trim(), drop = $('drop').value.trim(), price = Number($('price').value || state.seat?.price || 0);
       if (!pickup || !drop) return toast('حدد الانطلاق والوجهة', true);
-      const { error } = await sb.from('wz_orders').insert({
-        id: uid(), kind: state.kind, seat_label: state.kind === 'delivery' ? 'توصيل دليفري' : (state.seat?.label || 'سيارة كاملة'),
-        name: state.me.name || state.me.phone, phone: state.me.phone, pickup, drop_loc: drop, price, status: 'pending', captain: null
-      });
+      const { error } = await sb.from('wz_orders').insert({ id: uid(), kind: state.kind, seat_label: state.kind === 'delivery' ? 'توصيل دليفري' : (state.seat?.label || 'سيارة كاملة'), name: state.me.name || state.me.phone, phone: state.me.phone, pickup, drop_loc: drop, price, status: 'pending', captain: null });
       if (error) return toast(formatErr(error), true);
       toast('تم نشر الطلب'); await loadCloud();
     };
-    $('btn-topup').onclick = async () => {
-      const amount = Number($('top-amt').value || 0);
-      if (amount <= 0) return toast('أدخل مبلغاً صحيحاً', true);
-      await sb.from('wz_topups').insert({ id: uid(), phone: state.me.phone, card_last4: $('top-card').value.trim().slice(-4), ref: $('top-ref').value.trim(), amount, status: 'pending' });
-      $('top-card').value = ''; $('top-ref').value = ''; toast('تم إرسال طلب الشحن'); loadCloud();
-    };
-    $('btn-ad').onclick = async () => {
-      const title = $('ad-title').value.trim(), body = $('ad-body').value.trim(), days = Number($('ad-days').value || 1);
-      if (!title || !body) return toast('أدخل العنوان والتفاصيل', true);
-      await sb.from('wz_ads').insert({ id: uid(), owner: $('ad-owner').value.trim() || state.me.name, phone: $('ad-phone').value.trim() || state.me.phone, title, body, days, expires_at: null, card_last4: $('ad-card').value.trim().slice(-4), ref: $('ad-ref').value.trim(), fee: days === 7 ? 10000 : days === 3 ? 5000 : 2000, status: 'pending' });
-      $('ad-title').value = ''; $('ad-body').value = ''; toast('تم إرسال الإعلان'); loadCloud();
-    };
+    $('btn-topup').onclick = async () => { const amount = Number($('top-amt').value || 0); if (amount <= 0) return toast('أدخل مبلغاً صحيحاً', true); await sb.from('wz_topups').insert({ id: uid(), phone: state.me.phone, card_last4: $('top-card').value.trim().slice(-4), ref: $('top-ref').value.trim(), amount, status: 'pending' }); $('top-card').value = ''; $('top-ref').value = ''; toast('تم إرسال طلب الشحن'); loadCloud(); };
+    $('btn-ad').onclick = async () => { const title = $('ad-title').value.trim(), body = $('ad-body').value.trim(), days = Number($('ad-days').value || 1); if (!title || !body) return toast('أدخل العنوان والتفاصيل', true); await sb.from('wz_ads').insert({ id: uid(), owner: $('ad-owner').value.trim() || state.me.name, phone: $('ad-phone').value.trim() || state.me.phone, title, body, days, expires_at: null, card_last4: $('ad-card').value.trim().slice(-4), ref: $('ad-ref').value.trim(), fee: days === 7 ? 10000 : days === 3 ? 5000 : 2000, status: 'pending' }); $('ad-title').value = ''; $('ad-body').value = ''; toast('تم إرسال الإعلان'); loadCloud(); };
     $('btn-copy').onclick = async () => { try { await navigator.clipboard.writeText(ADMIN_WALLET); toast('تم نسخ الرقم'); } catch (_) { toast(ADMIN_WALLET); } };
-    $('btn-check-conn').onclick = checkConnection;
-    $('btn-refresh-orders').onclick = loadCloud;
-    $('btn-cap-refresh').onclick = loadCloud;
+    $('btn-check-conn').onclick = checkConnection; $('btn-refresh-orders').onclick = loadCloud; $('btn-cap-refresh').onclick = loadCloud;
 
     (async () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
-      }
+      $('reg-photo-prev').src = DEFAULT_AVATAR;
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=15').catch(() => {});
       renderSeats(); $('price').value = state.seat.price; await checkConnection();
       const saved = localStorage.getItem('wz_me');
       if (saved) {
         try {
           state.me = JSON.parse(saved); $('auth').style.display = 'none'; $('bottom-nav').style.display = 'flex';
-          subscribeRealtime(); await loadCloud(); switchTab('home');
+          subscribeRealtime(); await loadCloud();
+          switchTab(state.me.role === 'captain' ? 'captain' : state.me.role === 'admin' ? 'admin' : 'home');
         } catch (_) { localStorage.removeItem('wz_me'); }
       }
     })();
