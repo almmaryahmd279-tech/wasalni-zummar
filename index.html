@@ -1,199 +1,59 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>وصلني زمار - كراوي داخل وخارج</title>
-    
-    <!-- إعدادات التطبيق والأيقونة (PWA) -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" href="./icon.png">
-    <link rel="apple-touch-icon" href="./icon.png">
-    <meta name="theme-color" content="#FACC15">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="وصلني زمار">
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.backgroundColor = isError ? 'var(--danger)' : 'var(--success)';
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
 
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+function enterAppUI(role = 'customer') {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('header-btns').style.display = 'flex';
+  document.getElementById('mode-tabs').style.display = 'flex';
+  switchTab(role);
+}
 
-    <style>
-        :root {
-            --primary: #FACC15;
-            --primary-dark: #EAB308;
-            --dark-bg: #111827;
-            --card-bg: #1F2937;
-            --input-bg: #374151;
-            --text-light: #F9FAFB;
-            --text-muted: #9CA3AF;
-            --success: #10B981;
-            --danger: #EF4444;
-        }
+async function handleLogin() {
+  const phone = document.getElementById('user-phone').value.trim();
+  const pass = document.getElementById('user-pass').value.trim();
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--dark-bg); color: var(--text-light); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  if (!phone || !pass) {
+    showToast('أدخل رقم الهاتف وكلمة المرور', true);
+    return;
+  }
 
-        header { background-color: var(--primary); color: #000; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px dashed #000; z-index: 1000; }
-        .brand { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; font-weight: 800; }
-        .header-actions { display: flex; gap: 6px; }
-        .menu-btn { background: rgba(0,0,0,0.14); border: none; padding: 6px 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; color: #000; }
+  try {
+    // إذا كنت تستخدم Supabase Auth بالبريد الوهمي أو جدول users، ضع استدعاءك هنا
+    // مثال: تحقق من وجود supabaseClient قبل الاستدعاء
+    if (!window.supabaseClient) {
+      // fallback محلي مؤقت للاختبار فقط
+      localStorage.setItem('wz_session', JSON.stringify({ phone }));
+      enterAppUI('customer');
+      showToast('تم تسجيل الدخول');
+      return;
+    }
 
-        /* شريط التبديل بين الزبون والكابتن والإدارة */
-        .mode-tabs { display: none; background: #0F172A; padding: 6px 10px; gap: 6px; border-bottom: 1px solid #334155; z-index: 999; }
-        .mode-tab { flex: 1; background: var(--card-bg); color: var(--text-muted); border: 1px solid #374151; padding: 8px 4px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; cursor: pointer; text-align: center; }
-        .mode-tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
+    // استبدل هذا بالاستعلام الفعلي لجدولك أو auth
+    const { data, error } = await window.supabaseClient
+      .from('users')
+      .select('id, role')
+      .eq('phone', phone)
+      .eq('password', pass)
+      .maybeSingle();
 
-        /* شريط تثبيت التطبيق */
-        #install-banner { display: none; background: #1E293B; border-bottom: 1px solid #334155; padding: 8px 14px; justify-content: space-between; align-items: center; font-size: 0.85rem; z-index: 998; }
-        .install-btn { background: var(--success); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+    if (error) throw error;
+    if (!data) {
+      showToast('بيانات الدخول غير صحيحة', true);
+      return;
+    }
 
-        /* شاشة تسجيل الدخول */
-        #auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; max-width: 420px; margin: 0 auto; width: 100%; }
-        .auth-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; text-align: center; color: var(--primary); }
-        .auth-sub { font-size: 0.88rem; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
-        .auth-input { width: 100%; background: var(--input-bg); border: 1.5px solid #4B5563; color: #fff; padding: 13px 14px; border-radius: 12px; font-size: 0.95rem; margin-bottom: 12px; outline: none; }
-        .auth-input:focus { border-color: var(--primary); }
-        .btn-primary { width: 100%; background: var(--primary); color: #000; border: none; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
-        .btn-secondary { width: 100%; background: var(--card-bg); color: #fff; border: 1px solid #4B5563; padding: 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-
-        /* شاشة الزبون */
-        #customer-view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
-        #map-container { flex: 1; position: relative; width: 100%; }
-        #map { width: 100%; height: 100%; z-index: 1; }
-        .gps-float-btn { position: absolute; bottom: 16px; left: 14px; z-index: 500; background-color: var(--card-bg); color: var(--primary); border: 2px solid var(--primary); padding: 9px 14px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); cursor: pointer; }
-
-        .booking-sheet { background-color: var(--card-bg); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 14px 16px 20px; box-shadow: 0 -5px 25px rgba(0,0,0,0.6); z-index: 1000; position: relative; }
-        .sheet-handle { width: 38px; height: 4px; background: #4B5563; border-radius: 10px; margin: 0 auto 12px; }
-        .location-box { display: flex; flex-direction: column; gap: 8px; position: relative; }
-        .input-group { display: flex; align-items: center; background-color: var(--input-bg); border-radius: 12px; padding: 3px 10px; border: 1.5px solid transparent; }
-        .input-group:focus-within { border-color: var(--primary); }
-        .input-group input { flex: 1; background: transparent; border: none; color: var(--text-light); padding: 9px 6px; font-size: 0.92rem; outline: none; }
-        .gps-inline-btn { background: rgba(16, 185, 129, 0.18); color: var(--success); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        .search-inline-btn { background: var(--primary); color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-
-        .suggestions-list { position: absolute; bottom: 100%; left: 0; right: 0; background-color: #263142; border: 1px solid #4B5563; border-radius: 12px; max-height: 190px; overflow-y: auto; z-index: 2000; margin-bottom: 6px; box-shadow: 0 -8px 20px rgba(0,0,0,0.5); display: none; }
-        .suggestion-item { padding: 10px 14px; border-bottom: 1px solid #374151; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.88rem; }
-        .suggestion-item i { color: var(--primary); }
-
-        .ride-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-        .ride-card { background-color: var(--input-bg); border: 2px solid transparent; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; transition: all 0.2s; }
-        .ride-card.active { border-color: var(--primary); background-color: rgba(250, 204, 21, 0.15); }
-        .ride-card i { font-size: 1.15rem; color: var(--primary); margin-bottom: 3px; }
-        .ride-name { font-size: 0.8rem; font-weight: 800; display: block; }
-        .ride-price { font-size: 0.75rem; color: var(--primary); font-weight: 700; }
-
-        .seats-selector { display: none; justify-content: space-between; align-items: center; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.3); padding: 7px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.88rem; }
-        .seats-btns { display: flex; align-items: center; gap: 10px; }
-        .seat-btn { background: var(--primary); color: #000; border: none; width: 26px; height: 26px; border-radius: 6px; font-weight: 800; cursor: pointer; }
-
-        .trip-summary { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.85rem; }
-        .trip-summary strong { color: var(--primary); font-size: 0.95rem; }
-
-        #active-order-panel { display: none; text-align: center; padding: 10px 0; }
-        .status-badge { display: inline-block; background: rgba(250, 204, 21, 0.18); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.92rem; margin-bottom: 10px; }
-        .cancel-btn { width: 100%; background: rgba(239, 68, 68, 0.18); color: var(--danger); border: 1px solid var(--danger); padding: 11px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; }
-
-        /* شاشة الكابتن والإدارة */
-        .panel-view { display: none; flex: 1; overflow-y: auto; padding: 16px; }
-        .card-box { background: var(--card-bg); border: 1px solid #374151; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; }
-        .badge-yellow { background: rgba(250, 204, 21, 0.2); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; }
-        .badge-red { background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; }
-        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-        .stat-card { background: #0F172A; border: 1px solid #334155; border-radius: 14px; padding: 12px; text-align: center; }
-        .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--primary); display: block; margin-top: 4px; }
-        .small-btn { border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
-
-        .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background-color: var(--success); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; z-index: 3000; box-shadow: 0 5px 20px rgba(0,0,0,0.4); display: none; text-align: center; width: 90%; max-width: 400px; }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="brand">
-            <img src="./icon.png" alt="شعار" style="width:28px;height:28px;border-radius:6px;" onerror="this.style.display='none'">
-            <span>وصلني زمار</span>
-        </div>
-        <div class="header-actions" id="header-btns" style="display:none;">
-            <button class="menu-btn" onclick="resetMap()" title="إعادة ضبط">إعادة ضبط</button>
-            <button class="menu-btn" onclick="logoutUser()" title="خروج">خروج</button>
-        </div>
-    </header>
-
-    <!-- شريط تثبيت التطبيق على الهاتف -->
-    <div id="install-banner">
-        <span>📲 ثبّت تطبيق <strong>وصلني زمار</strong> على شاشتك</span>
-        <button class="install-btn" id="install-app-btn">تثبيت الآن</button>
-    </div>
-
-    <div class="mode-tabs" id="mode-tabs">
-        <button class="mode-tab active" id="tab-customer" onclick="switchTab('customer')">🚕 اطلب سيارة</button>
-        <button class="mode-tab" id="tab-captain" onclick="switchTab('captain')">🚘 وضع الكابتن</button>
-        <button class="mode-tab" id="tab-admin" style="display:none;" onclick="switchTab('admin')">👑 الإدارة</button>
-    </div>
-
-    <div id="toast" class="toast"></div>
-
-    <!-- شاشة تسجيل الدخول -->
-    <div id="auth-screen">
-        <div class="auth-title">أهلاً بك في وصلني زمار 🚕</div>
-        <div class="auth-sub">سجل الدخول أو أنشئ حسابك لطلب رحلتك</div>
-        <input type="text" id="user-name" class="auth-input" placeholder="اسمك الكامل (للحساب الجديد)">
-        <input type="tel" id="user-phone" class="auth-input" placeholder="رقم الهاتف (07XXXXXXXXX)" dir="ltr" style="text-align:right;">
-        <input type="password" id="user-pass" class="auth-input" placeholder="كلمة المرور (6 أحرف أو أرقام)">
-        <button class="btn-primary" onclick="handleLogin()">دخول</button>
-        <button class="btn-secondary" onclick="handleSignup()">إنشاء حساب جديد</button>
-    </div>
-
-    <!-- 1. شاشة الزبون -->
-    <div id="customer-view">
-        <div id="map-container">
-            <div id="map"></div>
-            <button class="gps-float-btn" onclick="locateUser()">
-                <i class="fa-solid fa-location-crosshairs"></i>
-                <span>موقعي GPS</span>
-            </button>
-        </div>
-
-        <div class="booking-sheet">
-            <div class="sheet-handle"></div>
-
-            <div id="new-order-panel">
-                <div class="location-box">
-                    <div id="suggestions" class="suggestions-list"></div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-circle-dot" style="color: #10B981; margin-left: 8px;"></i>
-                        <input type="text" id="pickup-input" placeholder="نقطة الانطلاق (اضغط GPS أو الخريطة)" readonly>
-                        <button class="gps-inline-btn" onclick="locateUser()">تحديد GPS</button>
-                    </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-magnifying-glass" style="color: #9CA3AF; margin-left: 8px;"></i>
-                        <input type="text" id="dropoff-input" placeholder="اكتب وجهتك (مثل: ابن الأثير، الجامعة، النبي يونس...)" oninput="handleSearchTyping()" onkeydown="if(event.key==='Enter') searchPlaceNow()">
-                        <button class="search-inline-btn" onclick="searchPlaceNow()">بحث</button>
-                    </div>
-                </div>
-
-                <div class="ride-options">
-                    <div class="ride-card active" onclick="selectRide(this, 'داخل زمار', 3000, false)">
-                        <i class="fa-solid fa-car-side"></i>
-                        <span class="ride-name">داخل زمار</span>
-                        <span class="ride-price">3,000 د.ع</span>
-                    </div>
-                    <div class="ride-card" onclick="selectRide(this, 'نفر (زمار-موصل)', 5000, true)">
-                        <i class="fa-solid fa-user-group"></i>
-                        <span class="ride-name">كروة نفر</span>
-                        <span class="ride-price">5,000 د.ع</span>
-                    </div>
-                    <div class="ride-card" onclick="selectRide(this, 'خصوصي (زمار-موصل)', 20000, false)">
-                        <i class="fa-solid fa-taxi"></i>
-                        <span class="ride-name">خصوصي موصل</span>
-                        <span class="ride-price">20,000 د.ع</span>
-                    </div>
-                </div>
-
-                <div class="seats-selector" id="seats-box">
-                    <span>عدد النفرات (5,000
+    localStorage.setItem('wz_session', JSON.stringify(data));
+    enterAppUI(data.role || 'customer');
+    showToast('أهلاً بك في وصلني زمار');
+  } catch (err) {
+    console.error(err);
+    showToast('تعذر تسجيل الدخول: ' + (err.message || 'تحقق من الاتصال'), true);
+  }
+}
