@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --primary:#FACC15; --bg:#0B1120; --card:#111827; --input:#374151; --text:#F9FAFB; --muted:#9CA3AF; --ok:#10B981; --err:#EF4444; --bd:#334155; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Tajawal',sans-serif; }
@@ -84,7 +85,7 @@
     <div class="sheet">
       <div class="seg">
         <button type="button" class="active" data-kind="ride">🚕 طلب كروة</button>
-        <button type="button" class="active" style="background:#1F2937;color:#fff;border-color:var(--bd);" data-kind="mail">📦 توصيل بريد</button>
+        <button type="button" style="background:#1F2937;color:#fff;border-color:var(--bd);" data-kind="mail">📦 توصيل بريد</button>
       </div>
       <div id="seat-wrap">
         <div style="font-size:.8rem;color:var(--muted);margin-bottom:5px;">اختر نوع الكروة / عدد الأنفار:</div>
@@ -158,11 +159,13 @@
 
   <script>
     (function () {
+      const SB_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
+      const SB_KEY = 'Sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+
       const ADMINS = ['07878690236', '07500632717'];
       const OWNER_NAME = 'احمد المعماري', OWNER_PHONE = '07878690236', OWNER_PASS = '2532044';
       const PAY_DEST = '6359362693';
       const K = { users:'wz_u_v10', ses:'wz_s_v10', orders:'wz_o_v10', topups:'wz_t_v10', ads:'wz_a_v10', seats:'wz_seat_v10' };
-
       const DEFAULT_SEATS = [
         { id:'1', label:'نفر واحد', price:5000, enabled:true },
         { id:'2', label:'2 نفر', price:10000, enabled:true },
@@ -171,8 +174,12 @@
         { id:'full', label:'سيارة كاملة', price:20000, enabled:true }
       ];
 
+      const hasSb = !!(window.supabase && SB_KEY && !SB_KEY.includes('PASTE_'));
+      const sb = hasSb ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
       let me = null, map = null, kind = 'ride', pickTarget = 'pickup', pickupPt = null, dropPt = null, line = null, mPick = null, mDrop = null;
       let selSeatId = '1', lastOrderCount = 0, audioCtx = null;
+      let cache = { users:[], orders:[], topups:[], ads:[], seats:DEFAULT_SEATS };
 
       const errBox = document.getElementById('err-box');
       const showErr = (m) => { errBox.textContent = m || ''; errBox.style.display = m ? 'block' : 'none'; };
@@ -183,6 +190,59 @@
       const toast = (m,bad) => { const t=document.getElementById('toast'); t.textContent=m; t.style.background=bad?'#EF4444':'#10B981'; t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none',2800); };
 
       if (!read(K.seats, null)) write(K.seats, DEFAULT_SEATS);
+
+      const mapOrderFromDb = (r) => ({ id:r.id, kind:r.kind, seatLabel:r.seat_label, name:r.name, phone:r.phone, pickup:r.pickup, drop:r.drop_loc, price:r.price, status:r.status, captain:r.captain });
+      const mapAdFromDb = (r) => ({ id:r.id, owner:r.owner, phone:r.phone, title:r.title, body:r.body, days:r.days, expiresAt:r.expires_at, cardLast4:r.card_last4, ref:r.ref, fee:r.fee, status:r.status });
+      const mapTopupFromDb = (r) => ({ id:r.id, phone:r.phone, cardLast4:r.card_last4, ref:r.ref, amt:r.amt, status:r.status });
+
+      async function syncAll() {
+        cache.users = read(K.users, []);
+        cache.orders = read(K.orders, []);
+        cache.topups = read(K.topups, []);
+        cache.ads = read(K.ads, []);
+        cache.seats = read(K.seats, DEFAULT_SEATS);
+        if (!sb) return;
+        try {
+          const [u, o, t, a, s] = await Promise.all([
+            sb.from('wz_users').select('*'),
+            sb.from('wz_orders').select('*').order('created_at', { ascending:false }),
+            sb.from('wz_topups').select('*').order('created_at', { ascending:false }),
+            sb.from('wz_ads').select('*').order('created_at', { ascending:false }),
+            sb.from('wz_seats').select('*')
+          ]);
+          if (!u.error && u.data) { cache.users = u.data; write(K.users, u.data); }
+          if (!o.error && o.data) { cache.orders = o.data.map(mapOrderFromDb); write(K.orders, cache.orders); }
+          if (!t.error && t.data) { cache.topups = t.data.map(mapTopupFromDb); write(K.topups, cache.topups); }
+          if (!a.error && a.data) { cache.ads = a.data.map(mapAdFromDb); write(K.ads, cache.ads); }
+          if (!s.error && s.data && s.data.length) { cache.seats = s.data; write(K.seats, s.data); }
+        } catch (_) {}
+      }
+
+      function subscribeRealtime() {
+        if (!sb) return;
+        sb.channel('wz-live')
+          .on('postgres_changes', { event:'*', schema:'public', table:'wz_orders' }, async () => {
+            const prev = cache.orders.filter(x => x.status === 'pending').length;
+            await syncAll();
+            const nowP = cache.orders.filter(x => x.status === 'pending').length;
+            if (nowP > prev) playAlert('طلب جديد وصلني زمار', 'يوجد طلب بانتظار الكباتن');
+            refreshActiveView();
+          })
+          .on('postgres_changes', { event:'*', schema:'public', table:'wz_ads' }, async () => { await syncAll(); refreshActiveView(); })
+          .on('postgres_changes', { event:'*', schema:'public', table:'wz_topups' }, async () => { await syncAll(); refreshActiveView(); })
+          .on('postgres_changes', { event:'*', schema:'public', table:'wz_users' }, async () => { await syncAll(); refreshActiveView(); })
+          .on('postgres_changes', { event:'*', schema:'public', table:'wz_seats' }, async () => { await syncAll(); renderSeats(); })
+          .subscribe();
+      }
+
+      function refreshActiveView() {
+        if (!me) return;
+        me = cache.users.find(x => x.phone === me.phone) || me;
+        if (document.getElementById('customer').style.display === 'flex') { renderSeats(); renderMyOrder(); }
+        if (document.getElementById('ads').style.display === 'block') renderAds();
+        if (document.getElementById('captain').style.display === 'block') renderCaptain();
+        if (document.getElementById('admin').style.display === 'block') renderAdmin();
+      }
 
       document.addEventListener('click', (e) => {
         if (e.target.closest('.copy-dest')) {
@@ -210,30 +270,33 @@
         toast('تم تفعيل التنبيه الصوتي');
       };
 
-      function auth(isSignup) {
+      async function auth(isSignup) {
         showErr('');
+        await syncAll();
         const rawName = (document.getElementById('inp-name').value || '').trim();
         const phone = phoneNorm(document.getElementById('inp-phone').value);
         const pass = toAscii(document.getElementById('inp-pass').value).trim();
         if (phone.length < 10 || !pass) return showErr('أدخل رقم الهاتف وكلمة المرور');
-        const users = read(K.users, []);
-        let u = users.find(x => x.phone === phone);
+        let u = cache.users.find(x => x.phone === phone);
         if (phone === OWNER_PHONE) {
           if (pass !== OWNER_PASS) return showErr('الرمز غير صحيح (2532044)');
           u = { name: rawName || OWNER_NAME, phone, pass: OWNER_PASS, role: 'admin', balance: u?.balance ?? 10000, active: true };
-          write(K.users, [...users.filter(x => x.phone !== phone), u]);
+          cache.users = [...cache.users.filter(x => x.phone !== phone), u];
+          write(K.users, cache.users);
+          if (sb) await sb.from('wz_users').upsert(u);
           return login(u);
         }
         if (isSignup && u) return showErr('الرقم مسجل مسبقاً');
         if (!u) {
           u = { name: rawName || 'مستخدم', phone, pass, role: ADMINS.includes(phone) ? 'admin' : 'customer', balance: 0, active: true };
-          users.push(u); write(K.users, users);
+          cache.users.push(u); write(K.users, cache.users);
+          if (sb) await sb.from('wz_users').upsert(u);
         } else if (u.pass !== pass) return showErr('كلمة المرور غير صحيحة');
         login(u);
       }
 
       function login(u) {
-        me = read(K.users, []).find(x => x.phone === u.phone) || u;
+        me = cache.users.find(x => x.phone === u.phone) || u;
         write(K.ses, me);
         document.getElementById('auth').style.display = 'none';
         document.getElementById('hdr-btns').style.display = 'flex';
@@ -243,27 +306,24 @@
         document.getElementById('tab-adm').style.display = isAdm ? 'block' : 'none';
         document.getElementById('who').textContent = me.name + (isAdm ? ' • إدارة' : (me.role === 'captain' ? ' • كابتن' : ''));
         switchTab('customer');
-        lastOrderCount = read(K.orders, []).filter(o => o.status === 'pending').length;
+        lastOrderCount = cache.orders.filter(o => o.status === 'pending').length;
       }
 
       function renderSeats() {
-        const seats = (read(K.seats, DEFAULT_SEATS) || DEFAULT_SEATS).filter(s => s.enabled !== false);
+        const seats = (cache.seats || DEFAULT_SEATS).filter(s => s.enabled !== false);
         if (!seats.some(s => s.id === selSeatId) && seats.length) selSeatId = seats[0].id;
         document.getElementById('seats-grid').innerHTML = seats.map(s =>
           `<button type="button" class="seat ${s.id===selSeatId?'active':''}" data-seat="${s.id}">${s.label}<br><span style="font-size:.72rem;color:var(--primary)">${Number(s.price||0).toLocaleString()}</span></button>`
         ).join('') || '<div style="color:var(--muted);font-size:.82rem;">لا توجد خيارات مفعّلة</div>';
         const cur = seats.find(s => s.id === selSeatId);
-        if (cur && !document.getElementById('inp-price').value) {
-          document.getElementById('inp-price').value = cur.price || '';
-        }
+        if (cur && !document.getElementById('inp-price').value) document.getElementById('inp-price').value = cur.price || '';
       }
 
       document.getElementById('seats-grid').onclick = (e) => {
         const b = e.target.closest('[data-seat]');
         if (!b) return;
         selSeatId = b.dataset.seat;
-        const seats = read(K.seats, DEFAULT_SEATS);
-        const cur = seats.find(s => s.id === selSeatId);
+        const cur = (cache.seats || DEFAULT_SEATS).find(s => s.id === selSeatId);
         if (cur && cur.price) document.getElementById('inp-price').value = cur.price;
         renderSeats();
       };
@@ -271,16 +331,10 @@
       function switchTab(t) {
         document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
         ['customer','ads','captain','admin'].forEach(id => document.getElementById(id).style.display = 'none');
-        if (t === 'customer') {
-          document.getElementById('customer').style.display = 'flex';
-          initMap(); renderSeats(); renderMyOrder();
-        } else if (t === 'ads') {
-          document.getElementById('ads').style.display = 'block'; renderAds();
-        } else if (t === 'captain') {
-          document.getElementById('captain').style.display = 'block'; renderCaptain();
-        } else {
-          document.getElementById('admin').style.display = 'block'; renderAdmin();
-        }
+        if (t === 'customer') { document.getElementById('customer').style.display = 'flex'; initMap(); renderSeats(); renderMyOrder(); }
+        else if (t === 'ads') { document.getElementById('ads').style.display = 'block'; renderAds(); }
+        else if (t === 'captain') { document.getElementById('captain').style.display = 'block'; renderCaptain(); }
+        else { document.getElementById('admin').style.display = 'block'; renderAdmin(); }
       }
 
       function distKm(a, b) {
@@ -305,18 +359,14 @@
           map.on('click', (e) => {
             const label = `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
             if (pickTarget === 'pickup') {
-              pickupPt = e.latlng;
-              if (mPick) map.removeLayer(mPick);
+              pickupPt = e.latlng; if (mPick) map.removeLayer(mPick);
               mPick = L.marker(e.latlng).addTo(map).bindPopup('الانطلاق').openPopup();
-              document.getElementById('inp-pickup').value = label;
-              pickTarget = 'drop';
+              document.getElementById('inp-pickup').value = label; pickTarget = 'drop';
               toast('تم تحديد الانطلاق — الآن انقر لتحديد الوصول');
             } else {
-              dropPt = e.latlng;
-              if (mDrop) map.removeLayer(mDrop);
+              dropPt = e.latlng; if (mDrop) map.removeLayer(mDrop);
               mDrop = L.marker(e.latlng).addTo(map).bindPopup('الوصول').openPopup();
-              document.getElementById('inp-drop').value = label;
-              pickTarget = 'pickup';
+              document.getElementById('inp-drop').value = label; pickTarget = 'pickup';
               toast('تم تحديد الوصول');
             }
             updateRoute();
@@ -352,67 +402,71 @@
         document.getElementById('inp-drop').placeholder = kind === 'mail' ? 'عنوان استلام/تسليم البريد ووصف الطرد' : 'موقع الوصول / الوجهة';
       });
 
-      document.getElementById('btn-order').onclick = () => {
+      document.getElementById('btn-order').onclick = async () => {
         const pickup = document.getElementById('inp-pickup').value.trim() || 'زمار';
         const drop = document.getElementById('inp-drop').value.trim();
         const price = Number(toAscii(document.getElementById('inp-price').value));
         if (!drop || !price) return toast('أدخل الوجهة والسعر المقترح', true);
-        const seats = read(K.seats, DEFAULT_SEATS);
-        const seatLabel = kind === 'ride' ? (seats.find(s => s.id === selSeatId)?.label || 'نفر واحد') : 'توصيل بريد';
-        const orders = read(K.orders, []);
-        orders.unshift({ id:Date.now()+'', kind, seatLabel, name:me.name, phone:me.phone, pickup, drop, price, status:'pending', captain:null });
-        write(K.orders, orders); renderMyOrder();
-        playAlert('طلب جديد في وصلني زمار', `${seatLabel} بسعر ${price.toLocaleString()} د.ع`);
+        const seatLabel = kind === 'ride' ? ((cache.seats || DEFAULT_SEATS).find(s => s.id === selSeatId)?.label || 'نفر واحد') : 'توصيل بريد';
+        const o = { id:Date.now()+'', kind, seatLabel, name:me.name, phone:me.phone, pickup, drop, price, status:'pending', captain:null };
+        cache.orders.unshift(o); write(K.orders, cache.orders);
+        if (sb) await sb.from('wz_orders').insert({ id:o.id, kind:o.kind, seat_label:o.seatLabel, name:o.name, phone:o.phone, pickup:o.pickup, drop_loc:o.drop, price:o.price, status:o.status, captain:null });
+        renderMyOrder(); playAlert('طلب جديد في وصلني زمار', `${seatLabel} بسعر ${price.toLocaleString()} د.ع`);
         toast('تم نشر الطلب لجميع الكباتن');
       };
 
       function renderMyOrder() {
-        const act = read(K.orders, []).find(o => o.phone === me.phone && o.status === 'pending');
+        const act = cache.orders.find(o => o.phone === me.phone && o.status === 'pending');
         const box = document.getElementById('my-order');
         if (!act) { box.style.display = 'none'; return; }
         box.style.display = 'block';
         box.innerHTML = `<div class="row"><strong>${act.kind==='mail'?'📦 بريد':'🚕 '+act.seatLabel} • ${Number(act.price).toLocaleString()} د.ع</strong><button class="sm" style="background:var(--err);color:#fff;" id="btn-cancel-my">إلغاء</button></div><div>${act.pickup} → ${act.drop}</div>`;
-        document.getElementById('btn-cancel-my').onclick = () => {
-          write(K.orders, read(K.orders, []).map(o => o.id===act.id ? {...o, status:'cancel'} : o));
+        document.getElementById('btn-cancel-my').onclick = async () => {
+          act.status = 'cancel'; write(K.orders, cache.orders);
+          if (sb) await sb.from('wz_orders').update({ status:'cancel' }).eq('id', act.id);
           renderMyOrder(); toast('تم إلغاء الطلب', true);
         };
       }
 
       function renderCaptain() {
-        const u = read(K.users, []).find(x => x.phone === me.phone) || me;
+        const u = cache.users.find(x => x.phone === me.phone) || me;
         document.getElementById('cap-bal').textContent = Number(u.balance || 0).toLocaleString() + ' د.ع';
-        const orders = read(K.orders, []).filter(o => o.status === 'pending');
+        const orders = cache.orders.filter(o => o.status === 'pending');
         document.getElementById('cap-orders').innerHTML = orders.map(o => `<div class="box"><div class="row"><strong>${o.kind==='mail'?'📦 توصيل بريد':'🚕 '+(o.seatLabel||'طلب كروة')} — ${Number(o.price).toLocaleString()} د.ع</strong><span>${o.phone}</span></div><div style="margin-bottom:8px;">${o.pickup} → ${o.drop}</div><button class="sm" style="background:var(--ok);color:#fff;" data-acc="${o.id}">موافقة وإخفاء الطلب (خصم 1000)</button></div>`).join('') || '<div class="box" style="color:var(--muted)">لا توجد طلبات متاحة حالياً</div>';
       }
 
-      document.getElementById('cap-orders').onclick = (e) => {
+      document.getElementById('cap-orders').onclick = async (e) => {
         const id = e.target.closest('[data-acc]')?.dataset.acc;
         if (!id) return;
-        const orders = read(K.orders, []);
-        const target = orders.find(o => o.id === id && o.status === 'pending');
+        if (sb) {
+          const { data, error } = await sb.rpc('accept_order', { p_order_id: id, p_captain_phone: me.phone });
+          if (error) return toast('تعذر تأكيد الطلب', true);
+          if (data === 'ALREADY_TAKEN') { await syncAll(); renderCaptain(); return toast('وافق عليها كابتن آخر واختفت', true); }
+          if (data === 'NO_BALANCE') return toast('الرصيد غير كافٍ (يلزم 1000 د.ع)', true);
+          await syncAll(); renderCaptain(); return toast('تمت الموافقة واختفى الطلب من الكل');
+        }
+        const target = cache.orders.find(o => o.id === id && o.status === 'pending');
+        const cap = cache.users.find(x => x.phone === me.phone);
         if (!target) return toast('وافق عليها كابتن آخر واختفت', true);
-        const users = read(K.users, []);
-        const cap = users.find(x => x.phone === me.phone);
         if (!cap || (cap.balance || 0) < 1000) return toast('الرصيد غير كافٍ (يلزم 1000 د.ع)', true);
-        cap.balance -= 1000;
-        target.status = 'accepted'; target.captain = me.phone;
-        write(K.users, users); write(K.orders, orders);
+        cap.balance -= 1000; target.status = 'accepted'; target.captain = me.phone;
+        write(K.users, cache.users); write(K.orders, cache.orders);
         renderCaptain(); toast('تمت الموافقة واختفى الطلب من الكل');
       };
 
-      document.getElementById('btn-topup').onclick = () => {
+      document.getElementById('btn-topup').onclick = async () => {
         const card = phoneNorm(document.getElementById('inp-card').value);
         const ref = (document.getElementById('inp-ref').value || '').trim();
         const amt = Number(toAscii(document.getElementById('inp-amt').value));
         if (card.length < 4 || !amt) return toast('أدخل بيانات البطاقة والمبلغ', true);
-        const tps = read(K.topups, []);
-        tps.unshift({ id:Date.now()+'', phone:me.phone, cardLast4:card.slice(-4), ref, amt, status:'pending' });
-        write(K.topups, tps);
+        const t = { id:Date.now()+'', phone:me.phone, cardLast4:card.slice(-4), ref, amt, status:'pending' };
+        cache.topups.unshift(t); write(K.topups, cache.topups);
+        if (sb) await sb.from('wz_topups').insert({ id:t.id, phone:t.phone, card_last4:t.cardLast4, ref:t.ref, amt:t.amt, status:t.status });
         document.getElementById('inp-card').value=''; document.getElementById('inp-ref').value='';
         toast('تم إرسال طلب الشحن للإدارة');
       };
 
-      document.getElementById('btn-ad-submit').onclick = () => {
+      document.getElementById('btn-ad-submit').onclick = async () => {
         const title = document.getElementById('ad-title').value.trim();
         const body = document.getElementById('ad-body').value.trim();
         const days = Number(document.getElementById('ad-days').value) || 7;
@@ -420,21 +474,18 @@
         const ref = (document.getElementById('ad-ref').value || '').trim();
         const fee = Number(toAscii(document.getElementById('ad-fee').value)) || 5000;
         if (!title || !body || card.length < 4) return toast('أكمل بيانات الإعلان والماستر', true);
-        const ads = read(K.ads, []);
-        ads.unshift({ id:Date.now()+'', owner:me.name, phone:me.phone, title, body, days, expiresAt:null, cardLast4:card.slice(-4), ref, fee, status:'pending' });
-        write(K.ads, ads);
+        const a = { id:Date.now()+'', owner:me.name, phone:me.phone, title, body, days, expiresAt:null, cardLast4:card.slice(-4), ref, fee, status:'pending' };
+        cache.ads.unshift(a); write(K.ads, cache.ads);
+        if (sb) await sb.from('wz_ads').insert({ id:a.id, owner:a.owner, phone:a.phone, title:a.title, body:a.body, days:a.days, expires_at:null, card_last4:a.cardLast4, ref:a.ref, fee:a.fee, status:a.status });
         document.getElementById('ad-title').value=''; document.getElementById('ad-body').value=''; document.getElementById('ad-card').value=''; document.getElementById('ad-ref').value='';
-        playAlert('طلب إعلان جديد', title);
-        toast('تم إرسال الإعلان للإدارة لتأكيد الماستر والنشر');
+        playAlert('طلب إعلان جديد', title); toast('تم إرسال الإعلان للإدارة لتأكيد الماستر والنشر');
       };
 
-      function isAdExpired(a) {
-        return a.status === 'published' && a.expiresAt && Date.now() > Number(a.expiresAt);
-      }
+      const isAdExpired = (a) => a.status === 'published' && a.expiresAt && Date.now() > Number(a.expiresAt);
 
       function renderAds() {
         const now = Date.now();
-        const pub = read(K.ads, []).filter(a => a.status === 'published' && (!a.expiresAt || now <= Number(a.expiresAt)));
+        const pub = cache.ads.filter(a => a.status === 'published' && (!a.expiresAt || now <= Number(a.expiresAt)));
         document.getElementById('ads-published').innerHTML = pub.map(a => {
           const rem = a.expiresAt ? Math.max(1, Math.ceil((Number(a.expiresAt) - now) / 86400000)) : (a.days || 7);
           return `<div class="ad-card"><div class="row"><strong style="color:var(--primary)">${a.title}</strong><span style="font-size:.75rem;color:var(--muted)">${a.owner} • متبقي ${rem} يوم</span></div><div>${a.body}</div></div>`;
@@ -442,14 +493,8 @@
       }
 
       function renderAdmin() {
-        const seats = read(K.seats, DEFAULT_SEATS);
-        const ads = read(K.ads, []);
-        const tps = read(K.topups, []);
-        const users = read(K.users, []);
-        const orders = read(K.orders, []);
-
         document.getElementById('adm-seats').innerHTML = '<strong>إعدادات الكروة (نفر إلى 4 / سيارة كاملة)</strong>' +
-          seats.map(s => `<div class="row" style="margin-top:6px;">
+          (cache.seats || DEFAULT_SEATS).map(s => `<div class="row" style="margin-top:6px;">
             <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" data-stog="${s.id}" ${s.enabled!==false?'checked':''}> ${s.label}</label>
             <div style="display:flex;gap:6px;align-items:center;">
               <input class="inp" style="width:92px;margin:0;padding:6px 8px;" type="number" data-spr="${s.id}" value="${s.price||0}">
@@ -457,7 +502,7 @@
             </div>
           </div>`).join('');
 
-        document.getElementById('adm-ads').innerHTML = '<strong>طلبات الإعلانات (محفظة 6359362693)</strong>' + (ads.map(a => {
+        document.getElementById('adm-ads').innerHTML = '<strong>طلبات الإعلانات (محفظة 6359362693)</strong>' + (cache.ads.map(a => {
           const expTag = isAdExpired(a) ? ' • منتهي' : '';
           const daysSel = `<select class="sel" style="width:auto;margin:0;padding:4px 8px;font-size:.78rem;" data-addays="${a.id}">${[1,3,7,14,30].map(d=>`<option value="${d}" ${(a.days||7)===d?'selected':''}>${d} يوم</option>`).join('')}</select>`;
           const actBtns = a.status==='pending'
@@ -466,12 +511,12 @@
           return `<div class="row"><span>${a.title} • ${a.fee} د.ع • ${a.days||7} يوم • *${a.cardLast4}${a.ref?' • إيصال: '+a.ref:''} (${a.status}${expTag})</span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">${actBtns}</div></div>`;
         }).join('') || '<div>لا يوجد</div>');
 
-        document.getElementById('adm-topups').innerHTML = '<strong>طلبات شحن الكباتن (محفظة 6359362693)</strong>' + (tps.map(t => `<div class="row"><span>${t.phone} • ${t.amt} د.ع • *${t.cardLast4}${t.ref?' • إيصال: '+t.ref:''} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-users').innerHTML = '<strong>المستخدمون</strong>' + (users.map(u => `<div class="row"><span>${u.name} (${u.phone}) • ${u.role} • ${u.balance||0}</span><div><button class="sm" style="background:var(--primary);color:#000;" data-prom="${u.phone}">تبديل كابتن</button><button class="sm" style="background:var(--ok);color:#fff;" data-addb="${u.phone}">+10k</button></div></div>`).join('') || '<div>لا يوجد</div>');
-        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (orders.map(o => `<div class="row"><span>${o.kind==='mail'?'بريد':(o.seatLabel||'كروة')}: ${o.pickup} → ${o.drop} (${o.price})</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-topups').innerHTML = '<strong>طلبات شحن الكباتن (محفظة 6359362693)</strong>' + (cache.topups.map(t => `<div class="row"><span>${t.phone} • ${t.amt} د.ع • *${t.cardLast4}${t.ref?' • إيصال: '+t.ref:''} (${t.status})</span>${t.status==='pending'?`<div><button class="sm" style="background:var(--ok);color:#fff;" data-tp="${t.id}" data-ok="1">قبول</button><button class="sm" style="background:var(--err);color:#fff;" data-tp="${t.id}" data-ok="0">رفض</button></div>`:''}</div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-users').innerHTML = '<strong>المستخدمون</strong>' + (cache.users.map(u => `<div class="row"><span>${u.name} (${u.phone}) • ${u.role} • ${u.balance||0}</span><div><button class="sm" style="background:var(--primary);color:#000;" data-prom="${u.phone}">تبديل كابتن</button><button class="sm" style="background:var(--ok);color:#fff;" data-addb="${u.phone}">+10k</button></div></div>`).join('') || '<div>لا يوجد</div>');
+        document.getElementById('adm-orders').innerHTML = '<strong>الطلبات</strong>' + (cache.orders.map(o => `<div class="row"><span>${o.kind==='mail'?'بريد':(o.seatLabel||'كروة')}: ${o.pickup} → ${o.drop} (${o.price})</span><span>${o.status}</span></div>`).join('') || '<div>لا يوجد</div>');
       }
 
-      document.getElementById('admin').onclick = (e) => {
+      document.getElementById('admin').onclick = async (e) => {
         const ssave = e.target.closest('[data-ssave]')?.dataset.ssave;
         const adPub = e.target.closest('[data-adpub]')?.dataset.adpub;
         const adRej = e.target.closest('[data-adrej]')?.dataset.adrej;
@@ -480,77 +525,80 @@
         const prom = e.target.closest('[data-prom]')?.dataset.prom;
         const addb = e.target.closest('[data-addb]')?.dataset.addb;
         if (ssave) {
-          const seats = read(K.seats, DEFAULT_SEATS);
-          const item = seats.find(s => s.id === ssave);
+          const item = cache.seats.find(s => s.id === ssave);
           const pr = document.querySelector(`[data-spr="${ssave}"]`);
           const cb = document.querySelector(`[data-stog="${ssave}"]`);
-          if (item) { item.price = Number(toAscii(pr.value)) || 0; item.enabled = !!cb.checked; write(K.seats, seats); renderSeats(); toast('تم حفظ خيار الكروة'); }
+          if (item) {
+            item.price = Number(toAscii(pr.value)) || 0; item.enabled = !!cb.checked;
+            write(K.seats, cache.seats);
+            if (sb) await sb.from('wz_seats').upsert(item);
+            renderSeats(); toast('تم حفظ خيار الكروة');
+          }
         }
         if (adPub) {
-          const ads = read(K.ads, []);
-          const item = ads.find(x => x.id === adPub);
-          const sel = document.querySelector(`[data-addays="${adPub}"]`);
-          const days = Number(sel?.value) || item?.days || 7;
+          const item = cache.ads.find(x => x.id === adPub);
+          const days = Number(document.querySelector(`[data-addays="${adPub}"]`)?.value) || item?.days || 7;
           if (item) {
-            item.days = days;
-            item.expiresAt = Date.now() + days * 86400000;
-            item.status = 'published';
+            item.days = days; item.expiresAt = Date.now() + days * 86400000; item.status = 'published';
+            write(K.ads, cache.ads);
+            if (sb) await sb.from('wz_ads').update({ days, expires_at:item.expiresAt, status:'published' }).eq('id', adPub);
           }
-          write(K.ads, ads); renderAdmin(); toast(`تم نشر الإعلان لمدة ${days} يوم`);
+          renderAdmin(); toast(`تم نشر الإعلان لمدة ${days} يوم`);
         }
         if (adRej) {
-          const ads = read(K.ads, []);
-          const item = ads.find(x => x.id === adRej);
-          if (item) item.status = 'rejected';
-          write(K.ads, ads); renderAdmin(); toast('تم رفض الإعلان');
+          const item = cache.ads.find(x => x.id === adRej);
+          if (item) { item.status = 'rejected'; write(K.ads, cache.ads); if (sb) await sb.from('wz_ads').update({ status:'rejected' }).eq('id', adRej); }
+          renderAdmin(); toast('تم رفض الإعلان');
         }
         if (adDel) {
-          const ads = read(K.ads, []).filter(x => x.id !== adDel);
-          write(K.ads, ads); renderAdmin(); toast('تم حذف الإعلان');
+          cache.ads = cache.ads.filter(x => x.id !== adDel); write(K.ads, cache.ads);
+          if (sb) await sb.from('wz_ads').delete().eq('id', adDel);
+          renderAdmin(); toast('تم حذف الإعلان');
         }
         if (tp) {
-          const tps = read(K.topups, []);
-          const item = tps.find(x => x.id === tp.dataset.tp);
+          const item = cache.topups.find(x => x.id === tp.dataset.tp);
           item.status = tp.dataset.ok === '1' ? 'approved' : 'rejected';
-          write(K.topups, tps);
+          write(K.topups, cache.topups);
+          if (sb) await sb.from('wz_topups').update({ status:item.status }).eq('id', item.id);
           if (item.status === 'approved') {
-            const users = read(K.users, []);
-            const u = users.find(x => x.phone === item.phone);
-            if (u) { u.balance = (u.balance || 0) + Number(item.amt); write(K.users, users); }
+            const u = cache.users.find(x => x.phone === item.phone);
+            if (u) { u.balance = (u.balance || 0) + Number(item.amt); write(K.users, cache.users); if (sb) await sb.from('wz_users').update({ balance:u.balance }).eq('phone', u.phone); }
           }
           renderAdmin();
         }
         if (prom) {
-          const users = read(K.users, []);
-          const u = users.find(x => x.phone === prom);
+          const u = cache.users.find(x => x.phone === prom);
           u.role = u.role === 'captain' ? 'customer' : 'captain';
           if (u.role === 'captain' && !u.balance) u.balance = 10000;
-          write(K.users, users); renderAdmin();
+          write(K.users, cache.users);
+          if (sb) await sb.from('wz_users').update({ role:u.role, balance:u.balance }).eq('phone', u.phone);
+          renderAdmin();
         }
         if (addb) {
-          const users = read(K.users, []);
-          const u = users.find(x => x.phone === addb);
+          const u = cache.users.find(x => x.phone === addb);
           u.balance = (u.balance || 0) + 10000;
-          write(K.users, users); renderAdmin();
+          write(K.users, cache.users);
+          if (sb) await sb.from('wz_users').update({ balance:u.balance }).eq('phone', u.phone);
+          renderAdmin();
         }
       };
 
-      setInterval(() => {
+      setInterval(async () => {
         if (!me) return;
-        const pending = read(K.orders, []).filter(o => o.status === 'pending').length;
-        if (pending > lastOrderCount) {
-          playAlert('طلب جديد وصلني زمار', 'يوجد طلب كروة أو بريد بانتظار الكباتن');
-          if (document.getElementById('captain').style.display === 'block') renderCaptain();
+        if (!sb) {
+          cache.orders = read(K.orders, []);
+          const pending = cache.orders.filter(o => o.status === 'pending').length;
+          if (pending > lastOrderCount) { playAlert('طلب جديد وصلني زمار', 'يوجد طلب بانتظار الكباتن'); if (document.getElementById('captain').style.display === 'block') renderCaptain(); }
+          lastOrderCount = pending;
+          if (document.getElementById('customer').style.display === 'flex') renderMyOrder();
         }
-        lastOrderCount = pending;
-        if (document.getElementById('customer').style.display === 'flex') renderMyOrder();
-      }, 2500);
+      }, 3000);
 
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && me) {
+          await syncAll();
           if (map) setTimeout(() => map.invalidateSize(), 150);
-          if (document.getElementById('captain').style.display === 'block') renderCaptain();
-          if (document.getElementById('admin').style.display === 'block') renderAdmin();
+          refreshActiveView();
         }
       });
 
@@ -562,12 +610,16 @@
       document.getElementById('btn-logout').onclick = () => { try { localStorage.removeItem(K.ses); } catch (_) {} location.reload(); };
       document.getElementById('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (b) switchTab(b.dataset.t); };
 
-      const saved = read(K.ses, null);
-      if (saved && saved.phone) {
-        document.getElementById('inp-name').value = saved.name || OWNER_NAME;
-        document.getElementById('inp-phone').value = saved.phone;
-        login(saved);
-      }
+      (async () => {
+        await syncAll();
+        subscribeRealtime();
+        const saved = read(K.ses, null);
+        if (saved && saved.phone) {
+          document.getElementById('inp-name').value = saved.name || OWNER_NAME;
+          document.getElementById('inp-phone').value = saved.phone;
+          login(saved);
+        }
+      })();
     })();
   </script>
 </body>
