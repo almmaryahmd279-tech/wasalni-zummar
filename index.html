@@ -1,1 +1,337 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>تكسي زمار</title><meta name="theme-color" content="#FACC15"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/png" href="./icon.png"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>:root{--p:#FACC15;--bg:#0B1120;--c:#111827;--i:#1F2937;--t:#F9FAFB;--m:#9CA3AF;--ok:#10B981;--er:#EF4444;--bd:#2A3950}*{box-sizing:border-box;margin:0;padding:0;font-family:Tajawal,sans-serif}body{background:var(--bg);color:var(--t);min-height:100dvh;padding-bottom:74px}header{position:sticky;top:0;z-index:600;background:var(--p);color:#000;padding:11px 14px;display:flex;justify-content:space-between;align-items:center}.wrap{max-width:560px;margin:0 auto;padding:14px}.card{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:15px;margin-bottom:12px}h1,h2,h3{color:var(--p);margin-bottom:8px}.muted{color:var(--m);font-size:.86rem}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.inp,.sel{width:100%;background:var(--i);border:1px solid #475569;color:#fff;padding:11px 12px;border-radius:12px;margin-bottom:10px;font-size:.94rem}.btn{width:100%;background:var(--p);color:#000;border:none;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}.ok{background:var(--ok);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}.er{background:var(--er);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}.sec{background:#1F2937;color:#fff;border:1px solid #475569;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.pill{padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1F2937;color:var(--p)}#map{height:240px;width:100%;border-radius:14px;margin-bottom:10px;border:1px solid var(--bd)}.item{background:#0F172A;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:700;background:#090D16;border-top:1px solid var(--bd);display:none;padding:6px;gap:4px}.nav button{flex:1;background:0 0;color:var(--m);border:none;border-radius:10px;padding:8px 4px;font-weight:800;font-size:.76rem;cursor:pointer}.nav button.active{background:rgba(250,204,21,.16);color:var(--p)}#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:10px 16px;border-radius:12px;font-weight:800;color:#fff;max-width:92vw;text-align:center}</style></head><body><header><strong>🚕 تكسي زمار</strong><div style="display:flex;gap:8px;align-items:center"><span id="uName" style="font-size:.82rem;font-weight:800"></span><button class="sec" id="bOut" style="display:none;padding:5px 9px">خروج</button></div></header><div id="toast"></div><div class="wrap"><div class="card" id="sAuth"><h1 style="text-align:center">تكسي زمار</h1><p class="muted" style="text-align:center;margin-bottom:12px">تسجيل الدخول أو إنشاء حساب</p><div class="g2"><button class="btn" id="tLog">تسجيل دخول</button><button class="sec" id="tSign">حساب جديد</button></div><div id="signBox" style="display:none"><input class="inp" id="rName" placeholder="الاسم الكامل"><select class="sel" id="rRole"><option value="customer">زبون</option><option value="captain">كابتن</option></select><div id="rCap" style="display:none"><select class="sel" id="rVeh"><option value="car">سيارة</option><option value="bike">دراجة</option></select><input class="inp" id="rCar" placeholder="نوع ورقم السيارة"></div></div><input class="inp" id="aPhone" placeholder="رقم الهاتف (مثال 07878690236)"><input class="inp" id="aPass" type="password" placeholder="كلمة المرور (6+ أحرف)"><button class="btn" id="bAuth">دخول</button></div><div id="sHome" style="display:none"><div class="card"><div class="row"><strong>حجز رحلة أو توصيل</strong><span class="pill" id="lSet">العمولة: --%</span></div><div class="g2"><button class="sec" id="bPinP">تحديد الانطلاق</button><button class="sec" id="bPinD">تحديد الوجهة</button></div><div id="map"></div><select class="sel" id="oKind"><option value="taxi">🚖 تكسي</option><option value="delivery">📦 دليفري</option></select><input class="inp" id="oPick" placeholder="نقطة الانطلاق"><input class="inp" id="oDrop" placeholder="الوجهة"><input class="inp" id="oPrice" type="number" placeholder="الأجرة (اختياري إذا مفعّل التسعير)"><input class="inp" id="oNotes" placeholder="ملاحظات"><button class="btn" id="bOrder">إرسال الطلب</button></div><div class="card"><div class="row"><strong>رحلاتي</strong><button class="sec" id="bReload">تحديث</button></div><div id="myOrd" class="muted">لا توجد رحلات.</div></div></div><div id="sCap" style="display:none"><div class="card"><div class="row"><div><strong id="cTitle">الكابتن</strong><div class="muted" id="cBal">الرصيد: 0 د.ع</div></div><button class="ok" id="bOnline">تبديل الحالة</button></div><div class="muted" id="cPay" style="margin-bottom:8px"></div><div class="g2"><input class="inp" id="tAmt" type="number" placeholder="مبلغ الشحن" style="margin:0"><input class="inp" id="tRef" placeholder="رقم الحوالة" style="margin:0"></div><button class="btn" id="bTop">إرسال طلب شحن</button></div><div class="card"><h3>الطلبات المتاحة</h3><div id="cOrd" class="muted">لا توجد طلبات.</div></div></div><div id="sAdm" style="display:none"><div class="card"><h3>طلبات الشحن المعلقة</h3><div id="aTop" class="muted">لا توجد طلبات.</div></div><div class="card"><h3>الطلبات الجارية</h3><div id="aOrd" class="muted">لا توجد طلبات.</div></div></div><div class="card" id="sAcc" style="display:none"><h3>حسابي</h3><div id="accInfo" class="muted" style="margin-bottom:12px"></div><a class="sec" href="./delete-account.html" target="_blank" rel="noopener" style="width:100%;margin-bottom:8px">صفحة طلب حذف الحساب</a><button class="er" style="width:100%" id="bDel">حذف الحساب نهائياً</button></div></div><nav class="nav" id="nav"><button data-t="Home" class="active">الرئيسية</button><button data-t="Cap" id="nCap" style="display:none">الكابتن</button><button data-t="Adm" id="nAdm" style="display:none">الإدارة</button><button data-t="Acc">حسابي</button></nav><script>const URL_SB='https://ccmgstaxkixhqdkqfseu.supabase.co',KEY_SB='sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc',sb=window.supabase.createClient(URL_SB,KEY_SB);let mode='login',pin='pickup',pPt=null,dPt=null,map,pLay,dLay,user=null,prof=null,cap=null,set=null;const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-US')+' د.ع',p2e=p=>p.replace(/\D+/g,'')+'@taxi-zummar.local';function toast(m,e=0){const el=$('toast');el.textContent=m;el.style.background=e?'var(--er)':'var(--ok)';el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',4000)}function initMap(){if(map||!window.L)return;map=L.map('map').setView([36.6565,42.6072],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);map.on('click',e=>{const pt={lat:e.latlng.lat,lng:e.latlng.lng};if(pin==='pickup'){pPt=pt;$('oPick').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;if(pLay)map.removeLayer(pLay);pLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#10B981',fillOpacity:1}).addTo(map);toast('تم تحديد الانطلاق')}else{dPt=pt;$('oDrop').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;if(dLay)map.removeLayer(dLay);dLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#EF4444',fillOpacity:1}).addTo(map);toast('تم تحديد الوجهة')}})}function tab(t){['Home','Cap','Adm','Acc'].forEach(x=>$('s'+x).style.display=x===t?'block':'none');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));if(t==='Home'){initMap();setTimeout(()=>map&&map.invalidateSize(),120)}}async function load(){const{data:{user:u}}=await sb.auth.getUser();user=u;if(!u){$('sAuth').style.display='block';$('nav').style.display='none';$('bOut').style.display='none';$('uName').textContent='';return}$('sAuth').style.display='none';$('nav').style.display='flex';$('bOut').style.display='inline-block';const[p,c,s]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('captains').select('*').eq('id',u.id).maybeSingle(),sb.from('settings').select('*').eq('id',1).maybeSingle()]);prof=p.data;cap=c.data;set=s.data;$('uName').textContent=prof?.name||u.email;$('nCap').style.display=cap?'block':'none';$('nAdm').style.display=prof?.role==='admin'?'block':'none';$('lSet').textContent=`العمولة: ${set?.commission_pct??10}%`;$('cPay').textContent=set?.pay_to?`حساب التحويل: ${set.pay_to}`:'';$('accInfo').innerHTML=`الاسم: <strong>${prof?.name||'-'}</strong><br>الهاتف: <strong>${prof?.phone||'-'}</strong><br>الدور: <strong>${prof?.role||'customer'}</strong>`;if(cap)$('cBal').textContent=`الرصيد: ${fmt(cap.balance)} • ${cap.online?'متصل':'غير متصل'}`;await lists();tab('Home')}async function lists(){if(!user)return;const{data:ords}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(30);const mine=(ords||[]).filter(o=>o.customer_id===user.id||o.captain_id===user.id);$('myOrd').innerHTML=mine.length?mine.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><div class="row" style="margin-top:6px"><span>${fmt(o.price)}</span>${o.captain_id===user.id&&o.status==='accepted'?`<button class="ok" onclick="doneOrd(${o.id})">إتمام</button>`:''}</div></div>`).join(''):'لا توجد رحلات.';if(cap){const av=(ords||[]).filter(o=>o.status==='new');$('cOrd').innerHTML=av.length?av.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span>${fmt(o.price)}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><button class="ok" style="margin-top:8px" onclick="accOrd(${o.id})">قبول</button></div>`).join(''):'لا توجد طلبات.'}if(prof?.role==='admin'){const{data:tops}=await sb.from('topups').select('*').eq('status','pending').order('id',{ascending:false});$('aTop').innerHTML=(tops||[]).length?tops.map(t=>`<div class="item"><div class="row"><strong>${fmt(t.amount)}</strong><span>${t.ref}</span></div><button class="ok" onclick="decTop(${t.id},true)">اعتماد</button> <button class="er" onclick="decTop(${t.id},false)">رفض</button></div>`).join(''):'لا توجد طلبات.';const act=(ords||[]).filter(o=>['new','accepted'].includes(o.status));$('aOrd').innerHTML=act.length?act.map(o=>`<div class="item"><div class="row"><strong>#${o.id} (${o.status})</strong><button class="er" onclick="canOrd(${o.id})">إلغاء</button></div></div>`).join(''):'لا توجد طلبات.'}}window.accOrd=async id=>{const{error}=await sb.rpc('accept_order',{p_order:id});if(error)return toast(error.message,1);toast('تم القبول');lists()};window.doneOrd=async id=>{const{error}=await sb.rpc('complete_order',{p_order:id});if(error)return toast(error.message,1);toast('تم الإنهاء');load()};window.decTop=async(id,ok)=>{const{error}=await sb.rpc('decide_topup',{p_id:id,p_ok:ok});if(error)return toast(error.message,1);toast(ok?'تم الاعتماد':'تم الرفض');load()};window.canOrd=async id=>{const{error}=await sb.rpc('admin_cancel',{p_order:id});if(error)return toast(error.message,1);toast('تم الإلغاء');lists()};$('tLog').onclick=()=>{mode='login';$('signBox').style.display='none';$('bAuth').textContent='دخول'};$('tSign').onclick=()=>{mode='signup';$('signBox').style.display='block';$('bAuth').textContent='إنشاء الحساب'};$('rRole').onchange=()=>$('rCap').style.display=$('rRole').value==='captain'?'block':'none';$('bAuth').onclick=async()=>{const ph=$('aPhone').value.trim(),pw=$('aPass').value;if(!ph||!pw)return toast('أدخل الهاتف وكلمة المرور',1);const em=p2e(ph);if(mode==='login'){const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return toast(error.message,1);load()}else{const nm=$('rName').value.trim()||ph,rl=$('rRole').value;const{data,error}=await sb.auth.signUp({email:em,password:pw});if(error)return toast(error.message,1);const uid=data.user?.id;if(uid){await sb.from('profiles').upsert({id:uid,name:nm,phone:ph,role:rl,car:$('rCar').value.trim()||null});if(rl==='captain')await sb.from('captains').upsert({id:uid,vehicle:$('rVeh').value,approved:false,online:false,balance:0})}toast('تم إنشاء الحساب');load()}};$('bOrder').onclick=async()=>{const pick=$('oPick').value.trim(),drop=$('oDrop').value.trim();if(!pick||!drop)return toast('حدد الانطلاق والوجهة',1);const{error}=await sb.from('orders').insert({customer_id:user.id,kind:$('oKind').value,pickup_text:pick,dropoff_text:drop,pickup_lat:pPt?.lat??null,pickup_lng:pPt?.lng??null,dropoff_lat:dPt?.lat??null,dropoff_lng:dPt?.lng??null,price:Number($('oPrice').value||set?.min_fare||3000),notes:$('oNotes').value.trim()||null,status:'new'});if(error)return toast(error.message,1);toast('تم الإرسال');lists()};$('bOnline').onclick=async()=>{if(!cap)return;const{error}=await sb.from('captains').update({online:!cap.online}).eq('id',user.id);if(error)return toast(error.message,1);load()};$('bTop').onclick=async()=>{const amt=Number($('tAmt').value||0),ref=$('tRef').value.trim();if(amt<1000||!ref)return toast('أدخل المبلغ ورقم الحوالة',1);const{error}=await sb.from('topups').insert({captain_id:user.id,amount:amt,ref,status:'pending'});if(error)return toast(error.message,1);$('tRef').value='';toast('تم إرسال طلب الشحن')};$('bDel').onclick=async()=>{if(!confirm('تأكيد حذف الحساب نهائياً؟'))return;const{error}=await sb.rpc('delete_account');if(error)return toast(error.message,1);await sb.auth.signOut();toast('تم الحذف');load()};$('bOut').onclick=async()=>{await sb.auth.signOut();load()};$('bPinP').onclick=()=>{pin='pickup';toast('انقر على الخريطة للانطلاق')};$('bPinD').onclick=()=>{pin='drop';toast('انقر على الخريطة للوجهة')};$('bReload').onclick=lists;document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));load();</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>تكسي زمار</title>
+  <meta name="theme-color" content="#FACC15">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--p:#FACC15;--bg:#0B1120;--c:#111827;--i:#1F2937;--t:#F9FAFB;--m:#9CA3AF;--ok:#10B981;--er:#EF4444;--bd:#2A3950}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Tajawal,sans-serif}
+    body{background:var(--bg);color:var(--t);min-height:100dvh;padding-bottom:78px}
+    header{position:sticky;top:0;z-index:600;background:var(--p);color:#000;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .hdr-right{display:flex;align-items:center;gap:8px;min-width:0}
+    #uName{font-size:.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px}
+    .wrap{max-width:560px;margin:0 auto;padding:14px}
+    .card{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:15px;margin-bottom:12px}
+    h1,h2,h3{color:var(--p);margin-bottom:8px}
+    .muted{color:var(--m);font-size:.86rem}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .inp,.sel{width:100%;background:var(--i);border:1px solid #475569;color:#fff;padding:11px 12px;border-radius:12px;margin-bottom:10px;font-size:.94rem}
+    .btn{width:100%;background:var(--p);color:#000;border:none;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
+    .ok{background:var(--ok);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}
+    .er{background:var(--er);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}
+    .sec{background:#1F2937;color:#fff;border:1px solid #475569;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+    .pill{padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1F2937;color:var(--p)}
+    #map{height:255px;width:100%;border-radius:14px;margin-bottom:10px;border:1px solid var(--bd)}
+    .item{background:#0F172A;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+    .nav{position:fixed;bottom:0;left:0;right:0;z-index:700;background:#090D16;border-top:1px solid var(--bd);display:none;padding:6px;gap:4px}
+    .nav button{flex:1;background:0 0;color:var(--m);border:none;border-radius:10px;padding:8px 4px;font-weight:800;font-size:.76rem;cursor:pointer}
+    .nav button.active{background:rgba(250,204,21,.16);color:var(--p)}
+    #toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:10px 16px;border-radius:12px;font-weight:800;color:#fff;max-width:92vw;text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <strong>🚕 تكسي زمار</strong>
+    <div class="hdr-right">
+      <span id="uName"></span>
+      <button class="sec" id="bOut" style="display:none;padding:5px 10px">خروج</button>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <div class="wrap">
+    <div class="card" id="sAuth">
+      <h1 style="text-align:center">تكسي زمار</h1>
+      <p class="muted" style="text-align:center;margin-bottom:12px">تسجيل الدخول أو إنشاء حساب</p>
+      <div class="g2">
+        <button class="btn" id="tLog">تسجيل دخول</button>
+        <button class="sec" id="tSign">حساب جديد</button>
+      </div>
+      <div id="signBox" style="display:none">
+        <input class="inp" id="rName" placeholder="الاسم الكامل">
+        <select class="sel" id="rRole">
+          <option value="customer">زبون</option>
+          <option value="captain">كابتن</option>
+        </select>
+        <div id="rCap" style="display:none">
+          <select class="sel" id="rVeh"><option value="car">سيارة</option><option value="bike">دراجة</option></select>
+          <input class="inp" id="rCar" placeholder="نوع ورقم السيارة">
+        </div>
+      </div>
+      <input class="inp" id="aPhone" placeholder="رقم الهاتف (مثال 07878690236)">
+      <input class="inp" id="aPass" type="password" placeholder="كلمة المرور (6+ أحرف)">
+      <button class="btn" id="bAuth">دخول</button>
+    </div>
+
+    <div id="sHome" style="display:none">
+      <div class="card">
+        <div class="row">
+          <strong>حجز رحلة أو توصيل</strong>
+          <span class="pill" id="lSet">العمولة: --%</span>
+        </div>
+        <div class="g2">
+          <button class="sec" id="bPinP">تحديد الانطلاق</button>
+          <button class="sec" id="bPinD">تحديد الوجهة</button>
+        </div>
+        <div id="map"></div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="sec" id="bMapLayer" style="flex:1">خريطة قوقل (عادي/قمر)</button>
+          <a class="sec" id="bGmapsExt" href="https://www.google.com/maps" target="_blank" rel="noopener">فتح Google Maps</a>
+        </div>
+        <select class="sel" id="oKind">
+          <option value="taxi">🚖 تكسي</option>
+          <option value="delivery">📦 دليفري</option>
+        </select>
+        <input class="inp" id="oPick" placeholder="نقطة الانطلاق">
+        <input class="inp" id="oDrop" placeholder="الوجهة">
+        <input class="inp" id="oPrice" type="number" placeholder="الأجرة (اختياري إذا مفعّل التسعير)">
+        <input class="inp" id="oNotes" placeholder="ملاحظات">
+        <button class="btn" id="bOrder">إرسال الطلب</button>
+      </div>
+      <div class="card">
+        <div class="row"><strong>رحلاتي</strong><button class="sec" id="bReload">تحديث</button></div>
+        <div id="myOrd" class="muted">لا توجد رحلات.</div>
+      </div>
+    </div>
+
+    <div id="sCap" style="display:none">
+      <div class="card">
+        <div class="row">
+          <div><strong id="cTitle">الكابتن</strong><div class="muted" id="cBal">الرصيد: 0 د.ع</div></div>
+          <button class="ok" id="bOnline">تبديل الحالة</button>
+        </div>
+        <div class="muted" id="cPay" style="margin-bottom:8px"></div>
+        <div class="g2">
+          <input class="inp" id="tAmt" type="number" placeholder="مبلغ الشحن" style="margin:0">
+          <input class="inp" id="tRef" placeholder="رقم الحوالة" style="margin:0">
+        </div>
+        <button class="btn" id="bTop" style="margin-top:10px">إرسال طلب شحن</button>
+      </div>
+      <div class="card"><h3>الطلبات المتاحة</h3><div id="cOrd" class="muted">لا توجد طلبات.</div></div>
+    </div>
+
+    <div id="sAdm" style="display:none">
+      <div class="card"><h3>طلبات الشحن المعلقة</h3><div id="aTop" class="muted">لا توجد طلبات.</div></div>
+      <div class="card"><h3>الطلبات الجارية</h3><div id="aOrd" class="muted">لا توجد طلبات.</div></div>
+    </div>
+
+    <div class="card" id="sAcc" style="display:none">
+      <h3>حسابي</h3>
+      <div id="accInfo" class="muted" style="margin-bottom:12px"></div>
+      <a class="sec" href="./delete-account.html" target="_blank" rel="noopener" style="width:100%;margin-bottom:8px">صفحة طلب حذف الحساب</a>
+      <button class="er" style="width:100%" id="bDel">حذف الحساب نهائياً</button>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button data-t="Home" class="active">الرئيسية</button>
+    <button data-t="Cap" id="nCap" style="display:none">الكابتن</button>
+    <button data-t="Adm" id="nAdm" style="display:none">الإدارة</button>
+    <button data-t="Acc">حسابي</button>
+  </nav>
+
+  <script>
+    const URL_SB='https://ccmgstaxkixhqdkqfseu.supabase.co';
+    const KEY_SB='sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const sb=window.supabase.createClient(URL_SB,KEY_SB);
+
+    let mode='login',pin='pickup',pPt=null,dPt=null,map,pLay,dLay,gTile,osmTile,mapSat=false;
+    let user=null,prof=null,cap=null,set=null;
+
+    const $=id=>document.getElementById(id);
+    const fmt=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
+    const p2e=p=>p.replace(/\D+/g,'')+'@taxi-zummar.local';
+
+    function toast(m,e=0){
+      const el=$('toast');
+      el.textContent=m;
+      el.style.background=e?'var(--er)':'var(--ok)';
+      el.style.display='block';
+      clearTimeout(toast._t);
+      toast._t=setTimeout(()=>el.style.display='none',4000);
+    }
+
+    function updateExtMapLink(){
+      const a=$('bGmapsExt');
+      if(pPt && dPt){
+        a.href=`https://www.google.com/maps/dir/?api=1&origin=${pPt.lat},${pPt.lng}&destination=${dPt.lat},${dPt.lng}&travelmode=driving`;
+      }else if(pPt){
+        a.href=`https://www.google.com/maps/search/?api=1&query=${pPt.lat},${pPt.lng}`;
+      }else{
+        a.href='https://www.google.com/maps/@36.6565,42.6072,13z';
+      }
+    }
+
+    function setMapLayer(sat){
+      if(!map)return;
+      mapSat=sat;
+      if(gTile)map.removeLayer(gTile);
+      if(osmTile)map.removeLayer(osmTile);
+      const ly=sat?'s':'m';
+      gTile=L.tileLayer(`https://mt1.google.com/vt/lyrs=${ly}&hl=ar&x={x}&y={y}&z={z}`,{maxZoom:20});
+      osmTile=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
+      let errCount=0;
+      gTile.on('tileerror',()=>{
+        errCount++;
+        if(errCount>=3 && map && !map.hasLayer(osmTile)){
+          map.removeLayer(gTile);
+          osmTile.addTo(map);
+        }
+      });
+      gTile.addTo(map);
+      $('bMapLayer').textContent=sat?'خريطة قوقل (عادي)':'خريطة قوقل (قمر صناعي)';
+    }
+
+    function initMap(){
+      if(map||!window.L)return;
+      map=L.map('map').setView([36.6565,42.6072],13);
+      setMapLayer(false);
+      map.on('click',e=>{
+        const pt={lat:e.latlng.lat,lng:e.latlng.lng};
+        if(pin==='pickup'){
+          pPt=pt;
+          $('oPick').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
+          if(pLay)map.removeLayer(pLay);
+          pLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#10B981',fillOpacity:1}).addTo(map);
+          toast('تم تحديد الانطلاق');
+        }else{
+          dPt=pt;
+          $('oDrop').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
+          if(dLay)map.removeLayer(dLay);
+          dLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#EF4444',fillOpacity:1}).addTo(map);
+          toast('تم تحديد الوجهة');
+        }
+        updateExtMapLink();
+      });
+    }
+
+    function tab(t){
+      ['Home','Cap','Adm','Acc'].forEach(x=>$('s'+x).style.display=x===t?'block':'none');
+      document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+      if(t==='Home'){initMap();setTimeout(()=>map&&map.invalidateSize(),120)}
+    }
+
+    function resetToGuest(){
+      user=null;prof=null;cap=null;set=null;
+      ['sHome','sCap','sAdm','sAcc'].forEach(id=>$(id).style.display='none');
+      $('nav').style.display='none';
+      $('bOut').style.display='none';
+      $('uName').textContent='';
+      $('sAuth').style.display='block';
+    }
+
+    async function load(){
+      const{data:{user:u}}=await sb.auth.getUser();
+      user=u;
+      if(!u){resetToGuest();return}
+
+      $('sAuth').style.display='none';
+      $('nav').style.display='flex';
+      $('bOut').style.display='inline-block';
+
+      const[p,c,s]=await Promise.all([
+        sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),
+        sb.from('captains').select('*').eq('id',u.id).maybeSingle(),
+        sb.from('settings').select('*').eq('id',1).maybeSingle()
+      ]);
+      prof=p.data;cap=c.data;set=s.data;
+
+      const phoneShort=prof?.phone||(u.email||'').split('@')[0];
+      $('uName').textContent=prof?.name||phoneShort;
+      $('nCap').style.display=cap?'block':'none';
+      $('nAdm').style.display=prof?.role==='admin'?'block':'none';
+      $('lSet').textContent=`العمولة: ${set?.commission_pct??10}%`;
+      $('cPay').textContent=set?.pay_to?`حساب التحويل: ${set.pay_to}`:'';
+      $('accInfo').innerHTML=`الاسم: <strong>${prof?.name||'-'}</strong><br>الهاتف: <strong>${prof?.phone||phoneShort||'-'}</strong><br>الدور: <strong>${prof?.role||'customer'}</strong>`;
+      if(cap)$('cBal').textContent=`الرصيد: ${fmt(cap.balance)} • ${cap.online?'متصل':'غير متصل'}`;
+
+      await lists();
+      tab('Home');
+    }
+
+    async function lists(){
+      if(!user)return;
+      const{data:ords}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(30);
+      const mine=(ords||[]).filter(o=>o.customer_id===user.id||o.captain_id===user.id);
+      $('myOrd').innerHTML=mine.length?mine.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><div class="row" style="margin-top:6px"><span>${fmt(o.price)}</span>${o.captain_id===user.id&&o.status==='accepted'?`<button class="ok" onclick="doneOrd(${o.id})">إتمام</button>`:''}</div></div>`).join(''):'لا توجد رحلات.';
+
+      if(cap){
+        const av=(ords||[]).filter(o=>o.status==='new');
+        $('cOrd').innerHTML=av.length?av.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span>${fmt(o.price)}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><button class="ok" style="margin-top:8px" onclick="accOrd(${o.id})">قبول</button></div>`).join(''):'لا توجد طلبات.';
+      }
+
+      if(prof?.role==='admin'){
+        const{data:tops}=await sb.from('topups').select('*').eq('status','pending').order('id',{ascending:false});
+        $('aTop').innerHTML=(tops||[]).length?tops.map(t=>`<div class="item"><div class="row"><strong>${fmt(t.amount)}</strong><span>${t.ref}</span></div><button class="ok" onclick="decTop(${t.id},true)">اعتماد</button> <button class="er" onclick="decTop(${t.id},false)">رفض</button></div>`).join(''):'لا توجد طلبات.';
+        const act=(ords||[]).filter(o=>['new','accepted'].includes(o.status));
+        $('aOrd').innerHTML=act.length?act.map(o=>`<div class="item"><div class="row"><strong>#${o.id} (${o.status})</strong><button class="er" onclick="canOrd(${o.id})">إلغاء</button></div></div>`).join(''):'لا توجد طلبات.';
+      }
+    }
+
+    window.accOrd=async id=>{const{error}=await sb.rpc('accept_order',{p_order:id});if(error)return toast(error.message,1);toast('تم القبول');lists()};
+    window.doneOrd=async id=>{const{error}=await sb.rpc('complete_order',{p_order:id});if(error)return toast(error.message,1);toast('تم الإنهاء');load()};
+    window.decTop=async(id,ok)=>{const{error}=await sb.rpc('decide_topup',{p_id:id,p_ok:ok});if(error)return toast(error.message,1);toast(ok?'تم الاعتماد':'تم الرفض');load()};
+    window.canOrd=async id=>{const{error}=await sb.rpc('admin_cancel',{p_order:id});if(error)return toast(error.message,1);toast('تم الإلغاء');lists()};
+
+    $('tLog').onclick=()=>{mode='login';$('signBox').style.display='none';$('bAuth').textContent='دخول'};
+    $('tSign').onclick=()=>{mode='signup';$('signBox').style.display='block';$('bAuth').textContent='إنشاء الحساب'};
+    $('rRole').onchange=()=>$('rCap').style.display=$('rRole').value==='captain'?'block':'none';
+
+    $('bAuth').onclick=async()=>{
+      const ph=$('aPhone').value.trim(),pw=$('aPass').value;
+      if(!ph||!pw)return toast('أدخل الهاتف وكلمة المرور',1);
+      const em=p2e(ph);
+      if(mode==='login'){
+        const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
+        if(error)return toast(error.message,1);
+        load();
+      }else{
+        const nm=$('rName').value.trim()||ph,rl=$('rRole').value;
+        const{data,error}=await sb.auth.signUp({email:em,password:pw});
+        if(error)return toast(error.message,1);
+        const uid=data.user?.id;
+        if(uid){
+          await sb.from('profiles').upsert({id:uid,name:nm,phone:ph,role:rl,car:$('rCar').value.trim()||null});
+          if(rl==='captain')await sb.from('captains').upsert({id:uid,vehicle:$('rVeh').value,approved:false,online:false,balance:0});
+        }
+        toast('تم إنشاء الحساب');
+        load();
+      }
+    };
+
+    $('bOrder').onclick=async()=>{
+      const pick=$('oPick').value.trim(),drop=$('oDrop').value.trim();
+      if(!pick||!drop)return toast('حدد الانطلاق والوجهة',1);
+      const{error}=await sb.from('orders').insert({
+        customer_id:user.id,kind:$('oKind').value,pickup_text:pick,dropoff_text:drop,
+        pickup_lat:pPt?.lat??null,pickup_lng:pPt?.lng??null,dropoff_lat:dPt?.lat??null,dropoff_lng:dPt?.lng??null,
+        price:Number($('oPrice').value||set?.min_fare||3000),notes:$('oNotes').value.trim()||null,status:'new'
+      });
+      if(error)return toast(error.message,1);
+      toast('تم الإرسال');lists();
+    };
+
+    $('bOnline').onclick=async()=>{if(!cap)return;const{error}=await sb.from('captains').update({online:!cap.online}).eq('id',user.id);if(error)return toast(error.message,1);load()};
+    $('bTop').onclick=async()=>{const amt=Number($('tAmt').value||0),ref=$('tRef').value.trim();if(amt<1000||!ref)return toast('أدخل المبلغ ورقم الحوالة',1);const{error}=await sb.from('topups').insert({captain_id:user.id,amount:amt,ref,status:'pending'});if(error)return toast(error.message,1);$('tRef').value='';toast('تم إرسال طلب الشحن')};
+    $('bDel').onclick=async()=>{if(!confirm('تأكيد حذف الحساب نهائياً؟'))return;const{error}=await sb.rpc('delete_account');if(error)return toast(error.message,1);await sb.auth.signOut();toast('تم الحذف');resetToGuest()};
+    $('bOut').onclick=async()=>{await sb.auth.signOut();resetToGuest()};
+    $('bPinP').onclick=()=>{pin='pickup';toast('انقر على الخريطة للانطلاق')};
+    $('bPinD').onclick=()=>{pin='drop';toast('انقر على الخريطة للوجهة')};
+    $('bMapLayer').onclick=()=>setMapLayer(!mapSat);
+    $('bReload').onclick=lists;
+    document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+    load();
+  </script>
+</body>
+</html>
