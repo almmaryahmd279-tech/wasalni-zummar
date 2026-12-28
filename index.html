@@ -15,51 +15,54 @@
     :root{
       --gold:#FACC15;--blue1:#1D4ED8;--blue2:#0EA5E9;--bg:#F3F4F6;--card:#FFFFFF;
       --ink:#0F172A;--muted:#64748B;--bd:#E2E8F0;--ok:#10B981;--er:#EF4444;
+      --cap-bg:#0F172A;--cap-card:#1E293B;--cap-bd:#334155;
     }
     *{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif}
     body{background:var(--bg);color:var(--ink);min-height:100dvh;padding-bottom:78px;overflow-x:hidden}
+    body.cap-mode{background:var(--cap-bg);color:#F8FAFC}
 
     .top-bar{position:fixed;top:10px;left:12px;right:12px;z-index:800;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
     .chip{pointer-events:auto;background:rgba(255,255,255,.95);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,.12);display:inline-flex;align-items:center;gap:6px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .chip.gold{background:var(--gold);border-color:#EAB308;max-width:none}
 
-    .stage{position:relative;height:54dvh;min-height:295px;width:100%;background:#E2E8F0}
+    /* شاشة البداية لاختيار الخدمة */
+    .welcome-screen{min-height:100dvh;background:linear-gradient(180deg,#0EA5E9 0%,#1D4ED8 100%);color:#fff;padding:74px 18px 28px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+    .welcome-box{background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:20px;text-align:center}
+    .role-card{background:#fff;color:var(--ink);border-radius:20px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;box-shadow:0 10px 24px rgba(15,23,42,.18);border:none;text-align:right;width:100%}
+    .role-card strong{display:block;font-size:1.05rem}
+    .role-card span{font-size:.84rem;color:var(--muted)}
+
+    .stage{position:relative;height:52dvh;min-height:285px;width:100%;background:#E2E8F0}
     #map{width:100%;height:100%;z-index:1}
     .center-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);z-index:500;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-    .pin-tag{background:#1E3A8A;color:#fff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:4px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+    .pin-tag{background:#1E3A8A;color:#fff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:4px}
     .pin-head{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
     .pin-head.pickup{background:#16A34A}.pin-head.drop{background:#DC2626}
     .pin-stem{width:4px;height:16px;background:#1E293B;border-radius:99px;margin-top:-2px}
-    .gps-btn{position:absolute;left:14px;bottom:26px;z-index:520;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:#fff;color:#1D4ED8;font-size:1.2rem;font-weight:800;box-shadow:0 6px 16px rgba(15,23,42,.18);cursor:pointer}
+    .gps-btn{position:absolute;left:14px;bottom:26px;z-index:520;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:#fff;color:#1D4ED8;font-size:1.2rem;font-weight:800;cursor:pointer}
 
     .sheet{position:relative;z-index:600;margin-top:-18px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;box-shadow:0 -8px 28px rgba(15,23,42,.12)}
     .grab{width:42px;height:4px;border-radius:99px;background:#CBD5E1;margin:0 auto 12px}
 
-    .cta-blue{width:100%;border:none;border-radius:16px;padding:14px;color:#fff;font-weight:800;font-size:1rem;background:linear-gradient(90deg,var(--blue1),var(--blue2));cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.25)}
+    .cta-blue{width:100%;border:none;border-radius:16px;padding:14px;color:#fff;font-weight:800;font-size:1rem;background:linear-gradient(90deg,var(--blue1),var(--blue2));cursor:pointer}
     .cta-gold{width:100%;border:none;border-radius:16px;padding:13px;color:#000;font-weight:800;font-size:.98rem;background:var(--gold);cursor:pointer}
     .btn-ghost{background:#F1F5F9;color:var(--ink);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font-weight:800;font-size:.84rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 
-    .mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-    .mode-pill{border:1px solid var(--bd);background:#F8FAFC;color:var(--ink);border-radius:12px;padding:8px 6px;font-size:.8rem;font-weight:800;cursor:pointer}
+    .mode-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .mode-pill{border:1px solid var(--bd);background:#F8FAFC;color:var(--ink);border-radius:12px;padding:10px 8px;font-size:.86rem;font-weight:800;cursor:pointer}
     .mode-pill.active{background:#EFF6FF;border-color:var(--blue1);color:var(--blue1)}
 
     .private-box{background:#FFFBEB;border:1px solid #FDE047;border-radius:16px;padding:12px;margin-bottom:12px}
-    .private-title{font-weight:800;font-size:.9rem;color:#92400E;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
     .dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
     .dir-btn{border:1px solid #E2E8F0;background:#fff;border-radius:12px;padding:9px;text-align:right;cursor:pointer}
     .dir-btn.active{border-color:var(--blue1);background:#EFF6FF}
-    .dir-btn strong{display:block;font-size:.84rem;color:var(--ink)}
-    .dir-btn span{font-size:.76rem;color:var(--blue1);font-weight:800}
 
     .search-inp{width:100%;border:2px solid var(--blue1);border-radius:14px;padding:12px 14px;font-size:.95rem;background:#fff;color:var(--ink);margin-bottom:8px}
-    .recents{margin-bottom:12px}
     .recent-item{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #F1F5F9;font-size:.88rem;cursor:pointer}
 
     .route-card{border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;background:#F8FAFC;display:flex;gap:10px;align-items:center}
     .route-lines{flex:1}
-    .route-line{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
     .swap-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:#fff;font-weight:800;cursor:pointer}
-
     .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
     .meta-pill{background:#EFF6FF;color:var(--blue1);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:800}
     .total-box{border:1px solid var(--bd);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#fff}
@@ -72,15 +75,28 @@
     .prog>i{display:block;width:42%;height:100%;background:var(--blue1);animation:mv 1.2s infinite ease-in-out}
     @keyframes mv{0%{transform:translateX(150%)}100%{transform:translateX(-160%)}}
 
+    /* لوحة الكابتن المستقلة */
+    .cap-wrap{padding:64px 14px 18px;max-width:560px;margin:0 auto}
+    .cap-wallet{background:var(--cap-card);border:1px solid var(--cap-bd);border-radius:22px;padding:16px;margin-bottom:12px}
+    .cap-bar{height:8px;background:#0F172A;border-radius:99px;overflow:hidden;margin:10px 0}
+    .cap-bar>i{display:block;height:100%;background:var(--gold);width:35%}
+    .cap-switch{width:100%;border:none;border-radius:18px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:12px}
+    .cap-switch.off{background:#334155;color:#F8FAFC}
+    .cap-switch.on{background:var(--ok);color:#fff}
+
     .panel{display:none;padding:64px 14px 16px;max-width:560px;margin:0 auto}
-    .card-box{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+    .card-box{background:#fff;color:var(--ink);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+    body.cap-mode .card-box{background:var(--cap-card);color:#F8FAFC;border-color:var(--cap-bd)}
     .inp,.sel{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:.94rem;background:#fff;color:var(--ink)}
-    .item{border:1px solid var(--bd);border-radius:14px;padding:11px;margin-bottom:8px;background:#F8FAFC}
+    .item{border:1px solid var(--bd);border-radius:14px;padding:11px;margin-bottom:8px;background:#F8FAFC;color:var(--ink)}
+    body.cap-mode .item{background:#0F172A;color:#F8FAFC;border-color:var(--cap-bd)}
     .pill{padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:800;background:#EFF6FF;color:var(--blue1)}
 
-    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:900;background:#fff;border-top:1px solid var(--bd);display:flex;padding:6px 4px;gap:4px}
+    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:900;background:#fff;border-top:1px solid var(--bd);display:none;padding:6px 4px;gap:4px}
+    body.cap-mode .bnav{background:#090D16;border-color:var(--cap-bd)}
     .bnav button{flex:1;border:none;background:transparent;color:var(--muted);border-radius:12px;padding:6px 2px;font-weight:800;font-size:.72rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
     .bnav button.active{color:var(--blue1);background:#EFF6FF}
+    body.cap-mode .bnav button.active{color:var(--gold);background:rgba(250,204,21,.14)}
 
     #toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:9px 15px;border-radius:12px;color:#fff;font-weight:800;font-size:.86rem;max-width:92vw;text-align:center}
   </style>
@@ -95,8 +111,30 @@
   </div>
   <div id="toast"></div>
 
-  <!-- الرئيسية -->
-  <section id="secHome">
+  <!-- شاشة البداية: اختيار الدور (بدون دليفري) -->
+  <section class="welcome-screen" id="secWelcome">
+    <div class="welcome-box">
+      <h1 style="font-size:1.45rem;margin-bottom:6px">تكسي زمار — موصل</h1>
+      <p style="font-size:.92rem;opacity:.95">اختر الخدمة التي تريد استخدامها</p>
+    </div>
+    <button class="role-card" id="pickCustomer">
+      <div>
+        <strong>🚕 زبون — تكسي زمار ↔ موصل</strong>
+        <span>حجز داخل زمار أو خط خصوصي من زمار إلى الموصل والعكس</span>
+      </div>
+      <span>‹</span>
+    </button>
+    <button class="role-card" id="pickCaptain">
+      <div>
+        <strong>🚘 كابتن — تكسي زمار ↔ موصل</strong>
+        <span>استقبال الطلبات، الرصيد، الشحن، والخط الخصوصي</span>
+      </div>
+      <span>‹</span>
+    </button>
+  </section>
+
+  <!-- واجهة الزبون -->
+  <section id="secHome" style="display:none">
     <div class="stage">
       <div id="map"></div>
       <div class="center-pin" id="centerPin">
@@ -106,30 +144,21 @@
       </div>
       <button class="gps-btn" id="btnGps" title="موقعي الحالي">◎</button>
     </div>
-
     <div class="sheet">
       <div class="grab"></div>
-
       <div id="stepPickup">
         <div class="mode-pills">
           <button class="mode-pill active" id="mLocal">🚖 داخل زمار</button>
-          <button class="mode-pill" id="mPrivate">🚘 خصوصي (موصل)</button>
-          <button class="mode-pill" id="mDelivery">📦 دليفري</button>
+          <button class="mode-pill" id="mPrivate">🚘 خصوصي (زمار ↔ موصل)</button>
         </div>
         <div class="private-box" id="privateBox" style="display:none">
-          <div class="private-title">
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:.88rem;color:#92400E;margin-bottom:8px">
             <span>خط خصوصي (سيارة كاملة)</span>
-            <span id="privPriceLbl">60,000 د.ع</span>
+            <span>60,000 د.ع</span>
           </div>
           <div class="dir-grid">
-            <button class="dir-btn active" id="dirToMosul">
-              <strong>من زمار إلى الموصل</strong>
-              <span>خصوصي مباشر</span>
-            </button>
-            <button class="dir-btn" id="dirFromMosul">
-              <strong>من الموصل إلى زمار</strong>
-              <span>خصوصي مباشر</span>
-            </button>
+            <button class="dir-btn active" id="dirToMosul"><strong>من زمار إلى الموصل</strong></button>
+            <button class="dir-btn" id="dirFromMosul"><strong>من الموصل إلى زمار</strong></button>
           </div>
           <input class="sel" id="privZone" style="margin-bottom:0" value="مركز الموصل (محلة 403 / المجموعة)" />
         </div>
@@ -142,7 +171,7 @@
           <button class="btn-ghost" id="btnBackPickup">تعديل</button>
         </div>
         <input class="search-inp" id="inpDropSearch" placeholder="🔍 إلى أين تريد الذهاب؟" />
-        <div class="recents" id="recentList">
+        <div id="recentList" style="margin-bottom:12px">
           <div class="recent-item" data-place="مجمع برزان" data-lat="36.662" data-lng="42.598">🕒 مجمع برزان</div>
           <div class="recent-item" data-place="زمار" data-lat="36.6565" data-lng="42.6072">🕒 زمار</div>
           <div class="recent-item" data-place="محلة 403، الموصل" data-lat="36.3489" data-lng="43.1577">🕒 محلة 403، الموصل</div>
@@ -153,40 +182,30 @@
       <div id="stepSummary" style="display:none">
         <div class="route-card">
           <div class="route-lines">
-            <div class="route-line">
+            <div style="display:flex;justify-content:space-between;align-items:center">
               <div><small style="color:var(--muted)">الانطلاق</small><div id="sumFrom" style="font-weight:800">زمار</div></div>
               <button class="btn-ghost" id="btnEditFrom">✎</button>
             </div>
-            <div class="route-line" style="border-top:1px dashed var(--bd);margin-top:4px;padding-top:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--bd);margin-top:6px;padding-top:6px">
               <div><small style="color:var(--muted)">الوجهة</small><div id="sumTo" style="font-weight:800">الموصل</div></div>
               <button class="btn-ghost" id="btnEditTo">✎</button>
             </div>
           </div>
           <button class="swap-btn" id="btnSwap" title="عكس المسار">⇅</button>
         </div>
-
         <div class="meta-row">
           <span class="meta-pill" id="lblDist">🛣 2.0 كم</span>
           <span class="meta-pill" id="lblEta">⏱ 3 دقيقة</span>
           <span class="meta-pill" id="lblKindBadge">🚖 تكسي</span>
         </div>
-
         <div class="total-box">
           <span style="font-weight:800">الإجمالي</span>
           <strong id="lblTotal" style="color:var(--blue1);font-size:1.15rem">1,500 د.ع</strong>
         </div>
-
         <div class="pay-grid">
-          <button class="pay-card active" id="payCash">
-            <strong>نقداً</strong>
-            <div style="font-size:.76rem;color:var(--muted)">للكابتن عند الوصول</div>
-          </button>
-          <button class="pay-card" id="payWallet">
-            <strong>المحفظة</strong>
-            <div style="font-size:.76rem;color:var(--muted)" id="lblWalletSub">الرصيد غير كافٍ (0)</div>
-          </button>
+          <button class="pay-card active" id="payCash"><strong>نقداً</strong><div style="font-size:.76rem;color:var(--muted)">للكابتن عند الوصول</div></button>
+          <button class="pay-card" id="payWallet"><strong>المحفظة</strong><div style="font-size:.76rem;color:var(--muted)" id="lblWalletSub">الرصيد غير كافٍ (0)</div></button>
         </div>
-
         <button class="cta-blue" id="btnOrderNow">🚕 اطلب الآن</button>
       </div>
 
@@ -213,6 +232,35 @@
     </div>
   </section>
 
+  <!-- واجهة الكابتن المستقلة -->
+  <section class="cap-wrap" id="secCaptain" style="display:none">
+    <div class="cap-wallet">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:.82rem;color:#94A3B8">رصيد الكابتن</div>
+          <strong id="capBal" style="font-size:1.35rem;color:var(--gold)">0 د.ع</strong>
+        </div>
+        <span class="pill" id="capPayTo">حساب التحويل</span>
+      </div>
+      <div class="cap-bar"><i id="capBarFill"></i></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <input class="inp" id="topAmt" type="number" placeholder="مبلغ الشحن" style="margin:0">
+        <input class="inp" id="topRef" placeholder="رقم الحوالة" style="margin:0">
+      </div>
+      <button class="cta-gold" style="margin-top:10px" id="btnSendTopup">زيادة الحساب (إرسال شحن)</button>
+    </div>
+
+    <button class="cap-switch off" id="btnToggleOnline">⏻ مغلق — اضغط للاتصال</button>
+
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>الطلبات المتاحة (داخل زمار ↔ موصل)</strong>
+        <button class="btn-ghost" id="btnReloadCap">تحديث</button>
+      </div>
+      <div id="capOrders" style="color:#94A3B8">لا توجد طلبات متاحة.</div>
+    </div>
+  </section>
+
   <!-- رحلاتي -->
   <section class="panel" id="secTrips">
     <div class="card-box">
@@ -221,29 +269,6 @@
         <button class="btn-ghost" id="btnRefreshTrips">تحديث</button>
       </div>
       <div id="tripsList" style="color:var(--muted)">سجّل الدخول لعرض الرحلات.</div>
-    </div>
-  </section>
-
-  <!-- الكابتن -->
-  <section class="panel" id="secCaptain">
-    <div class="card-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div>
-          <strong>لوحة الكابتن</strong>
-          <div id="capInfo" style="font-size:.84rem;color:var(--muted)">الرصيد: 0 د.ع</div>
-        </div>
-        <button class="btn-ghost" id="btnToggleOnline">تبديل الحالة</button>
-      </div>
-      <div id="capPayTo" style="font-size:.84rem;color:var(--muted);margin-bottom:8px"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-        <input class="inp" id="topAmt" type="number" placeholder="مبلغ الشحن" style="margin:0">
-        <input class="inp" id="topRef" placeholder="رقم الحوالة" style="margin:0">
-      </div>
-      <button class="cta-gold" id="btnSendTopup">إرسال طلب شحن</button>
-    </div>
-    <div class="card-box">
-      <strong style="display:block;margin-bottom:8px">الطلبات المتاحة</strong>
-      <div id="capOrders" style="color:var(--muted)">لا توجد طلبات متاحة.</div>
     </div>
   </section>
 
@@ -279,18 +304,19 @@
     <div class="card-box" id="profileBox" style="display:none">
       <h3 style="margin-bottom:8px">حسابي</h3>
       <div id="accInfo" style="color:var(--muted);margin-bottom:12px"></div>
+      <button class="btn-ghost" style="width:100%;margin-bottom:8px" id="btnSwitchRoleScreen">تغيير شاشة الخدمة (زبون / كابتن)</button>
       <a class="btn-ghost" href="./delete-account.html" target="_blank" rel="noopener" style="width:100%;margin-bottom:8px">صفحة طلب حذف الحساب</a>
       <button class="cta-gold" style="background:var(--er);color:#fff;margin-bottom:8px" id="btnDeleteAcc">حذف الحساب نهائياً</button>
       <button class="btn-ghost" style="width:100%" id="btnLogout">تسجيل الخروج</button>
     </div>
   </section>
 
-  <nav class="bnav">
-    <button class="active" data-tab="Home">🚕<span>الرئيسية</span></button>
-    <button data-tab="Trips">🧾<span>رحلاتي</span></button>
+  <nav class="bnav" id="bnav">
+    <button data-tab="Home" id="navHome">🚕<span>الرئيسية</span></button>
     <button data-tab="Captain" id="navCap" style="display:none">🚘<span>الكابتن</span></button>
+    <button data-tab="Trips" id="navTrips">🧾<span>رحلاتي</span></button>
     <button data-tab="Admin" id="navAdm" style="display:none">🛡️<span>الإدارة</span></button>
-    <button data-tab="Account">👤<span>حسابي</span></button>
+    <button data-tab="Account" id="navAcc">👤<span>حسابي</span></button>
   </nav>
 
   <script>
@@ -300,17 +326,10 @@
 
     const ZUMMAR = { lat: 36.6565, lng: 42.6072, name: 'زمار' };
     const MOSUL  = { lat: 36.3489, lng: 43.1577, name: 'الموصل' };
-
-    const KIND_AR = { taxi: 'تكسي', delivery: 'دليفري' };
     const STATUS_AR = { new: 'بانتظار كابتن', accepted: 'مقبولة', completed: 'مكتملة', cancelled: 'ملغاة' };
 
-    let step = 'pickup';
-    let mode = 'local';
-    let privDir = 'to_mosul';
-    let payMethod = 'cash';
-    let pickup = { ...ZUMMAR };
-    let drop = { ...ZUMMAR };
-    let activeOrderId = null;
+    let step = 'pickup', mode = 'local', privDir = 'to_mosul', payMethod = 'cash';
+    let pickup = { ...ZUMMAR }, drop = { ...ZUMMAR }, activeOrderId = null;
     let user = null, profile = null, captain = null, settings = null;
     let map, lineLayer, mPickup, mDrop;
 
@@ -319,26 +338,19 @@
     const p2e = p => p.replace(/\D+/g, '') + '@taxi-zummar.local';
 
     function toast(msg, err = false){
-      const el = $('toast');
-      el.textContent = msg;
-      el.style.background = err ? 'var(--er)' : 'var(--ok)';
-      el.style.display = 'block';
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.style.display = 'none', 3500);
+      const el = $('toast'); el.textContent = msg; el.style.background = err ? 'var(--er)' : 'var(--ok)'; el.style.display = 'block';
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 3500);
     }
 
     function distKm(a, b){
-      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+      const R = 6371, dLat = (b.lat - a.lat)*Math.PI/180, dLng = (b.lng - a.lng)*Math.PI/180;
       const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
       return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.25;
     }
 
     function estimateFare(km){
       if (mode === 'private') return 60000;
-      const base = settings?.base_fare ?? 1500;
-      const perKm = settings?.per_km ?? 500;
-      const minF = settings?.min_fare ?? 1500;
-      return Math.max(minF, Math.round((base + km * perKm) / 500) * 500);
+      return Math.max(settings?.min_fare ?? 1500, Math.round(((settings?.base_fare ?? 1500) + km * (settings?.per_km ?? 500)) / 500) * 500);
     }
 
     function initMap(){
@@ -347,47 +359,37 @@
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
       map.on('moveend', () => {
         const c = map.getCenter();
-        if (step === 'pickup' && mode === 'local') { pickup.lat = c.lat; pickup.lng = c.lng; $('pinTag').textContent = 'زمار'; }
-        else if (step === 'drop' && mode === 'local') { drop.lat = c.lat; drop.lng = c.lng; $('pinTag').textContent = 'الوجهة'; }
+        if (step === 'pickup' && mode === 'local') { pickup.lat = c.lat; pickup.lng = c.lng; }
+        else if (step === 'drop' && mode === 'local') { drop.lat = c.lat; drop.lng = c.lng; }
       });
     }
 
     function renderStep(){
-      $('stepPickup').style.display    = step === 'pickup' ? 'block' : 'none';
-      $('stepDrop').style.display      = step === 'drop' ? 'block' : 'none';
-      $('stepSummary').style.display   = step === 'summary' ? 'block' : 'none';
+      $('stepPickup').style.display = step === 'pickup' ? 'block' : 'none';
+      $('stepDrop').style.display = step === 'drop' ? 'block' : 'none';
+      $('stepSummary').style.display = step === 'summary' ? 'block' : 'none';
       $('stepSearching').style.display = step === 'searching' ? 'block' : 'none';
-
-      const pinHead = $('pinHead');
-      pinHead.classList.toggle('pickup', step !== 'drop');
-      pinHead.classList.toggle('drop', step === 'drop');
+      $('pinHead').classList.toggle('pickup', step !== 'drop');
+      $('pinHead').classList.toggle('drop', step === 'drop');
       $('centerPin').style.display = (step === 'pickup' || step === 'drop') ? 'flex' : 'none';
 
       const km = mode === 'private' ? 72 : Math.max(1.2, distKm(pickup, drop));
-      const eta = mode === 'private' ? 75 : Math.max(3, Math.round(km * 2.2));
       const fare = estimateFare(km);
-
-      $('lblFrom').textContent = pickup.name;
-      $('sumFrom').textContent = pickup.name;
-      $('sumTo').textContent = drop.name;
-      $('srchFrom').textContent = pickup.name;
-      $('srchTo').textContent = drop.name;
+      $('lblFrom').textContent = pickup.name; $('sumFrom').textContent = pickup.name; $('sumTo').textContent = drop.name;
+      $('srchFrom').textContent = pickup.name; $('srchTo').textContent = drop.name;
       $('lblDist').textContent = `🛣 ${km.toFixed(1)} كم`;
-      $('lblEta').textContent = `⏱ ${eta} دقيقة`;
-      $('lblKindBadge').textContent = mode === 'private' ? '🚘 خصوصي' : (mode === 'delivery' ? '📦 دليفري' : '🚖 تكسي');
-      $('lblTotal').textContent = fmt(fare);
-      $('srchPrice').textContent = fmt(fare);
+      $('lblEta').textContent = `⏱ ${mode === 'private' ? 75 : Math.max(3, Math.round(km * 2.2))} دقيقة`;
+      $('lblKindBadge').textContent = mode === 'private' ? '🚘 خصوصي' : '🚖 تكسي';
+      $('lblTotal').textContent = fmt(fare); $('srchPrice').textContent = fmt(fare);
 
       const bal = Number(captain?.balance || 0);
-      $('lblWalletSub').textContent = bal >= fare ? `الرصيد (${Number(bal).toLocaleString('en-US')})` : `الرصيد غير كافٍ (${bal})`;
+      $('lblWalletSub').textContent = bal >= fare ? `الرصيد (${bal.toLocaleString('en-US')})` : `الرصيد غير كافٍ (${bal})`;
 
       if (map) {
-        if (mPickup) map.removeLayer(mPickup);
-        if (mDrop) map.removeLayer(mDrop);
-        if (lineLayer) map.removeLayer(lineLayer);
+        [mPickup, mDrop, lineLayer].forEach(l => l && map.removeLayer(l));
         if (step === 'summary' || step === 'searching') {
           mPickup = L.circleMarker([pickup.lat, pickup.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#16A34A', fillOpacity: 1 }).addTo(map);
-          mDrop   = L.circleMarker([drop.lat, drop.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#DC2626', fillOpacity: 1 }).addTo(map);
+          mDrop = L.circleMarker([drop.lat, drop.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#DC2626', fillOpacity: 1 }).addTo(map);
           lineLayer = L.polyline([[pickup.lat, pickup.lng], [drop.lat, drop.lng]], { color: '#1D4ED8', weight: 4 }).addTo(map);
           map.fitBounds(lineLayer.getBounds(), { padding: [36, 36] });
         }
@@ -395,36 +397,25 @@
     }
 
     function applyPrivateMode(){
-      const zone = $('privZone').value.trim() || 'الموصل';
-      if (privDir === 'to_mosul') {
-        pickup = { ...ZUMMAR, name: 'زمار' };
-        drop   = { ...MOSUL, name: `الموصل — ${zone}` };
-      } else {
-        pickup = { ...MOSUL, name: `الموصل — ${zone}` };
-        drop   = { ...ZUMMAR, name: 'زمار' };
-      }
+      const z = $('privZone').value.trim() || 'الموصل';
+      if (privDir === 'to_mosul') { pickup = { ...ZUMMAR, name: 'زمار' }; drop = { ...MOSUL, name: `الموصل — ${z}` }; }
+      else { pickup = { ...MOSUL, name: `الموصل — ${z}` }; drop = { ...ZUMMAR, name: 'زمار' }; }
       renderStep();
     }
 
-    function setMode(m){
-      mode = m;
-      $('mLocal').classList.toggle('active', m === 'local');
-      $('mPrivate').classList.toggle('active', m === 'private');
-      $('mDelivery').classList.toggle('active', m === 'delivery');
-      $('privateBox').style.display = m === 'private' ? 'block' : 'none';
-      if (m === 'private') applyPrivateMode();
-      else renderStep();
-    }
-
     function switchTab(t){
-      document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      ['Home','Trips','Captain','Admin','Account'].forEach(x => {
-        const el = $('sec' + x);
-        if (el) el.style.display = x === t ? 'block' : 'none';
-      });
+      document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      $('secWelcome').style.display = 'none';
+      $('secHome').style.display = t === 'Home' ? 'block' : 'none';
+      $('secCaptain').style.display = t === 'Captain' ? 'block' : 'none';
+      $('secTrips').style.display = t === 'Trips' ? 'block' : 'none';
+      $('secAdmin').style.display = t === 'Admin' ? 'block' : 'none';
+      $('secAccount').style.display = t === 'Account' ? 'block' : 'none';
+      document.body.classList.toggle('cap-mode', t === 'Captain');
+      $('bnav').style.display = 'flex';
       if (t === 'Home') { initMap(); setTimeout(() => map && map.invalidateSize(), 120); }
-      if (t === 'Trips') loadTrips();
       if (t === 'Captain') loadCaptain();
+      if (t === 'Trips') loadTrips();
       if (t === 'Admin') loadAdmin();
     }
 
@@ -433,13 +424,12 @@
       user = u;
       if (!u) {
         captain = null; profile = null; settings = null;
-        $('navCap').style.display = 'none';
-        $('navAdm').style.display = 'none';
-        $('hdrUser').textContent = 'ضيف';
-        $('btnAuthQuick').textContent = 'دخول';
-        $('authBox').style.display = 'block';
-        $('profileBox').style.display = 'none';
-        renderStep();
+        $('hdrUser').textContent = 'ضيف'; $('btnAuthQuick').textContent = 'دخول';
+        $('authBox').style.display = 'block'; $('profileBox').style.display = 'none';
+        $('bnav').style.display = 'none';
+        $('secWelcome').style.display = 'flex';
+        ['secHome','secCaptain','secTrips','secAdmin','secAccount'].forEach(id => $(id).style.display = 'none');
+        document.body.classList.remove('cap-mode');
         return;
       }
       const [pRes, cRes, sRes] = await Promise.all([
@@ -447,49 +437,57 @@
         sb.from('captains').select('*').eq('id', u.id).maybeSingle(),
         sb.from('settings').select('*').eq('id', 1).maybeSingle()
       ]);
-      profile = pRes.data;
-      captain = cRes.data;
-      settings = sRes.data;
+      profile = pRes.data; captain = cRes.data; settings = sRes.data;
 
       const isAdmin = profile?.role === 'admin';
-      $('navCap').style.display = (captain || isAdmin) ? 'flex' : 'none';
+      const isCaptain = !!captain || profile?.role === 'captain';
+
+      $('navHome').style.display = (!isCaptain || isAdmin) ? 'flex' : 'none';
+      $('navCap').style.display = (isCaptain || isAdmin) ? 'flex' : 'none';
       $('navAdm').style.display = isAdmin ? 'flex' : 'none';
 
       $('hdrUser').textContent = profile?.name || (u.email || '').split('@')[0];
       $('btnAuthQuick').textContent = 'حسابي';
-      $('authBox').style.display = 'none';
-      $('profileBox').style.display = 'block';
-      $('accInfo').innerHTML = `الاسم: <strong>${profile?.name || '-'}</strong><br>الهاتف: <strong>${profile?.phone || '-'}</strong><br>الدور: <strong>${profile?.role || 'customer'}</strong>`;
-      if (settings?.pay_to) $('capPayTo').textContent = `حساب التحويل: ${settings.pay_to}`;
-      renderStep();
-    }
+      $('authBox').style.display = 'none'; $('profileBox').style.display = 'block';
+      $('accInfo').innerHTML = `الاسم: <strong>${profile?.name || '-'}</strong><br>الهاتف: <strong>${profile?.phone || '-'}</strong><br>الدور: <strong>${isCaptain ? 'captain' : (profile?.role || 'customer')}</strong>`;
+      if (settings?.pay_to) $('capPayTo').textContent = `تحويل: ${settings.pay_to}`;
 
-    async function loadTrips(){
-      if (!user) return;
-      const { data } = await sb.from('orders').select('*').eq('customer_id', user.id).order('id', { ascending: false }).limit(20);
-      $('tripsList').innerHTML = (data && data.length) ? data.map(o => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>#${o.id} • ${KIND_AR[o.kind] || o.kind}</strong>
-            <span class="pill">${STATUS_AR[o.status] || o.status}</span>
-          </div>
-          <div style="font-size:.84rem;color:var(--muted);margin-top:4px">${o.pickup_text || ''} ← ${o.dropoff_text || ''}</div>
-          <div style="font-weight:800;color:var(--blue1);margin-top:4px">${fmt(o.price)}</div>
-        </div>
-      `).join('') : 'لا توجد رحلات بعد.';
+      switchTab(isCaptain && !isAdmin ? 'Captain' : 'Home');
     }
 
     async function loadCaptain(){
       if (!user) return;
-      $('capInfo').textContent = `الرصيد: ${fmt(captain?.balance)} • ${captain?.online ? 'متصل' : 'غير متصل'}`;
+      const bal = Number(captain?.balance || 0);
+      $('capBal').textContent = fmt(bal);
+      $('capBarFill').style.width = Math.min(100, Math.max(8, (bal / 50000) * 100)) + '%';
+      const on = !!captain?.online;
+      $('btnToggleOnline').className = 'cap-switch ' + (on ? 'on' : 'off');
+      $('btnToggleOnline').textContent = on ? '● متصل — جاهز لاستقبال الطلبات' : '⏻ مغلق — اضغط للاتصال';
+
       const { data } = await sb.from('orders').select('*').eq('status', 'new').order('id', { ascending: false });
       $('capOrders').innerHTML = (data && data.length) ? data.map(o => `
         <div class="item">
-          <div style="display:flex;justify-content:space-between"><strong>#${o.id} • ${KIND_AR[o.kind] || o.kind}</strong><strong>${fmt(o.price)}</strong></div>
-          <div style="font-size:.84rem;color:var(--muted)">${o.pickup_text || ''} ← ${o.dropoff_text || ''}</div>
+          <div style="display:flex;justify-content:space-between"><strong>#${o.id} • تكسي</strong><strong>${fmt(o.price)}</strong></div>
+          <div style="font-size:.84rem;color:#94A3B8;margin-top:4px">${o.pickup_text || ''} ← ${o.dropoff_text || ''}</div>
           <button class="cta-gold" style="margin-top:8px;padding:9px" onclick="acceptOrd(${o.id})">قبول الطلب</button>
         </div>
       `).join('') : 'لا توجد طلبات متاحة.';
+    }
+
+    async function loadTrips(){
+      if (!user) return;
+      const { data } = await sb.from('orders').select('*').or(`customer_id.eq.${user.id},captain_id.eq.${user.id}`).order('id', { ascending: false }).limit(20);
+      $('tripsList').innerHTML = (data && data.length) ? data.map(o => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>#${o.id} • تكسي</strong>
+            <span class="pill">${STATUS_AR[o.status] || o.status}</span>
+          </div>
+          <div style="font-size:.84rem;color:var(--muted);margin-top:4px">${o.pickup_text || ''} ← ${o.dropoff_text || ''}</div>
+          <div style="font-weight:800;color:var(--blue1);margin-top:4px">${fmt(o.price)}</div>
+          ${o.captain_id === user.id && o.status === 'accepted' ? `<button class="cta-gold" style="margin-top:8px;padding:8px" onclick="completeOrd(${o.id})">إتمام الرحلة</button>` : ''}
+        </div>
+      `).join('') : 'لا توجد رحلات بعد.';
     }
 
     async function loadAdmin(){
@@ -499,28 +497,24 @@
         sb.from('orders').select('*').in('status', ['new','accepted']).order('id', { ascending: false })
       ]);
       $('admTopups').innerHTML = (tRes.data && tRes.data.length) ? tRes.data.map(t => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between"><strong>${fmt(t.amount)}</strong><span>${t.ref}</span></div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <button class="btn-ghost" onclick="decideTop(${t.id}, true)">اعتماد</button>
-            <button class="btn-ghost" style="color:var(--er)" onclick="decideTop(${t.id}, false)">رفض</button>
-          </div>
-        </div>
+        <div class="item"><div style="display:flex;justify-content:space-between"><strong>${fmt(t.amount)}</strong><span>${t.ref}</span></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-ghost" onclick="decideTop(${t.id},true)">اعتماد</button><button class="btn-ghost" style="color:var(--er)" onclick="decideTop(${t.id},false)">رفض</button></div></div>
       `).join('') : 'لا توجد طلبات.';
       $('admOrders').innerHTML = (oRes.data && oRes.data.length) ? oRes.data.map(o => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between"><strong>#${o.id} (${STATUS_AR[o.status] || o.status})</strong><button class="btn-ghost" style="color:var(--er)" onclick="cancelAdm(${o.id})">إلغاء</button></div>
-        </div>
+        <div class="item"><div style="display:flex;justify-content:space-between"><strong>#${o.id} (${STATUS_AR[o.status] || o.status})</strong><button class="btn-ghost" style="color:var(--er)" onclick="cancelAdm(${o.id})">إلغاء</button></div></div>
       `).join('') : 'لا توجد طلبات.';
     }
 
     window.acceptOrd = async id => { const { error } = await sb.rpc('accept_order', { p_order: id }); if (error) return toast(error.message, true); toast('تم قبول الطلب'); loadCaptain(); };
+    window.completeOrd = async id => { const { error } = await sb.rpc('complete_order', { p_order: id }); if (error) return toast(error.message, true); toast('تم إتمام الرحلة'); loadTrips(); };
     window.decideTop = async (id, ok) => { const { error } = await sb.rpc('decide_topup', { p_id: id, p_ok: ok }); if (error) return toast(error.message, true); toast(ok ? 'تم الاعتماد' : 'تم الرفض'); loadAdmin(); };
     window.cancelAdm = async id => { const { error } = await sb.rpc('admin_cancel', { p_order: id }); if (error) return toast(error.message, true); toast('تم الإلغاء'); loadAdmin(); };
 
-    $('mLocal').onclick = () => setMode('local');
-    $('mPrivate').onclick = () => setMode('private');
-    $('mDelivery').onclick = () => setMode('delivery');
+    $('pickCustomer').onclick = () => { $('regRole').value = 'customer'; $('secWelcome').style.display = 'none'; $('secAccount').style.display = 'block'; toast('سجّل دخولك كزبون'); };
+    $('pickCaptain').onclick = () => { $('regRole').value = 'captain'; $('secWelcome').style.display = 'none'; $('secAccount').style.display = 'block'; toast('سجّل دخولك ككابتن'); };
+
+    $('mLocal').onclick = () => { mode = 'local'; $('mLocal').classList.add('active'); $('mPrivate').classList.remove('active'); $('privateBox').style.display = 'none'; renderStep(); };
+    $('mPrivate').onclick = () => { mode = 'private'; $('mPrivate').classList.add('active'); $('mLocal').classList.remove('active'); $('privateBox').style.display = 'block'; applyPrivateMode(); };
     $('dirToMosul').onclick = () => { privDir = 'to_mosul'; $('dirToMosul').classList.add('active'); $('dirFromMosul').classList.remove('active'); applyPrivateMode(); };
     $('dirFromMosul').onclick = () => { privDir = 'from_mosul'; $('dirFromMosul').classList.add('active'); $('dirToMosul').classList.remove('active'); applyPrivateMode(); };
     $('privZone').oninput = () => { if (mode === 'private') applyPrivateMode(); };
@@ -537,35 +531,23 @@
     $('payCash').onclick = () => { payMethod = 'cash'; $('payCash').classList.add('active'); $('payWallet').classList.remove('active'); };
     $('payWallet').onclick = () => { payMethod = 'wallet'; $('payWallet').classList.add('active'); $('payCash').classList.remove('active'); };
 
-    $('btnGps').onclick = () => {
-      navigator.geolocation?.getCurrentPosition(pos => {
-        pickup = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: 'موقعي الحالي' };
-        map?.setView([pickup.lat, pickup.lng], 15);
-        toast('تم تحديد موقعك');
-      }, e => toast(e.message, true));
-    };
+    $('btnGps').onclick = () => navigator.geolocation?.getCurrentPosition(pos => {
+      pickup = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: 'موقعي الحالي' };
+      map?.setView([pickup.lat, pickup.lng], 15); toast('تم تحديد موقعك');
+    }, e => toast(e.message, true));
 
     $('btnOrderNow').onclick = async () => {
-      if (!user) { switchTab('Account'); return toast('سجّل الدخول أولاً لإرسال الطلب', true); }
+      if (!user) { switchTab('Account'); return toast('سجّل الدخول أولاً', true); }
       const km = mode === 'private' ? 72 : Math.max(1.2, distKm(pickup, drop));
-      const price = estimateFare(km);
       const { data, error } = await sb.from('orders').insert({
-        customer_id: user.id,
-        kind: mode === 'delivery' ? 'delivery' : 'taxi',
-        pickup_text: pickup.name,
-        dropoff_text: drop.name,
-        pickup_lat: pickup.lat,
-        pickup_lng: pickup.lng,
-        dropoff_lat: drop.lat,
-        dropoff_lng: drop.lng,
-        price,
+        customer_id: user.id, kind: 'taxi', pickup_text: pickup.name, dropoff_text: drop.name,
+        pickup_lat: pickup.lat, pickup_lng: pickup.lng, dropoff_lat: drop.lat, dropoff_lng: drop.lng,
+        price: estimateFare(km),
         notes: mode === 'private' ? `خصوصي (${privDir === 'to_mosul' ? 'زمار -> الموصل' : 'الموصل -> زمار'}) • الدفع: ${payMethod}` : `الدفع: ${payMethod}`,
         status: 'new'
       }).select('id').single();
       if (error) return toast(error.message, true);
-      activeOrderId = data?.id || null;
-      step = 'searching'; renderStep();
-      toast('تم إرسال الطلب للكباتن');
+      activeOrderId = data?.id || null; step = 'searching'; renderStep(); toast('تم إرسال الطلب للكباتن');
     };
 
     $('btnCancelOrder').onclick = async () => {
@@ -577,7 +559,7 @@
       if (!captain) return toast('هذا الحساب ليس كابتناً', true);
       const { error } = await sb.from('captains').update({ online: !captain.online }).eq('id', user.id);
       if (error) return toast(error.message, true);
-      await loadSession(); loadCaptain();
+      await loadSession();
     };
     $('btnSendTopup').onclick = async () => {
       const amount = Number($('topAmt').value || 0), ref = $('topRef').value.trim();
@@ -588,27 +570,33 @@
     };
 
     $('btnAuthQuick').onclick = () => switchTab('Account');
-    document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    $('btnSwitchRoleScreen').onclick = () => { $('bnav').style.display = 'none'; $('secAccount').style.display = 'none'; $('secWelcome').style.display = 'flex'; document.body.classList.remove('cap-mode'); };
+    document.querySelectorAll('#bnav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     $('btnRefreshTrips').onclick = loadTrips;
+    $('btnReloadCap').onclick = loadCaptain;
 
     $('btnLogin').onclick = async () => {
       const ph = $('authPhone').value.trim(), pw = $('authPass').value;
       if (!ph || !pw) return toast('أدخل الهاتف وكلمة المرور', true);
       const { error } = await sb.auth.signInWithPassword({ email: p2e(ph), password: pw });
       if (error) return toast(error.message, true);
-      await loadSession(); switchTab('Home');
+      await loadSession();
     };
 
     $('btnSignup').onclick = async () => {
       const ph = $('authPhone').value.trim(), pw = $('authPass').value, nm = $('regName').value.trim() || ph, rl = $('regRole').value;
       if (!ph || !pw) return toast('أدخل الهاتف وكلمة المرور', true);
-      const { data, error } = await sb.auth.signUp({ email: p2e(ph), password: pw });
+      const { data, error } = await sb.auth.signUp({
+        email: p2e(ph), password: pw,
+        options: { data: { name: nm, phone: ph, role: rl } }
+      });
       if (error) return toast(error.message, true);
-      if (data.user?.id) {
-        await sb.from('profiles').upsert({ id: data.user.id, name: nm, phone: ph, role: rl });
-        if (rl === 'captain') await sb.from('captains').upsert({ id: data.user.id, vehicle: 'car', approved: false, online: false, balance: 0 });
+      const uid = data.user?.id;
+      if (uid) {
+        await sb.from('profiles').upsert({ id: uid, name: nm, phone: ph, role: rl });
+        if (rl === 'captain') await sb.from('captains').upsert({ id: uid, vehicle: 'car', approved: true, online: false, balance: 0 });
       }
-      toast('تم إنشاء الحساب'); await loadSession(); switchTab('Home');
+      toast('تم إنشاء الحساب'); await loadSession();
     };
 
     $('btnLogout').onclick = async () => { await sb.auth.signOut(); await loadSession(); };
