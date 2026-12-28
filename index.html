@@ -1,138 +1,73 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>تكسي وتوصيل زمار</title>
-  <meta name="theme-color" content="#FACC15">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com">
-  <script src="https://unpkg.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    :root{
-      --gold:#FACC15;--blue1:#1D4ED8;--blue2:#0EA5E9;--bg:#F3F4F6;--card:#FFFFFF;
-      --ink:#0F172A;--muted:#64748B;--bd:#E2E8F0;--ok:#10B981;--er:#EF4444;
-      --cap-bg:#0F172A;--cap-card:#1E293B;--cap-bd:#334155;
-    }
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif}
-    body{background:var(--bg);color:var(--ink);min-height:100dvh;padding-bottom:78px;overflow-x:hidden}
-    body.cap-mode{background:var(--cap-bg);color:#F8FAFC}
-
-    .top-bar{position:fixed;top:10px;left:12px;right:12px;z-index:800;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-    .chip{pointer-events:auto;background:rgba(255,255,255,.95);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,.12);display:inline-flex;align-items:center;gap:6px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-    .chip.gold{background:var(--gold);border-color:#EAB308;max-width:none}
-
-    /* شاشة البداية */
-    .welcome-screen{min-height:100dvh;background:linear-gradient(180deg,#0EA5E9 0%,#1D4ED8 100%);color:#fff;padding:74px 18px 28px;display:flex;flex-direction:column;justify-content:center;gap:14px}
-    .welcome-box{background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:20px;text-align:center}
-    .role-card{background:#fff;color:var(--ink);border-radius:20px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;box-shadow:0 10px 24px rgba(15,23,42,.18);border:none;text-align:right;width:100%}
-    .role-card strong{display:block;font-size:1.05rem}
-    .role-card span{font-size:.84rem;color:var(--muted)}
-
-    /* الخريطة والزبون */
-    .stage{position:relative;height:50dvh;min-height:270px;width:100%;background:#E2E8F0}
-    #map{width:100%;height:100%;z-index:1}
-    .center-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);z-index:500;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-    .pin-tag{background:#1E3A8A;color:#fff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:4px}
-    .pin-head{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
-    .pin-head.pickup{background:#16A34A}.pin-head.drop{background:#DC2626}
-    .pin-stem{width:4px;height:16px;background:#1E293B;border-radius:99px;margin-top:-2px}
-    .gps-btn{position:absolute;left:14px;bottom:26px;z-index:520;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:#fff;color:#1D4ED8;font-size:1.2rem;font-weight:800;cursor:pointer}
-
-    .sheet{position:relative;z-index:600;margin-top:-18px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;box-shadow:0 -8px 28px rgba(15,23,42,.12)}
-    .grab{width:42px;height:4px;border-radius:99px;background:#CBD5E1;margin:0 auto 12px}
-
-    .cta-blue{width:100%;border:none;border-radius:16px;padding:14px;color:#fff;font-weight:800;font-size:1rem;background:linear-gradient(90deg,var(--blue1),var(--blue2));cursor:pointer}
-    .cta-gold{width:100%;border:none;border-radius:16px;padding:13px;color:#000;font-weight:800;font-size:.98rem;background:var(--gold);cursor:pointer}
-    .btn-ghost{background:#F1F5F9;color:var(--ink);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-weight:800;font-size:.82rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-
-    .mode-pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
-    .mode-pill{border:1px solid var(--bd);background:#F8FAFC;color:var(--ink);border-radius:12px;padding:9px 4px;font-size:.78rem;font-weight:800;cursor:pointer}
-    .mode-pill.active{background:#EFF6FF;border-color:var(--blue1);color:var(--blue1)}
-
-    .private-box{background:#FFFBEB;border:1px solid #FDE047;border-radius:16px;padding:12px;margin-bottom:12px}
-    .dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-    .dir-btn{border:1px solid #E2E8F0;background:#fff;border-radius:12px;padding:9px;text-align:right;cursor:pointer;font-size:.82rem}
-    .dir-btn.active{border-color:var(--blue1);background:#EFF6FF}
-
-    .search-inp{width:100%;border:2px solid var(--blue1);border-radius:14px;padding:11px 14px;font-size:.92rem;background:#fff;color:var(--ink);margin-bottom:8px}
-    .recent-item{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #F1F5F9;font-size:.86rem;cursor:pointer}
-
-    .route-card{border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;background:#F8FAFC;display:flex;gap:10px;align-items:center}
-    .route-lines{flex:1}
-    .swap-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:#fff;font-weight:800;cursor:pointer}
-    .meta-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-    .meta-pill{background:#EFF6FF;color:var(--blue1);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:800}
-    .total-box{border:1px solid var(--bd);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#fff}
-
-    .searching-card{background:#fff;border-radius:20px;padding:14px;border:1px solid var(--bd)}
-    .prog{height:5px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin:10px 0 12px}
-    .prog>i{display:block;width:42%;height:100%;background:var(--blue1);animation:mv 1.2s infinite ease-in-out}
-    @keyframes mv{0%{transform:translateX(150%)}100%{transform:translateX(-160%)}}
-
-    /* لوحة الكابتن */
-    .cap-wrap{padding:64px 14px 18px;max-width:560px;margin:0 auto}
-    .cap-wallet{background:var(--cap-card);border:1px solid var(--cap-bd);border-radius:22px;padding:16px;margin-bottom:12px}
-    .cap-switch{width:100%;border:none;border-radius:18px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:12px}
-    .cap-switch.off{background:#334155;color:#F8FAFC}
-    .cap-switch.on{background:var(--ok);color:#fff}
-
-    /* الأقسام ولوحة الإدارة */
-    .panel{display:none;padding:64px 14px 16px;max-width:640px;margin:0 auto}
-    .card-box{background:#fff;color:var(--ink);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
-    body.cap-mode .card-box{background:var(--cap-card);color:#F8FAFC;border-color:var(--cap-bd)}
-    .inp,.sel{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.92rem;background:#fff;color:var(--ink)}
-    .item{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px;background:#F8FAFC;color:var(--ink)}
-    body.cap-mode .item{background:#0F172A;color:#F8FAFC;border-color:var(--cap-bd)}
-    .pill{padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:800;background:#EFF6FF;color:var(--blue1)}
-    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-    .stat-box{background:#F8FAFC;border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center}
-
-    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:900;background:#fff;border-top:1px solid var(--bd);display:none;padding:6px 4px;gap:4px}
-    body.cap-mode .bnav{background:#090D16;border-color:var(--cap-bd)}
-    .bnav button{flex:1;border:none;background:transparent;color:var(--muted);border-radius:12px;padding:6px 2px;font-weight:800;font-size:.72rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-    .bnav button.active{color:var(--blue1);background:#EFF6FF}
-    body.cap-mode .bnav button.active{color:var(--gold);background:rgba(250,204,21,.14)}
-
-    #toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:9px 15px;border-radius:12px;color:#fff;font-weight:800;font-size:.86rem;max-width:92vw;text-align:center}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#facc15"><title>تكسي زمار – موصل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--yellow:#facc15;--dark:#171717;--muted:#737373;--bg:#f5f5f5;--white:#fff;--green:#15803d;--red:#b91c1c}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tajawal,Arial,sans-serif;color:var(--dark)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:800}.primary{background:var(--yellow);color:#111}.dark{background:#171717;color:#fff}.light{background:#eee;color:#222}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}.wrap{max-width:900px;margin:auto;padding:14px}.top{background:var(--dark);color:#fff;padding:16px;border-bottom:5px solid var(--yellow);display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:21px;font-weight:900}.brand small{display:block;color:var(--yellow);font-size:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 15px #0000000c}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{margin:10px 0}.field label{display:block;font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:11px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#d4a900}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0}.tabs button{white-space:nowrap}.stat{background:#fff7cc;border:1px solid #f3df8b;border-radius:14px;padding:12px}.stat b{font-size:21px;display:block}.item{border:1px solid #eee;border-radius:14px;padding:12px;margin:9px 0}.item h3{margin:0 0 7px}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#eee;font-size:12px;font-weight:800}.pill.wait{background:#fff1bd}.pill.ok{background:#dcfce7}.pill.no{background:#fee2e2}.notice{padding:12px;border-radius:12px;background:#fff7cc;margin:10px 0}.error{color:#b91c1c;font-weight:700}.good{color:#15803d;font-weight:700}.full{width:100%}.small{padding:8px 11px;font-size:13px}.section-title{font-size:19px;font-weight:900;margin:4px 0 12px}.footer{text-align:center;color:#777;padding:20px;font-size:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}.top{padding:13px}.brand{font-size:18px}}
+</style></head>
 <body>
-  <div class="top-bar">
-    <span class="chip gold" id="btnLogoHome">🚕 تكسي وتوصيل زمار</span>
-    <div style="display:flex;gap:6px;align-items:center">
-      <span class="chip" id="hdrUser">ضيف</span>
-      <button class="chip" id="btnAuthQuick">دخول</button>
-    </div>
-  </div>
-  <div id="toast"></div>
-
-  <!-- شاشة البداية -->
-  <section class="welcome-screen" id="secWelcome">
-    <div class="welcome-box">
-      <h1 style="font-size:1.45rem;margin-bottom:6px">تكسي وتوصيل زمار — موصل</h1>
-      <p style="font-size:.9rem;opacity:.95">نقل ركاب داخل زمار، توصيل طلبات، وخط خصوصي للموصل</p>
-    </div>
-    <button class="role-card" id="pickCustomer">
-      <div>
-        <strong>🚕 زبون — تكسي أو توصيل طلب</strong>
-        <span>احجز رحلة داخل زمار، أرسل طلباً، أو اطلب خطاً للموصل</span>
-      </div>
-      <span>‹</span>
-    </button>
-    <button class="role-card" id="pickCaptain">
-      <div>
-        <strong>🚘 كابتن / مندوب توصيل</strong>
-        <span>استقبال طلبات الركاب والتوصيل وإدارة المحفظة</span>
-      </div>
-      <span>‹</span>
-    </button>
-  </section>
-
-  <!-- واجهة الزبون -->
-  <section id="secHome" style="display:none">
-    <div class="stage">
-      <div id="map"></div>
-      <div class="center-pin" id="centerPin">
-        <div class="pin-tag" id="pinTag">حدد الانطلاق</div>
+<header class="top"><div class="brand">🚕 تكسي زمار – موصل<small>احجز رحلة أو توصيل بسهولة</small></div><button id="logoutBtn" class="primary hidden" onclick="logout()">خروج</button></header>
+<main class="wrap">
+<section id="authView" class="card">
+ <div class="section-title">أهلاً بك</div><div class="notice">سجّل حساباً كزبون أو كابتن. حساب الكابتن يبقى بانتظار موافقة الإدارة قبل استقبال الطلبات.</div>
+ <div class="tabs"><button class="primary" id="loginTab" onclick="showAuth('login')">تسجيل الدخول</button><button class="light" id="signupTab" onclick="showAuth('signup')">حساب جديد</button></div>
+ <div id="loginForm"><div class="field"><label>رقم الهاتف</label><input id="loginPhone" inputmode="numeric" placeholder="07xxxxxxxxx"></div><div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" placeholder="كلمة المرور"></div><button class="primary full" onclick="login()">دخول</button></div>
+ <div id="signupForm" class="hidden"><div class="field"><label>الاسم الكامل</label><input id="regName" placeholder="الاسم"></div><div class="field"><label>رقم الهاتف</label><input id="regPhone" inputmode="numeric" placeholder="07xxxxxxxxx"></div><div class="field"><label>نوع الحساب</label><select id="regRole"><option value="customer">زبون</option><option value="captain">كابتن</option></select></div><div class="field"><label>كلمة المرور (6 أحرف على الأقل)</label><input id="regPass" type="password"></div><button class="primary full" onclick="signup()">إنشاء الحساب</button></div>
+ <p id="authMsg" class="muted"></p>
+</section>
+<section id="appView" class="hidden">
+ <div class="card row"><div><b id="welcomeName">مرحباً</b><div class="muted" id="welcomeRole"></div></div><span class="pill" id="accountStatus">نشط</span></div>
+ <section id="customerView" class="hidden">
+  <div class="card"><div class="section-title">احجز رحلة</div><div class="field"><label>نوع الخدمة</label><select id="serviceType" onchange="serviceChanged()"><option value="inside">داخل زمار – تكسي</option><option value="shared">زمار ↔ الموصل – مقاعد</option><option value="private">خصوصي – سيارة كاملة</option><option value="delivery">توصيل أغراض وطلبات</option></select></div>
+  <div class="grid"><div class="field"><label>مكان الانطلاق</label><input id="pickup" placeholder="مثلاً: زمار"></div><div class="field"><label>الوجهة</label><input id="destination" placeholder="مثلاً: الموصل"></div></div>
+  <div class="field" id="seatsWrap"><label>عدد المقاعد المطلوبة</label><select id="seats"><option value="1">مقعد واحد</option><option value="2">مقعدان</option><option value="3">3 مقاعد</option><option value="4">4 مقاعد</option></select><div class="muted">رحلة المقاعد تنطلق عند اكتمال 4 ركاب، حسب تنظيم الإدارة.</div></div>
+  <div class="field"><label>ملاحظات (اختياري)</label><textarea id="orderNotes" rows="2" placeholder="تفاصيل إضافية"></textarea></div>
+  <button class="primary full" onclick="createOrder()">إرسال طلب الحجز</button><p id="customerMsg" class="muted"></p></div>
+  <div class="card"><div class="section-title">طلباتي</div><div id="myOrders" class="muted">لا توجد طلبات معروضة.</div></div>
+ </section>
+ <section id="captainView" class="hidden"><div id="captainPending" class="notice hidden">حسابك بانتظار موافقة الإدارة. لن تظهر لك الطلبات قبل التفعيل.</div><div id="captainActive" class="hidden"><div class="card"><div class="section-title">الطلبات المتاحة / المسندة</div><div id="captainOrders" class="muted">لا توجد طلبات حالياً.</div></div></div></section>
+ <section id="adminView" class="hidden">
+  <div class="grid"><div class="stat"><span>الطلبات</span><b id="statOrders">0</b></div><div class="stat"><span>الكباتن</span><b id="statCaptains">0</b></div><div class="stat"><span>الزبائن</span><b id="statCustomers">0</b></div><div class="stat"><span>طلبات الشحن</span><b id="statTopups">0</b></div></div>
+  <div class="card"><div class="section-title">إدارة أسعار الرحلات</div><div class="grid"><div class="field"><label>أجرة البداية (د.ع)</label><input id="priceBase" type="number" min="0"></div><div class="field"><label>أجرة الكيلومتر (د.ع)</label><input id="priceKm" type="number" min="0"></div><div class="field"><label>الحد الأدنى (د.ع)</label><input id="priceMin" type="number" min="0"></div><div class="field"><label>أجرة الخصوصي (د.ع)</label><input id="pricePrivate" type="number" min="0"></div></div><div class="field"><label>عمولة الإدارة (%)</label><input id="commission" type="number" min="0" max="100" value="10"></div><button class="primary" onclick="savePrices()">حفظ الأسعار المتاحة</button><p class="muted">يتم حفظ الحقول الموجودة فعلاً في جدول settings: base_fare و per_km و min_fare. بقية القيم تحتاج أعمدة مهيأة في قاعدة البيانات.</p><p id="priceMsg" class="muted"></p></div>
+  <div class="card"><div class="section-title">طلبات الرحلات</div><div id="adminOrders">تحميل...</div></div>
+  <div class="card"><div class="section-title">إدارة الكباتن</div><div id="adminCaptains">تحميل...</div></div>
+  <div class="card"><div class="section-title">الزبائن</div><div id="adminCustomers">تحميل...</div></div>
+  <div class="card"><div class="section-title">طلبات شحن المحفظة</div><div id="adminTopups">تحميل...</div></div>
+  <div class="card"><div class="section-title">التقارير</div><p class="muted">الأرقام المعروضة هنا هي عدد السجلات التي تسمح سياسات قاعدة البيانات بقراءتها. لا تعتبر كشفاً مالياً نهائياً، ولا تُحسب عمولة 10% فعلياً من هذا الملف.</p><div id="reportInfo"></div></div>
+ </section>
+</section>
+<div class="footer">تكسي زمار – موصل | نسخة تشغيل أولية</div>
+</main>
+<script>
+// إعدادات مشروع Supabase الحالي
+const SUPABASE_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser=null, profile=null, captain=null, settings={};
+const $=id=>document.getElementById(id);
+function msg(id,text,isError=false){const e=$(id);if(e){e.textContent=text;e.className=isError?'error':'muted';}}
+function cleanPhone(v){return (v||'').replace(/[^0-9]/g,'');}
+function authEmail(phone){return cleanPhone(phone)+'@taxi-zummar.local';}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showAuth(mode){$('loginForm').classList.toggle('hidden',mode!=='login');$('signupForm').classList.toggle('hidden',mode!=='signup');$('loginTab').className=mode==='login'?'primary':'light';$('signupTab').className=mode==='signup'?'primary':'light';msg('authMsg','');}
+function serviceChanged(){const t=$('serviceType').value;$('seatsWrap').classList.toggle('hidden',t!=='shared');}
+async function signup(){try{const name=$('regName').value.trim(),phone=cleanPhone($('regPhone').value),role=$('regRole').value,password=$('regPass').value;if(!name||phone.length<10||password.length<6)throw Error('تأكد من الاسم ورقم الهاتف وكلمة المرور.');const {data,error}=await db.auth.signUp({email:authEmail(phone),password});if(error)throw error;if(!data.user)throw Error('لم يتم إنشاء الحساب.');const {error:pe}=await db.from('profiles').upsert({id:data.user.id,full_name:name,phone:phone,role:role},{onConflict:'id'});if(pe)throw pe;if(role==='captain'){const {error:ce}=await db.from('captains').upsert({id:data.user.id,approved:false},{onConflict:'id'});if(ce)throw ce;}msg('authMsg','تم إنشاء الحساب. إذا طلب النظام تأكيد البريد، أكمل التأكيد ثم سجّل الدخول.');}catch(e){msg('authMsg',e.message||'حدث خطأ أثناء التسجيل.',true);}}
+async function login(){try{const phone=cleanPhone($('loginPhone').value),password=$('loginPass').value;if(!phone||!password)throw Error('أدخل رقم الهاتف وكلمة المرور.');const {data,error}=await db.auth.signInWithPassword({email:authEmail(phone),password});if(error)throw error;await loadSession(data.user);}catch(e){msg('authMsg',e.message||'تعذر تسجيل الدخول.',true);}}
+async function logout(){await db.auth.signOut();currentUser=null;profile=null;captain=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');}
+async function loadSession(user){currentUser=user;const {data:p,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error)throw error;if(!p)throw Error('الحساب موجود لكن ملف المستخدم غير موجود في profiles.');profile=p;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('welcomeName').textContent='مرحباً، '+(p.full_name||'مستخدم');$('welcomeRole').textContent=p.role==='admin'?'الإدارة':p.role==='captain'?'كابتن':'زبون';['customerView','captainView','adminView'].forEach(id=>$(id).classList.add('hidden'));if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin();}else if(p.role==='captain'){ $('captainView').classList.remove('hidden');await loadCaptain();}else{$('customerView').classList.remove('hidden');await loadMyOrders();}}
+async function createOrder(){try{const pickup=$('pickup').value.trim(),destination=$('destination').value.trim(),service_type=$('serviceType').value,seats=service_type==='shared'?Number($('seats').value):1,notes=$('orderNotes').value.trim();if(!pickup||!destination)throw Error('اكتب مكان الانطلاق والوجهة.');const row={customer_id:currentUser.id,pickup,destination,service_type,seats,notes,status:'new'};const {error}=await db.from('orders').insert(row);if(error)throw error;msg('customerMsg','تم إرسال الطلب بنجاح.');$('orderNotes').value='';await loadMyOrders();}catch(e){msg('customerMsg',e.message||'تعذر إرسال الطلب. تحقق من أعمدة orders وسياسات RLS.',true);}}
+async function loadMyOrders(){const box=$('myOrders');box.textContent='تحميل...';const {data,error}=await db.from('orders').select('*').eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error){box.textContent='تعذر تحميل الطلبات: '+error.message;return;}box.innerHTML=data.length?data.map(orderCard).join(''):'لا توجد طلبات بعد.';}
+function orderCard(o){return `<div class="item"><div class="row"><b>${esc(o.pickup||'')} ← ${esc(o.destination||'')}</b><span class="pill">${esc(o.status||'')}</span></div><div class="muted">الخدمة: ${esc(o.service_type||'')} | المقاعد: ${esc(o.seats??1)} | ${esc(o.created_at?new Date(o.created_at).toLocaleString('ar-IQ'):'')}</div>${o.notes?`<div>${esc(o.notes)}</div>`:''}</div>`;}
+async function loadCaptain(){const {data,error}=await db.from('captains').select('*').eq('id',currentUser.id).maybeSingle();if(error){$('captainPending').classList.remove('hidden');$('captainPending').textContent='تعذر التحقق من تفعيل الحساب: '+error.message;return;}captain=data;if(!data||data.approved!==true){$('captainPending').classList.remove('hidden');$('captainActive').classList.add('hidden');$('accountStatus').textContent='بانتظار الموافقة';return;}$('captainPending').classList.add('hidden');$('captainActive').classList.remove('hidden');$('accountStatus').textContent='كابتن مفعّل';await loadCaptainOrders();}
+async function loadCaptainOrders(){const box=$('captainOrders');const {data,error}=await db.from('orders').select('*').in('status',['new','accepted']).order('created_at',{ascending:false}).limit(50);if(error){box.textContent='تعذر تحميل الطلبات: '+error.message;return;}box.innerHTML=data.length?data.map(o=>`<div class="item">${orderCard(o)}<div class="row"><button class="primary small" onclick="acceptOrder('${esc(o.id)}')">قبول الطلب</button>${o.status==='accepted'?`<button class="success small" onclick="finishOrder('${esc(o.id)}')">إكمال الرحلة</button>`:''}</div></div>`).join(''):'لا توجد طلبات متاحة.';}
+async function acceptOrder(id){try{const {error}=await db.rpc('accept_order',{order_id:id});if(error)throw error;await loadCaptainOrders();}catch(e){alert('لم يتم قبول الطلب: '+e.message+' — تأكد من وجود دالة accept_order وصلاحياتها.');}}
+async function finishOrder(id){try{const {error}=await db.rpc('complete_order',{order_id:id});if(error)throw error;await loadCaptainOrders();}catch(e){alert('لم يتم إكمال الطلب: '+e.message+' — تأكد من وجود دالة complete_order وصلاحياتها.');}}
+async function loadAdmin(){try{const [o,c,p,t,s]=await Promise.all([db.from('orders').select('*').order('created_at',{ascending:false}).limit(100),db.from('captains').select('*'),db.from('profiles').select('*'),db.from('topups').select('*').order('created_at',{ascending:false}).limit(50),db.from('settings').select('*').eq('id',1).maybeSingle()]);for(const r of [o,c,p,t,s])if(r.error)throw r.error;settings=s.data||{};$('statOrders').textContent=o.data.length;$('statCaptains').textContent=c.data.length;$('statCustomers').textContent=p.data.filter(x=>x.role==='customer').length;$('statTopups').textContent=t.data.length;$('priceBase').value=settings.base_fare??1500;$('priceKm').value=settings.per_km??500;$('priceMin').value=settings.min_fare??1500;$('pricePrivate').value=settings.private_fare??'';$('commission').value=settings.commission_percent??10;$('adminOrders').innerHTML=o.data.length?o.data.map(orderCard).join(''):'لا توجد طلبات.';$('adminCaptains').innerHTML=c.data.length?c.data.map(x=>`<div class="item"><div class="row"><b>${esc(x.full_name||x.name||x.phone||x.id)}</b><span class="pill ${x.approved?'ok':'wait'}">${x.approved?'مفعّل':'بانتظار الموافقة'}</span></div><button class="${x.approved?'danger':'success'} small" onclick="setCaptainApproval('${esc(x.id)}',${!x.approved})">${x.approved?'إيقاف التفعيل':'تفعيل الكابتن'}</button></div>`).join(''):'لا يوجد كباتن.';$('adminCustomers').innerHTML=p.data.filter(x=>x.role==='customer').map(x=>`<div class="item">${esc(x.full_name||'زبون')} – ${esc(x.phone||'')}</div>`).join('')||'لا يوجد زبائن.';$('adminTopups').innerHTML=t.data.length?t.data.map(x=>`<div class="item"><b>${esc(x.amount??'')} د.ع</b><div class="muted">${esc(x.status||'قيد المراجعة')}</div></div>`).join(''):'لا توجد طلبات شحن.';$('reportInfo').textContent=`عدد الطلبات الظاهرة: ${o.data.length} | عدد الكباتن: ${c.data.length} | عدد الزبائن: ${p.data.filter(x=>x.role==='customer').length}`;}catch(e){['adminOrders','adminCaptains','adminCustomers','adminTopups'].forEach(id=>$(id).textContent='خطأ: '+e.message);}}
+async function setCaptainApproval(id,approved){try{const {error}=await db.from('captains').update({approved}).eq('id',id);if(error)throw error;await loadAdmin();}catch(e){alert('تعذر تحديث حالة الكابتن: '+e.message);}}
+async function savePrices(){try{const patch={base_fare:Number($('priceBase').value),per_km:Number($('priceKm').value),min_fare:Number($('priceMin').value)};const {error}=await db.from('settings').update(patch).eq('id',1);if(error)throw error;msg('priceMsg','تم حفظ أسعار البداية والكيلومتر والحد الأدنى.');}catch(e){msg('priceMsg','تعذر الحفظ: '+e.message,true);}}
+// استعادة الجلسة عند إعادة فتح الصفحة
+(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await loadSession(data.session.user);}catch(e){console.error(e);msg('authMsg',e.message,true);}}})();
+</script></body></html>
