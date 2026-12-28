@@ -7,331 +7,531 @@
   <meta name="theme-color" content="#FACC15">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--p:#FACC15;--bg:#0B1120;--c:#111827;--i:#1F2937;--t:#F9FAFB;--m:#9CA3AF;--ok:#10B981;--er:#EF4444;--bd:#2A3950}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:Tajawal,sans-serif}
-    body{background:var(--bg);color:var(--t);min-height:100dvh;padding-bottom:78px}
-    header{position:sticky;top:0;z-index:600;background:var(--p);color:#000;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .hdr-right{display:flex;align-items:center;gap:8px;min-width:0}
-    #uName{font-size:.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px}
-    .wrap{max-width:560px;margin:0 auto;padding:14px}
-    .card{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:15px;margin-bottom:12px}
-    h1,h2,h3{color:var(--p);margin-bottom:8px}
-    .muted{color:var(--m);font-size:.86rem}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .inp,.sel{width:100%;background:var(--i);border:1px solid #475569;color:#fff;padding:11px 12px;border-radius:12px;margin-bottom:10px;font-size:.94rem}
-    .btn{width:100%;background:var(--p);color:#000;border:none;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
-    .ok{background:var(--ok);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}
-    .er{background:var(--er);color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}
-    .sec{background:#1F2937;color:#fff;border:1px solid #475569;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
-    .pill{padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1F2937;color:var(--p)}
-    #map{height:255px;width:100%;border-radius:14px;margin-bottom:10px;border:1px solid var(--bd)}
-    .item{background:#0F172A;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
-    .nav{position:fixed;bottom:0;left:0;right:0;z-index:700;background:#090D16;border-top:1px solid var(--bd);display:none;padding:6px;gap:4px}
-    .nav button{flex:1;background:0 0;color:var(--m);border:none;border-radius:10px;padding:8px 4px;font-weight:800;font-size:.76rem;cursor:pointer}
-    .nav button.active{background:rgba(250,204,21,.16);color:var(--p)}
-    #toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:10px 16px;border-radius:12px;font-weight:800;color:#fff;max-width:92vw;text-align:center}
+    :root{
+      --gold:#FACC15;--blue1:#1D4ED8;--blue2:#0EA5E9;--bg:#F3F4F6;--card:#FFFFFF;
+      --ink:#0F172A;--muted:#64748B;--bd:#E2E8F0;--ok:#10B981;--er:#EF4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif}
+    body{background:var(--bg);color:var(--ink);min-height:100dvh;padding-bottom:74px;overflow-x:hidden}
+
+    .top-bar{position:fixed;top:10px;left:12px;right:12px;z-index:800;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+    .chip{pointer-events:auto;background:rgba(255,255,255,.95);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,.12);display:inline-flex;align-items:center;gap:6px}
+    .chip.gold{background:var(--gold);border-color:#EAB308}
+
+    .stage{position:relative;height:56dvh;min-height:310px;width:100%;background:#E2E8F0}
+    #map{width:100%;height:100%;z-index:1}
+    .center-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);z-index:500;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+    .pin-tag{background:#1E3A8A;color:#fff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:4px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+    .pin-head{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+    .pin-head.pickup{background:#16A34A}.pin-head.drop{background:#DC2626}
+    .pin-stem{width:4px;height:16px;background:#1E293B;border-radius:99px;margin-top:-2px}
+    .gps-btn{position:absolute;left:14px;bottom:26px;z-index:520;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:#fff;color:#1D4ED8;font-size:1.2rem;font-weight:800;box-shadow:0 6px 16px rgba(15,23,42,.18);cursor:pointer}
+
+    .sheet{position:relative;z-index:600;margin-top:-18px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;box-shadow:0 -8px 28px rgba(15,23,42,.12)}
+    .grab{width:42px;height:4px;border-radius:99px;background:#CBD5E1;margin:0 auto 12px}
+
+    .cta-blue{width:100%;border:none;border-radius:16px;padding:14px;color:#fff;font-weight:800;font-size:1rem;background:linear-gradient(90deg,var(--blue1),var(--blue2));cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.25)}
+    .cta-gold{width:100%;border:none;border-radius:16px;padding:14px;color:#000;font-weight:800;font-size:1rem;background:var(--gold);cursor:pointer}
+    .btn-ghost{background:#F1F5F9;color:var(--ink);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font-weight:800;font-size:.84rem;cursor:pointer}
+
+    .mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+    .mode-pill{border:1px solid var(--bd);background:#F8FAFC;color:var(--ink);border-radius:12px;padding:8px 6px;font-size:.8rem;font-weight:800;cursor:pointer}
+    .mode-pill.active{background:#EFF6FF;border-color:var(--blue1);color:var(--blue1)}
+
+    .private-box{background:#FFFBEB;border:1px solid #FDE047;border-radius:16px;padding:12px;margin-bottom:12px}
+    .private-title{font-weight:800;font-size:.9rem;color:#92400E;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+    .dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+    .dir-btn{border:1px solid #E2E8F0;background:#fff;border-radius:12px;padding:9px;text-align:right;cursor:pointer}
+    .dir-btn.active{border-color:var(--blue1);background:#EFF6FF}
+    .dir-btn strong{display:block;font-size:.84rem;color:var(--ink)}
+    .dir-btn span{font-size:.76rem;color:var(--blue1);font-weight:800}
+
+    .search-inp{width:100%;border:2px solid var(--blue1);border-radius:14px;padding:12px 14px;font-size:.95rem;background:#fff;color:var(--ink);margin-bottom:8px}
+    .recents{margin-bottom:12px}
+    .recent-item{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #F1F5F9;font-size:.88rem;cursor:pointer}
+
+    .route-card{border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;background:#F8FAFC;display:flex;gap:10px;align-items:center}
+    .route-lines{flex:1}
+    .route-line{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+    .swap-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:#fff;font-weight:800;cursor:pointer}
+
+    .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .meta-pill{background:#EFF6FF;color:var(--blue1);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:800}
+    .total-box{border:1px solid var(--bd);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#fff}
+    .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .pay-card{border:1.5px solid var(--bd);border-radius:14px;padding:10px;background:#fff;cursor:pointer;text-align:right}
+    .pay-card.active{border-color:var(--blue1);background:#F0F9FF}
+
+    .searching-card{background:#fff;border-radius:20px;padding:14px;border:1px solid var(--bd)}
+    .prog{height:5px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin:10px 0 12px}
+    .prog>i{display:block;width:42%;height:100%;background:var(--blue1);animation:mv 1.2s infinite ease-in-out}
+    @keyframes mv{0%{transform:translateX(150%)}100%{transform:translateX(-160%)}}
+
+    .panel{display:none;padding:64px 14px 16px;max-width:560px;margin:0 auto}
+    .card-box{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+    .inp,.sel{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:.94rem;background:#fff;color:var(--ink)}
+    .item{border:1px solid var(--bd);border-radius:14px;padding:11px;margin-bottom:8px;background:#F8FAFC}
+
+    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:900;background:#fff;border-top:1px solid var(--bd);display:flex;padding:6px 8px;gap:6px}
+    .bnav button{flex:1;border:none;background:transparent;color:var(--muted);border-radius:12px;padding:6px 4px;font-weight:800;font-size:.78rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .bnav button.active{color:var(--blue1);background:#EFF6FF}
+
+    #toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9999;display:none;padding:9px 15px;border-radius:12px;color:#fff;font-weight:800;font-size:.86rem;max-width:92vw;text-align:center}
   </style>
 </head>
 <body>
-  <header>
-    <strong>🚕 تكسي زمار</strong>
-    <div class="hdr-right">
-      <span id="uName"></span>
-      <button class="sec" id="bOut" style="display:none;padding:5px 10px">خروج</button>
-    </div>
-  </header>
-
-  <div id="toast"></div>
-
-  <div class="wrap">
-    <div class="card" id="sAuth">
-      <h1 style="text-align:center">تكسي زمار</h1>
-      <p class="muted" style="text-align:center;margin-bottom:12px">تسجيل الدخول أو إنشاء حساب</p>
-      <div class="g2">
-        <button class="btn" id="tLog">تسجيل دخول</button>
-        <button class="sec" id="tSign">حساب جديد</button>
-      </div>
-      <div id="signBox" style="display:none">
-        <input class="inp" id="rName" placeholder="الاسم الكامل">
-        <select class="sel" id="rRole">
-          <option value="customer">زبون</option>
-          <option value="captain">كابتن</option>
-        </select>
-        <div id="rCap" style="display:none">
-          <select class="sel" id="rVeh"><option value="car">سيارة</option><option value="bike">دراجة</option></select>
-          <input class="inp" id="rCar" placeholder="نوع ورقم السيارة">
-        </div>
-      </div>
-      <input class="inp" id="aPhone" placeholder="رقم الهاتف (مثال 07878690236)">
-      <input class="inp" id="aPass" type="password" placeholder="كلمة المرور (6+ أحرف)">
-      <button class="btn" id="bAuth">دخول</button>
-    </div>
-
-    <div id="sHome" style="display:none">
-      <div class="card">
-        <div class="row">
-          <strong>حجز رحلة أو توصيل</strong>
-          <span class="pill" id="lSet">العمولة: --%</span>
-        </div>
-        <div class="g2">
-          <button class="sec" id="bPinP">تحديد الانطلاق</button>
-          <button class="sec" id="bPinD">تحديد الوجهة</button>
-        </div>
-        <div id="map"></div>
-        <div class="row" style="margin-bottom:10px">
-          <button class="sec" id="bMapLayer" style="flex:1">خريطة قوقل (عادي/قمر)</button>
-          <a class="sec" id="bGmapsExt" href="https://www.google.com/maps" target="_blank" rel="noopener">فتح Google Maps</a>
-        </div>
-        <select class="sel" id="oKind">
-          <option value="taxi">🚖 تكسي</option>
-          <option value="delivery">📦 دليفري</option>
-        </select>
-        <input class="inp" id="oPick" placeholder="نقطة الانطلاق">
-        <input class="inp" id="oDrop" placeholder="الوجهة">
-        <input class="inp" id="oPrice" type="number" placeholder="الأجرة (اختياري إذا مفعّل التسعير)">
-        <input class="inp" id="oNotes" placeholder="ملاحظات">
-        <button class="btn" id="bOrder">إرسال الطلب</button>
-      </div>
-      <div class="card">
-        <div class="row"><strong>رحلاتي</strong><button class="sec" id="bReload">تحديث</button></div>
-        <div id="myOrd" class="muted">لا توجد رحلات.</div>
-      </div>
-    </div>
-
-    <div id="sCap" style="display:none">
-      <div class="card">
-        <div class="row">
-          <div><strong id="cTitle">الكابتن</strong><div class="muted" id="cBal">الرصيد: 0 د.ع</div></div>
-          <button class="ok" id="bOnline">تبديل الحالة</button>
-        </div>
-        <div class="muted" id="cPay" style="margin-bottom:8px"></div>
-        <div class="g2">
-          <input class="inp" id="tAmt" type="number" placeholder="مبلغ الشحن" style="margin:0">
-          <input class="inp" id="tRef" placeholder="رقم الحوالة" style="margin:0">
-        </div>
-        <button class="btn" id="bTop" style="margin-top:10px">إرسال طلب شحن</button>
-      </div>
-      <div class="card"><h3>الطلبات المتاحة</h3><div id="cOrd" class="muted">لا توجد طلبات.</div></div>
-    </div>
-
-    <div id="sAdm" style="display:none">
-      <div class="card"><h3>طلبات الشحن المعلقة</h3><div id="aTop" class="muted">لا توجد طلبات.</div></div>
-      <div class="card"><h3>الطلبات الجارية</h3><div id="aOrd" class="muted">لا توجد طلبات.</div></div>
-    </div>
-
-    <div class="card" id="sAcc" style="display:none">
-      <h3>حسابي</h3>
-      <div id="accInfo" class="muted" style="margin-bottom:12px"></div>
-      <a class="sec" href="./delete-account.html" target="_blank" rel="noopener" style="width:100%;margin-bottom:8px">صفحة طلب حذف الحساب</a>
-      <button class="er" style="width:100%" id="bDel">حذف الحساب نهائياً</button>
+  <div class="top-bar">
+    <span class="chip gold">🚕 تكسي زمار</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="chip" id="hdrUser">ضيف</span>
+      <button class="chip" id="btnAuthQuick">دخول</button>
     </div>
   </div>
+  <div id="toast"></div>
 
-  <nav class="nav" id="nav">
-    <button data-t="Home" class="active">الرئيسية</button>
-    <button data-t="Cap" id="nCap" style="display:none">الكابتن</button>
-    <button data-t="Adm" id="nAdm" style="display:none">الإدارة</button>
-    <button data-t="Acc">حسابي</button>
+  <!-- شاشة الخريطة والحجز -->
+  <section id="secHome">
+    <div class="stage">
+      <div id="map"></div>
+      <div class="center-pin" id="centerPin">
+        <div class="pin-tag" id="pinTag">زمار</div>
+        <div class="pin-head pickup" id="pinHead"></div>
+        <div class="pin-stem"></div>
+      </div>
+      <button class="gps-btn" id="btnGps" title="موقعي الحالي">◎</button>
+    </div>
+
+    <div class="sheet">
+      <div class="grab"></div>
+
+      <!-- خطوة 1: تأكيد الانطلاق -->
+      <div id="stepPickup">
+        <div class="mode-pills">
+          <button class="mode-pill active" id="mLocal">🚖 داخل زمار</button>
+          <button class="mode-pill" id="mPrivate">🚘 خصوصي (موصل)</button>
+          <button class="mode-pill" id="mDelivery">📦 دليفري</button>
+        </div>
+        <div class="private-box" id="privateBox" style="display:none">
+          <div class="private-title">
+            <span>خط خصوصي (سيارة كاملة)</span>
+            <span id="privPriceLbl">60,000 د.ع</span>
+          </div>
+          <div class="dir-grid">
+            <button class="dir-btn active" id="dirToMosul">
+              <strong>من زمار إلى الموصل</strong>
+              <span>خصوصي مباشر</span>
+            </button>
+            <button class="dir-btn" id="dirFromMosul">
+              <strong>من الموصل إلى زمار</strong>
+              <span>خصوصي مباشر</span>
+            </button>
+          </div>
+          <input class="sel" id="privZone" style="margin-bottom:0" value="مركز الموصل (محلة 403 / المجموعة)" />
+        </div>
+        <button class="cta-blue" id="btnConfirmPickup">✓ تأكيد موقع الانطلاق</button>
+      </div>
+
+      <!-- خطوة 2: اختيار الوجهة -->
+      <div id="stepDrop" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:.86rem;color:var(--muted)">● من: <strong id="lblFrom" style="color:var(--ink)">زمار</strong></span>
+          <button class="btn-ghost" id="btnBackPickup">تعديل</button>
+        </div>
+        <input class="search-inp" id="inpDropSearch" placeholder="🔍 إلى أين تريد الذهاب؟" />
+        <div class="recents" id="recentList">
+          <div class="recent-item" data-place="مجمع برزان" data-lat="36.662" data-lng="42.598">🕒 مجمع برزان</div>
+          <div class="recent-item" data-place="زمار" data-lat="36.6565" data-lng="42.6072">🕒 زمار</div>
+          <div class="recent-item" data-place="محلة 403، الموصل" data-lat="36.3489" data-lng="43.1577">🕒 محلة 403، الموصل</div>
+        </div>
+        <button class="cta-blue" id="btnConfirmDrop">✓ تأكيد نقطة الوصول</button>
+      </div>
+
+      <!-- خطوة 3: ملخص الرحلة وإرسال الطلب -->
+      <div id="stepSummary" style="display:none">
+        <div class="route-card">
+          <div class="route-lines">
+            <div class="route-line">
+              <div><small style="color:var(--muted)">الانطلاق</small><div id="sumFrom" style="font-weight:800">زمار</div></div>
+              <button class="btn-ghost" id="btnEditFrom">✎</button>
+            </div>
+            <div class="route-line" style="border-top:1px dashed var(--bd);margin-top:4px;padding-top:6px">
+              <div><small style="color:var(--muted)">الوجهة</small><div id="sumTo" style="font-weight:800">الموصل</div></div>
+              <button class="btn-ghost" id="btnEditTo">✎</button>
+            </div>
+          </div>
+          <button class="swap-btn" id="btnSwap" title="عكس المسار">⇅</button>
+        </div>
+
+        <div class="meta-row">
+          <span class="meta-pill" id="lblDist">🛣 2.0 كم</span>
+          <span class="meta-pill" id="lblEta">⏱ 3 دقيقة</span>
+          <span class="meta-pill" id="lblKindBadge">🚖 تكسي</span>
+        </div>
+
+        <div class="total-box">
+          <span style="font-weight:800">الإجمالي</span>
+          <strong id="lblTotal" style="color:var(--blue1);font-size:1.15rem">1,500 د.ع</strong>
+        </div>
+
+        <div class="pay-grid">
+          <button class="pay-card active" id="payCash">
+            <strong>نقداً</strong>
+            <div style="font-size:.76rem;color:var(--muted)">للكابتن عند الوصول</div>
+          </button>
+          <button class="pay-card" id="payWallet">
+            <strong>المحفظة</strong>
+            <div style="font-size:.76rem;color:var(--muted)" id="lblWalletSub">الرصيد غير كافٍ (0)</div>
+          </button>
+        </div>
+
+        <button class="cta-blue" id="btnOrderNow">🚕 اطلب الآن</button>
+      </div>
+
+      <!-- خطوة 4: البحث عن كابتن -->
+      <div id="stepSearching" style="display:none">
+        <div class="searching-card">
+          <div style="text-align:center">
+            <div style="font-size:1.05rem;font-weight:800">جار البحث عن كابتن</div>
+            <div style="font-size:.82rem;color:var(--muted)">سيصلك إشعار فور قبول الكابتن طلبك</div>
+          </div>
+          <div class="prog"><i></i></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div>
+              <div style="font-size:.85rem;font-weight:700">● <span id="srchFrom">زمار</span></div>
+              <div style="font-size:.85rem;font-weight:700">● <span id="srchTo">الموصل</span></div>
+            </div>
+            <div style="text-align:left">
+              <div style="font-size:.76rem;color:var(--muted)">افتتاح</div>
+              <strong id="srchPrice" style="font-size:1.05rem">1,500 د.ع</strong>
+            </div>
+          </div>
+          <button style="width:100%;border:none;background:transparent;color:var(--er);font-weight:800;padding:8px;cursor:pointer" id="btnCancelOrder">إلغاء الطلب</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- رحلاتي -->
+  <section class="panel" id="secTrips">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong>رحلاتي</strong>
+        <button class="btn-ghost" id="btnRefreshTrips">تحديث</button>
+      </div>
+      <div id="tripsList" style="color:var(--muted)">سجّل الدخول لعرض الرحلات.</div>
+    </div>
+  </section>
+
+  <!-- حسابي / دخول -->
+  <section class="panel" id="secAccount">
+    <div class="card-box" id="authBox">
+      <h3 style="margin-bottom:10px">تسجيل الدخول / حساب جديد</h3>
+      <input class="inp" id="authPhone" placeholder="رقم الهاتف (مثال 07878690236)">
+      <input class="inp" id="authPass" type="password" placeholder="كلمة المرور (6+ أحرف)">
+      <input class="inp" id="regName" placeholder="الاسم الكامل (للحساب الجديد)">
+      <select class="sel" id="regRole">
+        <option value="customer">زبون</option>
+        <option value="captain">كابتن</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="cta-gold" id="btnLogin">دخول</button>
+        <button class="btn-ghost" id="btnSignup">إنشاء حساب</button>
+      </div>
+    </div>
+
+    <div class="card-box" id="profileBox" style="display:none">
+      <h3 style="margin-bottom:8px">حسابي</h3>
+      <div id="accInfo" style="color:var(--muted);margin-bottom:12px"></div>
+      <a class="btn-ghost" href="./delete-account.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">صفحة طلب حذف الحساب</a>
+      <button class="cta-gold" style="background:var(--er);color:#fff;margin-bottom:8px" id="btnDeleteAcc">حذف الحساب نهائياً</button>
+      <button class="btn-ghost" style="width:100%" id="btnLogout">تسجيل الخروج</button>
+    </div>
+  </section>
+
+  <nav class="bnav">
+    <button class="active" data-tab="Home">🚕<span>الرئيسية</span></button>
+    <button data-tab="Trips">🧾<span>رحلاتي</span></button>
+    <button data-tab="Account">👤<span>حسابي</span></button>
   </nav>
 
   <script>
-    const URL_SB='https://ccmgstaxkixhqdkqfseu.supabase.co';
-    const KEY_SB='sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
-    const sb=window.supabase.createClient(URL_SB,KEY_SB);
+    const SUPABASE_URL = 'https://ccmgstaxkixhqdkqfseu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-7mbrNmtTTIw1wwpwetSpQ_cFMU08Wc';
+    const GMAPS_KEY = ''; // ضع مفتاح Google Maps JS API هنا إذا رغبت بتفعيل طبقة قوقل الرسمية
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let mode='login',pin='pickup',pPt=null,dPt=null,map,pLay,dLay,gTile,osmTile,mapSat=false;
-    let user=null,prof=null,cap=null,set=null;
+    const ZUMMAR = { lat: 36.6565, lng: 42.6072, name: 'زمار' };
+    const MOSUL  = { lat: 36.3489, lng: 43.1577, name: 'الموصل' };
 
-    const $=id=>document.getElementById(id);
-    const fmt=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
-    const p2e=p=>p.replace(/\D+/g,'')+'@taxi-zummar.local';
+    let step = 'pickup'; // pickup | drop | summary | searching
+    let mode = 'local'; // local | private | delivery
+    let privDir = 'to_mosul'; // to_mosul | from_mosul
+    let payMethod = 'cash';
+    let pickup = { ...ZUMMAR };
+    let drop = { ...ZUMMAR };
+    let activeOrderId = null;
+    let user = null, profile = null, settings = null;
+    let map, lineLayer, mPickup, mDrop;
 
-    function toast(m,e=0){
-      const el=$('toast');
-      el.textContent=m;
-      el.style.background=e?'var(--er)':'var(--ok)';
-      el.style.display='block';
+    const $ = id => document.getElementById(id);
+    const fmt = n => Number(n || 0).toLocaleString('en-US') + ' د.ع';
+    const p2e = p => p.replace(/\D+/g, '') + '@taxi-zummar.local';
+
+    function toast(msg, err = false){
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.background = err ? 'var(--er)' : 'var(--ok)';
+      el.style.display = 'block';
       clearTimeout(toast._t);
-      toast._t=setTimeout(()=>el.style.display='none',4000);
+      toast._t = setTimeout(() => el.style.display = 'none', 3500);
     }
 
-    function updateExtMapLink(){
-      const a=$('bGmapsExt');
-      if(pPt && dPt){
-        a.href=`https://www.google.com/maps/dir/?api=1&origin=${pPt.lat},${pPt.lng}&destination=${dPt.lat},${dPt.lng}&travelmode=driving`;
-      }else if(pPt){
-        a.href=`https://www.google.com/maps/search/?api=1&query=${pPt.lat},${pPt.lng}`;
-      }else{
-        a.href='https://www.google.com/maps/@36.6565,42.6072,13z';
-      }
+    function distKm(a, b){
+      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.25;
     }
 
-    function setMapLayer(sat){
-      if(!map)return;
-      mapSat=sat;
-      if(gTile)map.removeLayer(gTile);
-      if(osmTile)map.removeLayer(osmTile);
-      const ly=sat?'s':'m';
-      gTile=L.tileLayer(`https://mt1.google.com/vt/lyrs=${ly}&hl=ar&x={x}&y={y}&z={z}`,{maxZoom:20});
-      osmTile=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
-      let errCount=0;
-      gTile.on('tileerror',()=>{
-        errCount++;
-        if(errCount>=3 && map && !map.hasLayer(osmTile)){
-          map.removeLayer(gTile);
-          osmTile.addTo(map);
-        }
-      });
-      gTile.addTo(map);
-      $('bMapLayer').textContent=sat?'خريطة قوقل (عادي)':'خريطة قوقل (قمر صناعي)';
+    function estimateFare(km){
+      if (mode === 'private') return 60000;
+      const base = settings?.base_fare ?? 1500;
+      const perKm = settings?.per_km ?? 500;
+      const minF = settings?.min_fare ?? 1500;
+      return Math.max(minF, Math.round((base + km * perKm) / 500) * 500);
     }
 
     function initMap(){
-      if(map||!window.L)return;
-      map=L.map('map').setView([36.6565,42.6072],13);
-      setMapLayer(false);
-      map.on('click',e=>{
-        const pt={lat:e.latlng.lat,lng:e.latlng.lng};
-        if(pin==='pickup'){
-          pPt=pt;
-          $('oPick').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
-          if(pLay)map.removeLayer(pLay);
-          pLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#10B981',fillOpacity:1}).addTo(map);
-          toast('تم تحديد الانطلاق');
-        }else{
-          dPt=pt;
-          $('oDrop').value=`${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
-          if(dLay)map.removeLayer(dLay);
-          dLay=L.circleMarker([pt.lat,pt.lng],{radius:8,color:'#EF4444',fillOpacity:1}).addTo(map);
-          toast('تم تحديد الوجهة');
+      if (map || !window.L) return;
+      map = L.map('map', { zoomControl: false }).setView([ZUMMAR.lat, ZUMMAR.lng], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+      map.on('moveend', () => {
+        const c = map.getCenter();
+        if (step === 'pickup' && mode === 'local') {
+          pickup.lat = c.lat; pickup.lng = c.lng;
+          $('pinTag').textContent = 'زمار';
+        } else if (step === 'drop' && mode === 'local') {
+          drop.lat = c.lat; drop.lng = c.lng;
+          $('pinTag').textContent = 'الوجهة';
         }
-        updateExtMapLink();
       });
     }
 
-    function tab(t){
-      ['Home','Cap','Adm','Acc'].forEach(x=>$('s'+x).style.display=x===t?'block':'none');
-      document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
-      if(t==='Home'){initMap();setTimeout(()=>map&&map.invalidateSize(),120)}
+    function renderStep(){
+      $('stepPickup').style.display  = step === 'pickup' ? 'block' : 'none';
+      $('stepDrop').style.display    = step === 'drop' ? 'block' : 'none';
+      $('stepSummary').style.display = step === 'summary' ? 'block' : 'none';
+      $('stepSearching').style.display = step === 'searching' ? 'block' : 'none';
+
+      const pinHead = $('pinHead');
+      pinHead.classList.toggle('pickup', step !== 'drop');
+      pinHead.classList.toggle('drop', step === 'drop');
+      $('centerPin').style.display = (step === 'pickup' || step === 'drop') ? 'flex' : 'none';
+
+      const km = mode === 'private' ? 72 : Math.max(1.2, distKm(pickup, drop));
+      const eta = mode === 'private' ? 75 : Math.max(3, Math.round(km * 2.2));
+      const fare = estimateFare(km);
+
+      $('lblFrom').textContent = pickup.name;
+      $('sumFrom').textContent = pickup.name;
+      $('sumTo').textContent = drop.name;
+      $('srchFrom').textContent = pickup.name;
+      $('srchTo').textContent = drop.name;
+      $('lblDist').textContent = `🛣 ${km.toFixed(1)} كم`;
+      $('lblEta').textContent = `⏱ ${eta} دقيقة`;
+      $('lblKindBadge').textContent = mode === 'private' ? '🚘 خصوصي' : (mode === 'delivery' ? '📦 دليفري' : '🚖 تكسي');
+      $('lblTotal').textContent = fmt(fare);
+      $('srchPrice').textContent = fmt(fare);
+
+      if (map) {
+        if (mPickup) map.removeLayer(mPickup);
+        if (mDrop) map.removeLayer(mDrop);
+        if (lineLayer) map.removeLayer(lineLayer);
+        if (step === 'summary' || step === 'searching') {
+          mPickup = L.circleMarker([pickup.lat, pickup.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#16A34A', fillOpacity: 1 }).addTo(map);
+          mDrop   = L.circleMarker([drop.lat, drop.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#DC2626', fillOpacity: 1 }).addTo(map);
+          lineLayer = L.polyline([[pickup.lat, pickup.lng], [drop.lat, drop.lng]], { color: '#1D4ED8', weight: 4 }).addTo(map);
+          map.fitBounds(lineLayer.getBounds(), { padding: [36, 36] });
+        }
+      }
     }
 
-    function resetToGuest(){
-      user=null;prof=null;cap=null;set=null;
-      ['sHome','sCap','sAdm','sAcc'].forEach(id=>$(id).style.display='none');
-      $('nav').style.display='none';
-      $('bOut').style.display='none';
-      $('uName').textContent='';
-      $('sAuth').style.display='block';
+    function applyPrivateMode(){
+      const zone = $('privZone').value.trim() || 'الموصل';
+      if (privDir === 'to_mosul') {
+        pickup = { ...ZUMMAR, name: 'زمار' };
+        drop   = { ...MOSUL, name: `الموصل — ${zone}` };
+      } else {
+        pickup = { ...MOSUL, name: `الموصل — ${zone}` };
+        drop   = { ...ZUMMAR, name: 'زمار' };
+      }
+      renderStep();
     }
 
-    async function load(){
-      const{data:{user:u}}=await sb.auth.getUser();
-      user=u;
-      if(!u){resetToGuest();return}
+    function setMode(m){
+      mode = m;
+      $('mLocal').classList.toggle('active', m === 'local');
+      $('mPrivate').classList.toggle('active', m === 'private');
+      $('mDelivery').classList.toggle('active', m === 'delivery');
+      $('privateBox').style.display = m === 'private' ? 'block' : 'none';
+      if (m === 'private') applyPrivateMode();
+      else renderStep();
+    }
 
-      $('sAuth').style.display='none';
-      $('nav').style.display='flex';
-      $('bOut').style.display='inline-block';
+    function switchTab(t){
+      document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      $('secHome').style.display    = t === 'Home' ? 'block' : 'none';
+      $('secTrips').style.display   = t === 'Trips' ? 'block' : 'none';
+      $('secAccount').style.display = t === 'Account' ? 'block' : 'none';
+      if (t === 'Home') { initMap(); setTimeout(() => map && map.invalidateSize(), 120); }
+      if (t === 'Trips') loadTrips();
+    }
 
-      const[p,c,s]=await Promise.all([
-        sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),
-        sb.from('captains').select('*').eq('id',u.id).maybeSingle(),
-        sb.from('settings').select('*').eq('id',1).maybeSingle()
+    async function loadSession(){
+      const { data: { user: u } } = await sb.auth.getUser();
+      user = u;
+      if (!u) {
+        $('hdrUser').textContent = 'ضيف';
+        $('btnAuthQuick').textContent = 'دخول';
+        $('authBox').style.display = 'block';
+        $('profileBox').style.display = 'none';
+        return;
+      }
+      const [pRes, sRes] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', u.id).maybeSingle(),
+        sb.from('settings').select('*').eq('id', 1).maybeSingle()
       ]);
-      prof=p.data;cap=c.data;set=s.data;
-
-      const phoneShort=prof?.phone||(u.email||'').split('@')[0];
-      $('uName').textContent=prof?.name||phoneShort;
-      $('nCap').style.display=cap?'block':'none';
-      $('nAdm').style.display=prof?.role==='admin'?'block':'none';
-      $('lSet').textContent=`العمولة: ${set?.commission_pct??10}%`;
-      $('cPay').textContent=set?.pay_to?`حساب التحويل: ${set.pay_to}`:'';
-      $('accInfo').innerHTML=`الاسم: <strong>${prof?.name||'-'}</strong><br>الهاتف: <strong>${prof?.phone||phoneShort||'-'}</strong><br>الدور: <strong>${prof?.role||'customer'}</strong>`;
-      if(cap)$('cBal').textContent=`الرصيد: ${fmt(cap.balance)} • ${cap.online?'متصل':'غير متصل'}`;
-
-      await lists();
-      tab('Home');
+      profile = pRes.data;
+      settings = sRes.data;
+      $('hdrUser').textContent = profile?.name || (u.email || '').split('@')[0];
+      $('btnAuthQuick').textContent = 'حسابي';
+      $('authBox').style.display = 'none';
+      $('profileBox').style.display = 'block';
+      $('accInfo').innerHTML = `الاسم: <strong>${profile?.name || '-'}</strong><br>الهاتف: <strong>${profile?.phone || '-'}</strong><br>الدور: <strong>${profile?.role || 'customer'}</strong>`;
     }
 
-    async function lists(){
-      if(!user)return;
-      const{data:ords}=await sb.from('orders').select('*').order('id',{ascending:false}).limit(30);
-      const mine=(ords||[]).filter(o=>o.customer_id===user.id||o.captain_id===user.id);
-      $('myOrd').innerHTML=mine.length?mine.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><div class="row" style="margin-top:6px"><span>${fmt(o.price)}</span>${o.captain_id===user.id&&o.status==='accepted'?`<button class="ok" onclick="doneOrd(${o.id})">إتمام</button>`:''}</div></div>`).join(''):'لا توجد رحلات.';
-
-      if(cap){
-        const av=(ords||[]).filter(o=>o.status==='new');
-        $('cOrd').innerHTML=av.length?av.map(o=>`<div class="item"><div class="row"><strong>#${o.id} • ${o.kind}</strong><span>${fmt(o.price)}</span></div><div class="muted">${o.pickup_text||''} ← ${o.dropoff_text||''}</div><button class="ok" style="margin-top:8px" onclick="accOrd(${o.id})">قبول</button></div>`).join(''):'لا توجد طلبات.';
-      }
-
-      if(prof?.role==='admin'){
-        const{data:tops}=await sb.from('topups').select('*').eq('status','pending').order('id',{ascending:false});
-        $('aTop').innerHTML=(tops||[]).length?tops.map(t=>`<div class="item"><div class="row"><strong>${fmt(t.amount)}</strong><span>${t.ref}</span></div><button class="ok" onclick="decTop(${t.id},true)">اعتماد</button> <button class="er" onclick="decTop(${t.id},false)">رفض</button></div>`).join(''):'لا توجد طلبات.';
-        const act=(ords||[]).filter(o=>['new','accepted'].includes(o.status));
-        $('aOrd').innerHTML=act.length?act.map(o=>`<div class="item"><div class="row"><strong>#${o.id} (${o.status})</strong><button class="er" onclick="canOrd(${o.id})">إلغاء</button></div></div>`).join(''):'لا توجد طلبات.';
-      }
+    async function loadTrips(){
+      if (!user) return;
+      const { data } = await sb.from('orders').select('*').eq('customer_id', user.id).order('id', { ascending: false }).limit(20);
+      $('tripsList').innerHTML = (data && data.length) ? data.map(o => `
+        <div class="item">
+          <div style="display:flex;justify-content:space-between"><strong>#${o.id} • ${o.kind}</strong><span>${o.status}</span></div>
+          <div style="font-size:.84rem;color:var(--muted)">${o.pickup_text || ''} ← ${o.dropoff_text || ''}</div>
+          <div style="font-weight:800;color:var(--blue1);margin-top:4px">${fmt(o.price)}</div>
+        </div>
+      `).join('') : 'لا توجد رحلات بعد.';
     }
 
-    window.accOrd=async id=>{const{error}=await sb.rpc('accept_order',{p_order:id});if(error)return toast(error.message,1);toast('تم القبول');lists()};
-    window.doneOrd=async id=>{const{error}=await sb.rpc('complete_order',{p_order:id});if(error)return toast(error.message,1);toast('تم الإنهاء');load()};
-    window.decTop=async(id,ok)=>{const{error}=await sb.rpc('decide_topup',{p_id:id,p_ok:ok});if(error)return toast(error.message,1);toast(ok?'تم الاعتماد':'تم الرفض');load()};
-    window.canOrd=async id=>{const{error}=await sb.rpc('admin_cancel',{p_order:id});if(error)return toast(error.message,1);toast('تم الإلغاء');lists()};
+    // أحداث الواجهة
+    $('mLocal').onclick = () => setMode('local');
+    $('mPrivate').onclick = () => setMode('private');
+    $('mDelivery').onclick = () => setMode('delivery');
+    $('dirToMosul').onclick = () => { privDir = 'to_mosul'; $('dirToMosul').classList.add('active'); $('dirFromMosul').classList.remove('active'); applyPrivateMode(); };
+    $('dirFromMosul').onclick = () => { privDir = 'from_mosul'; $('dirFromMosul').classList.add('active'); $('dirToMosul').classList.remove('active'); applyPrivateMode(); };
+    $('privZone').oninput = () => { if (mode === 'private') applyPrivateMode(); };
 
-    $('tLog').onclick=()=>{mode='login';$('signBox').style.display='none';$('bAuth').textContent='دخول'};
-    $('tSign').onclick=()=>{mode='signup';$('signBox').style.display='block';$('bAuth').textContent='إنشاء الحساب'};
-    $('rRole').onchange=()=>$('rCap').style.display=$('rRole').value==='captain'?'block':'none';
+    $('btnConfirmPickup').onclick = () => {
+      if (mode === 'private') { step = 'summary'; renderStep(); return; }
+      step = 'drop'; renderStep();
+    };
+    $('btnBackPickup').onclick = () => { step = 'pickup'; renderStep(); };
+    document.querySelectorAll('.recent-item').forEach(el => {
+      el.onclick = () => {
+        drop = { name: el.dataset.place, lat: Number(el.dataset.lat), lng: Number(el.dataset.lng) };
+        $('inpDropSearch').value = drop.name;
+        step = 'summary'; renderStep();
+      };
+    });
+    $('btnConfirmDrop').onclick = () => {
+      const q = $('inpDropSearch').value.trim();
+      if (q) drop.name = q;
+      step = 'summary'; renderStep();
+    };
+    $('btnEditFrom').onclick = () => { step = 'pickup'; renderStep(); };
+    $('btnEditTo').onclick = () => { step = 'drop'; renderStep(); };
+    $('btnSwap').onclick = () => { const tmp = pickup; pickup = drop; drop = tmp; renderStep(); };
+    $('payCash').onclick = () => { payMethod = 'cash'; $('payCash').classList.add('active'); $('payWallet').classList.remove('active'); };
+    $('payWallet').onclick = () => { payMethod = 'wallet'; $('payWallet').classList.add('active'); $('payCash').classList.remove('active'); };
 
-    $('bAuth').onclick=async()=>{
-      const ph=$('aPhone').value.trim(),pw=$('aPass').value;
-      if(!ph||!pw)return toast('أدخل الهاتف وكلمة المرور',1);
-      const em=p2e(ph);
-      if(mode==='login'){
-        const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
-        if(error)return toast(error.message,1);
-        load();
-      }else{
-        const nm=$('rName').value.trim()||ph,rl=$('rRole').value;
-        const{data,error}=await sb.auth.signUp({email:em,password:pw});
-        if(error)return toast(error.message,1);
-        const uid=data.user?.id;
-        if(uid){
-          await sb.from('profiles').upsert({id:uid,name:nm,phone:ph,role:rl,car:$('rCar').value.trim()||null});
-          if(rl==='captain')await sb.from('captains').upsert({id:uid,vehicle:$('rVeh').value,approved:false,online:false,balance:0});
-        }
-        toast('تم إنشاء الحساب');
-        load();
+    $('btnGps').onclick = () => {
+      navigator.geolocation?.getCurrentPosition(pos => {
+        pickup = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: 'موقعي الحالي' };
+        map?.setView([pickup.lat, pickup.lng], 15);
+        toast('تم تحديد موقعك');
+      }, e => toast(e.message, true));
+    };
+
+    $('btnOrderNow').onclick = async () => {
+      if (!user) { switchTab('Account'); return toast('سجّل الدخول أولاً لإرسال الطلب', true); }
+      const km = mode === 'private' ? 72 : Math.max(1.2, distKm(pickup, drop));
+      const price = estimateFare(km);
+      const { data, error } = await sb.from('orders').insert({
+        customer_id: user.id,
+        kind: mode === 'delivery' ? 'delivery' : 'taxi',
+        pickup_text: pickup.name,
+        dropoff_text: drop.name,
+        pickup_lat: pickup.lat,
+        pickup_lng: pickup.lng,
+        dropoff_lat: drop.lat,
+        dropoff_lng: drop.lng,
+        price,
+        notes: mode === 'private' ? `خصوصي (${privDir === 'to_mosul' ? 'زمار -> الموصل' : 'الموصل -> زمار'}) • الدفع: ${payMethod}` : `الدفع: ${payMethod}`,
+        status: 'new'
+      }).select('id').single();
+      if (error) return toast(error.message, true);
+      activeOrderId = data?.id || null;
+      step = 'searching'; renderStep();
+      toast('تم إرسال الطلب للكباتن');
+    };
+
+    $('btnCancelOrder').onclick = async () => {
+      if (activeOrderId && user) {
+        await sb.from('orders').update({ status: 'cancelled' }).eq('id', activeOrderId).eq('customer_id', user.id);
       }
+      activeOrderId = null;
+      step = 'pickup'; renderStep();
+      toast('تم إلغاء الطلب');
     };
 
-    $('bOrder').onclick=async()=>{
-      const pick=$('oPick').value.trim(),drop=$('oDrop').value.trim();
-      if(!pick||!drop)return toast('حدد الانطلاق والوجهة',1);
-      const{error}=await sb.from('orders').insert({
-        customer_id:user.id,kind:$('oKind').value,pickup_text:pick,dropoff_text:drop,
-        pickup_lat:pPt?.lat??null,pickup_lng:pPt?.lng??null,dropoff_lat:dPt?.lat??null,dropoff_lng:dPt?.lng??null,
-        price:Number($('oPrice').value||set?.min_fare||3000),notes:$('oNotes').value.trim()||null,status:'new'
-      });
-      if(error)return toast(error.message,1);
-      toast('تم الإرسال');lists();
+    $('btnAuthQuick').onclick = () => switchTab('Account');
+    document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    $('btnRefreshTrips').onclick = loadTrips;
+
+    $('btnLogin').onclick = async () => {
+      const ph = $('authPhone').value.trim(), pw = $('authPass').value;
+      if (!ph || !pw) return toast('أدخل الهاتف وكلمة المرور', true);
+      const { error } = await sb.auth.signInWithPassword({ email: p2e(ph), password: pw });
+      if (error) return toast(error.message, true);
+      await loadSession(); switchTab('Home');
     };
 
-    $('bOnline').onclick=async()=>{if(!cap)return;const{error}=await sb.from('captains').update({online:!cap.online}).eq('id',user.id);if(error)return toast(error.message,1);load()};
-    $('bTop').onclick=async()=>{const amt=Number($('tAmt').value||0),ref=$('tRef').value.trim();if(amt<1000||!ref)return toast('أدخل المبلغ ورقم الحوالة',1);const{error}=await sb.from('topups').insert({captain_id:user.id,amount:amt,ref,status:'pending'});if(error)return toast(error.message,1);$('tRef').value='';toast('تم إرسال طلب الشحن')};
-    $('bDel').onclick=async()=>{if(!confirm('تأكيد حذف الحساب نهائياً؟'))return;const{error}=await sb.rpc('delete_account');if(error)return toast(error.message,1);await sb.auth.signOut();toast('تم الحذف');resetToGuest()};
-    $('bOut').onclick=async()=>{await sb.auth.signOut();resetToGuest()};
-    $('bPinP').onclick=()=>{pin='pickup';toast('انقر على الخريطة للانطلاق')};
-    $('bPinD').onclick=()=>{pin='drop';toast('انقر على الخريطة للوجهة')};
-    $('bMapLayer').onclick=()=>setMapLayer(!mapSat);
-    $('bReload').onclick=lists;
-    document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+    $('btnSignup').onclick = async () => {
+      const ph = $('authPhone').value.trim(), pw = $('authPass').value, nm = $('regName').value.trim() || ph, rl = $('regRole').value;
+      if (!ph || !pw) return toast('أدخل الهاتف وكلمة المرور', true);
+      const { data, error } = await sb.auth.signUp({ email: p2e(ph), password: pw });
+      if (error) return toast(error.message, true);
+      if (data.user?.id) {
+        await sb.from('profiles').upsert({ id: data.user.id, name: nm, phone: ph, role: rl });
+        if (rl === 'captain') await sb.from('captains').upsert({ id: data.user.id, vehicle: 'car', approved: false, online: false, balance: 0 });
+      }
+      toast('تم إنشاء الحساب'); await loadSession(); switchTab('Home');
+    };
 
-    load();
+    $('btnLogout').onclick = async () => { await sb.auth.signOut(); await loadSession(); };
+    $('btnDeleteAcc').onclick = async () => {
+      if (!confirm('تأكيد حذف الحساب نهائياً؟')) return;
+      const { error } = await sb.rpc('delete_account');
+      if (error) return toast(error.message, true);
+      await sb.auth.signOut(); await loadSession(); toast('تم حذف الحساب');
+    };
+
+    initMap();
+    renderStep();
+    loadSession();
   </script>
 </body>
 </html>
