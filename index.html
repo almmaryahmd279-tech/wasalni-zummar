@@ -3,111 +3,146 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#facc15">
 <title>تكسي زمار - موصل</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
-header{background:#facc15;padding:22px 16px;text-align:center}
+body{margin:0;background:#f3f4f6;color:#171717;font-family:Arial,sans-serif}
+header{background:#facc15;padding:24px 15px;text-align:center}
 header h1{margin:0;font-size:25px}
 header p{margin:8px 0 0}
-main{max-width:600px;margin:auto;padding:16px}
-.welcome{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
-h2{font-size:20px;margin-top:0}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.role{background:#fff;border:1px solid #ddd;border-radius:14px;padding:20px 10px;text-align:center;cursor:pointer}
-.role.admin{grid-column:1/-1}
-.role .emoji{font-size:34px;display:block;margin-bottom:10px}
-.role strong{font-size:17px}
-.page{display:none;background:#fff;border-radius:16px;padding:18px;margin-top:16px}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:white;border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+h2{font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{background:white;border:1px solid #ddd;border-radius:14px;padding:20px 8px;text-align:center;cursor:pointer}
+.choice span{display:block;font-size:34px;margin-bottom:10px}
+.choice strong{font-size:16px}
+.page{display:none}
 .page.active{display:block}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:9px;font-size:16px}
-.btn{width:100%;padding:14px;background:#facc15;border:0;border-radius:9px;font-size:17px;font-weight:bold;margin-top:10px;cursor:pointer}
-.back{background:#eee}
+input,select,textarea{width:100%;padding:14px;margin:7px 0;border:1px solid #ccc;border-radius:9px;font-size:16px;background:white}
+button{border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer}
+.mainbtn{background:#facc15;width:100%;margin-top:10px}
+.back{background:#e5e7eb;width:100%;margin-top:10px}
+.service{background:#fff8d6;border-radius:10px;padding:14px;text-align:center}
 .services{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.service{background:#fff8d6;padding:15px;border-radius:10px;text-align:center}
-.note{font-size:13px;color:#666;line-height:1.7}
-footer{text-align:center;padding:25px;color:#777;font-size:13px}
+.small{font-size:13px;color:#666;line-height:1.7}
+.status{background:#fff8d6;padding:12px;border-radius:10px;margin:12px 0}
+footer{text-align:center;color:#777;padding:20px;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🚕 تكسي زمار – موصل</h1>
 <p>رحلتك بأمان وسهولة</p>
 </header>
 
 <main>
-<section class="welcome">
+<div id="home">
+<div class="card">
 <h2>أهلاً بك في تكسي زمار</h2>
-<p>خدمة النقل داخل زمار وبين زمار والموصل.</p>
+<p>نوصلك داخل زمار وبين زمار والموصل والعكس.</p>
+<div class="status" id="connection">جاري فحص الاتصال...</div>
+</div>
+
+<h2>اختر نوع الحساب</h2>
+<div class="grid">
+<div class="choice" onclick="showPage('passenger')">
+<span>🧑</span><strong>الراكب</strong>
+</div>
+<div class="choice" onclick="showPage('driver')">
+<span>🚕</span><strong>السائق</strong>
+</div>
+<div class="choice" style="grid-column:1/-1" onclick="showPage('admin')">
+<span>⚙️</span><strong>الإدارة</strong>
+</div>
+</div>
+</div>
+
+<section class="page card" id="passenger">
+<h2>حساب الراكب</h2>
+<input id="pname" placeholder="الاسم الكامل">
+<input id="pphone" type="tel" placeholder="رقم الهاتف">
+<input id="ppassword" type="password" placeholder="كلمة المرور">
+<button class="mainbtn" onclick="register('passenger')">إنشاء حساب راكب</button>
+<button class="mainbtn" onclick="login('passenger')">تسجيل الدخول</button>
+<hr>
+<h2>طلب رحلة</h2>
+<select id="route">
+<option value="inside_zummar">داخل زمار</option>
+<option value="zummar_mosul">من زمار إلى الموصل</option>
+<option value="mosul_zummar">من الموصل إلى زمار</option>
+</select>
+<input id="pickup" placeholder="مكان الانطلاق">
+<input id="destination" placeholder="مكان الوصول">
+<select id="payment">
+<option value="cash">الدفع نقداً</option>
+</select>
+<button class="mainbtn" onclick="requestTrip()">طلب سيارة</button>
+<p class="small">تحديد السعر وتوزيع الطلبات على السائقين سيتم بعد إكمال إعداد النظام.</p>
+<button class="back" onclick="goHome()">رجوع</button>
 </section>
 
-<h2>اختر نوع الدخول</h2>
-<div class="roles">
-<div class="role" onclick="openPage('passenger')">
-<span class="emoji">🧑</span>
-<strong>تطبيق الراكب</strong>
-</div>
-<div class="role" onclick="openPage('driver')">
-<span class="emoji">🚕</span>
-<strong>تطبيق السائق</strong>
-</div>
-<div class="role admin" onclick="openPage('admin')">
-<span class="emoji">⚙️</span>
-<strong>لوحة الإدارة</strong>
-</div>
-</div>
-
-<section class="page" id="passenger">
-<h2>تسجيل دخول الراكب</h2>
-<input id="passengerPhone" type="tel" placeholder="رقم الهاتف">
-<input id="passengerPassword" type="password" placeholder="كلمة المرور">
-<button class="btn" onclick="message()">دخول</button>
-<h2 style="margin-top:25px">خدماتنا</h2>
-<div class="services">
-<div class="service">🚕 داخل زمار</div>
-<div class="service">🛣️ زمار - الموصل</div>
-<div class="service">↩️ الموصل - زمار</div>
-<div class="service">⭐ سيارة خصوصي</div>
-</div>
-<p class="note">التسجيل والرحلات الفعلية ستُفعّل بعد ربط قاعدة البيانات.</p>
-<button class="btn back" onclick="home()">رجوع</button>
+<section class="page card" id="driver">
+<h2>حساب السائق</h2>
+<input id="dname" placeholder="اسم السائق">
+<input id="dphone" type="tel" placeholder="رقم الهاتف">
+<input id="dpassword" type="password" placeholder="كلمة المرور">
+<input id="car" placeholder="نوع السيارة">
+<input id="plate" placeholder="رقم لوحة السيارة">
+<button class="mainbtn" onclick="register('driver')">تقديم طلب تسجيل سائق</button>
+<button class="mainbtn" onclick="login('driver')">تسجيل الدخول</button>
+<div class="status">لا يمكن استقبال الرحلات قبل موافقة الإدارة.</div>
+<button class="back" onclick="goHome()">رجوع</button>
 </section>
 
-<section class="page" id="driver">
-<h2>دخول السائق</h2>
-<input id="driverPhone" type="tel" placeholder="رقم الهاتف">
-<input id="driverPassword" type="password" placeholder="كلمة المرور">
-<button class="btn" onclick="message()">دخول</button>
-<p class="note">حساب السائق يحتاج موافقة الإدارة قبل استقبال الرحلات.</p>
-<button class="btn back" onclick="home()">رجوع</button>
-</section>
-
-<section class="page" id="admin">
+<section class="page card" id="admin">
 <h2>لوحة الإدارة</h2>
-<p>إدارة الركاب والسائقين والرحلات والأسعار والعمولات.</p>
-<p class="note">دخول الإدارة والصلاحيات ستُربط من قاعدة البيانات بشكل آمن. لا توجد بيانات دخول افتراضية.</p>
-<button class="btn back" onclick="home()">رجوع</button>
+<p>إدارة السائقين والركاب والرحلات والأسعار والعمولات.</p>
+<div class="status">لوحة الإدارة تحتاج حساب مدير معتمد وصلاحيات آمنة من قاعدة البيانات. لا يوجد دخول إداري افتراضي.</div>
+<button class="back" onclick="goHome()">رجوع</button>
 </section>
 
 </main>
-
 <footer>تكسي زمار – موصل والعكس</footer>
 
 <script>
-function openPage(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+const SUPABASE_URL="https://ftwamjmsdfdtfwgkhgys.supabase.co";
+const SUPABASE_KEY="sb_publishable_CijnaaFxMU1L2cA86gDvdw_Ae5vAuck";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function checkConnection(){
+ const el=document.getElementById("connection");
+ try{
+  const {error}=await db.from("service_areas").select("id").limit(1);
+  if(error) throw error;
+  el.textContent="تم الاتصال بقاعدة البيانات.";
+ }catch(e){
+  el.textContent="تعذر التحقق من الاتصال. نراجع صلاحيات قاعدة البيانات.";
+ }
 }
-function home(){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+checkConnection();
+
+function showPage(id){
+ document.getElementById("home").style.display="none";
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 }
-function message(){
-alert('لم يتم تفعيل تسجيل الدخول بعد. انتظر ربط قاعدة البيانات.');
+function goHome(){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById("home").style.display="block";
+}
+async function register(role){
+ alert("تسجيل الحساب غير مفعّل بعد. نحتاج أولاً إعداد تسجيل Supabase الآمن.");
+}
+async function login(role){
+ alert("تسجيل الدخول غير مفعّل بعد. نكمل إعداد المصادقة قبل استخدام الحسابات.");
+}
+async function requestTrip(){
+ alert("طلب الرحلة غير مفعّل بعد. نكمل حماية قاعدة البيانات وتحديد السعر وتوزيع السائقين.");
 }
 </script>
-
 </body>
 </html>
